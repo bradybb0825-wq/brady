@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用户账号关联原型</title>
+<style>
+/* VOICE: 后台管理原型，克制、和现有系统一致
+   IDEA: 复刻现有总后台（Element 风格），只标出改动点
+   PICTURE: 页面本身即原型，可点击切换、开关联动
+   COLOUR and TYPE: 白底 + 系统蓝 #1f62c4，橙色标记"本次新增"
+   LAYOUT: 左侧菜单 + 顶部页签 + 内容卡片 */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#141619);--card:light-dark(#fff,#1d2025);--ink:light-dark(#303133,#e4e6ea);--sub:light-dark(#909399,#8a9099);--line:light-dark(#ebeef5,#2c3036);--head:light-dark(#f5f7fa,#23272d);--blue:#1f62c4;--blue2:light-dark(#ecf3fe,#1c2a40);--new:#e6750f;--newbg:light-dark(#fff4e6,#3a2a17);--ok:#2f9e5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.new{display:inline-block;font-size:11px;line-height:16px;padding:0 5px;border-radius:3px;background:var(--newbg);color:var(--new);border:1px solid color-mix(in srgb,var(--new) 40%,transparent);margin-left:6px;vertical-align:1px;font-weight:400}
+.hl{outline:1.5px dashed var(--new);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line)}
+.logo{height:50px;display:flex;align-items:center;gap:8px;padding:0 16px;font-weight:700;font-size:15px;border-bottom:1px solid var(--line)}
+.logo i{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--blue),#5aa2ff,#f5b400,var(--blue))}
+.grp{padding:12px 18px;color:var(--ink);font-size:14px}.grp.on{color:var(--blue);background:var(--head)}
+.side a{display:block;padding:11px 18px 11px 36px;color:var(--ink);text-decoration:none}
+.side a.on{background:var(--blue);color:#fff}
+.top{height:50px;display:flex;align-items:center;padding:0 18px;background:var(--card);border-bottom:1px solid var(--line);gap:8px;color:var(--sub)}
+.top b{color:var(--ink);font-weight:400}
+.tags{display:flex;gap:6px;padding:8px 18px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tags span{padding:2px 10px;border:1px solid var(--line);font-size:12px;cursor:pointer}.tags span.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+main{padding:14px 18px 40px}
+.card{background:var(--card);border-radius:4px;padding:16px 18px;margin-bottom:12px}
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tabs a{padding:10px 0;color:var(--ink);text-decoration:none;font-size:14px;border-bottom:2px solid transparent}.tabs a.on{color:var(--blue);border-color:var(--blue)}
+.f{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.f label{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.in{height:32px;border:1px solid var(--line);border-radius:4px;padding:0 10px;background:var(--card);min-width:150px}
+.btn{height:32px;padding:0 15px;border:1px solid var(--line);border-radius:4px;background:var(--card);cursor:pointer}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:focus-visible,.in:focus-visible,.sw:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{background:var(--head);font-weight:600;text-align:center;padding:10px 10px;border-bottom:1px solid var(--line)}
+td{text-align:center;padding:10px;border-bottom:1px solid var(--line)}
+td.l{text-align:left;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+.lk{color:var(--blue);cursor:pointer;text-decoration:none}
+.chip{display:inline-block;padding:0 6px;margin:1px 2px;border-radius:3px;background:var(--blue2);color:var(--blue);font-size:12px;line-height:20px}
+.tg{display:inline-block;padding:0 6px;border-radius:3px;font-size:12px;line-height:20px;border:1px solid var(--line)}
+.tg.优质{color:#2f9e5b;border-color:#bfe5cd}.tg.正常{color:var(--blue);border-color:#c6d9f5}.tg.次正常{color:#7a6bd1;border-color:#d9d3f5}.tg.观察{color:#d48806;border-color:#f3dca8}.tg.限制{color:#d03050;border-color:#f3c0ca}
+.pg{display:flex;justify-content:flex-end;gap:10px;align-items:center;padding-top:12px;color:var(--sub)}
+.note{font-size:12px;color:var(--sub);margin:8px 0 0}
+</style>
+<div class="app">
+<aside class="side">
+  <div class="logo"><i></i>总后台</div>
+  <div class="grp on">风险管理</div>
+  <a href="#assoc" id="m-assoc">用户账号关联</a>
+  <div class="grp">撮合规则</div>
+  <a href="#records" id="m-rec">升降记录查询</a>
+  <a href="#spec" id="m-spec" style="padding-left:18px;font-size:14px">需求说明</a>
+</aside>
+<div>
+  <div class="top"><b id="crumb">用户账号关联</b></div>
+  <div class="tags"><span id="t-assoc">用户账号关联</span><span id="t-rec">升降记录查询</span><span id="t-spec">需求说明</span></div>
+  <main>
+
+<!-- 关联账号 / 识别规则 -->
+<section id="v-assoc">
+  <div class="tabs"><a href="#assoc" id="tb-a">关联账号</a><a href="#rules" id="tb-r">识别规则</a></div>
+  <div id="p-assoc">
+    <div class="card f"><label>租户信息 <select class="in"><option>T0001 / 国王支付</option></select></label></div>
+    <div class="card f">
+      <label>商户名称 <input class="in" id="fa-m" placeholder="请输入商户名称"></label>
+      <label>商户用户信息 <input class="in" id="fa-u" placeholder="请输入用户ID/姓名"></label>
+      <label>判定依据 <select class="in" id="fa-d"><option value="">全部</option><option>充值IP</option><option>提款账号</option><option>浏览器</option><option>设备端</option></select></label>
+      <label>是否已同步升级<span class="q" tabindex="0" data-tip="筛选是否已作为来源给其他商户用户同步过标签">?</span> <select class="in" id="fa-s"><option value="">全部</option><option value="1">是</option><option value="0">否</option></select></label>
+      <span style="margin-left:auto;display:flex;gap:8px"><button class="btn" id="fa-r">重置</button><button class="btn p" id="fa-q">查询</button></span>
+    </div>
+    <div class="card"><div class="tw"><table>
+      <thead><tr><th>序号</th><th>租户信息</th><th>商户名称</th><th>商户用户信息</th><th>当前交易标签</th><th>关联账号数<span class="q" tabindex="0" data-tip="按当前识别规则，判定与该用户为同一人的其他商户用户数量，点击查看明细">?</span></th><th>已同步升级数<span class="q" tabindex="0" data-tip="该用户作为来源、给其他关联用户同步升级的次数，点击跳转升降记录查询">?</span></th><th>首次识别时间</th><th>命中维度<span class="q" tabindex="0" data-tip="该用户与关联用户实际一致的维度，姓名为必备项">?</span></th></tr></thead>
+      <tbody id="tb-assoc"></tbody></table></div>
+      <div class="pg" id="pg-a"></div>
+    </div>
+  </div>
+
+<style>
+.sec{font-weight:600;font-size:14px;margin:0 0 4px}
+.desc{color:var(--sub);font-size:12px;margin:0 0 12px}
+.dims{border:1px solid var(--line);border-radius:4px}
+.dim{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dim:last-child{border-bottom:0}
+.dim h4{margin:0;font-size:13px}.dim p{margin:2px 0 0;color:var(--sub);font-size:12px}
+.dim .ex{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:12px;color:var(--sub)}
+.dim.off h4,.dim.off p{opacity:.5}
+.sw{width:40px;height:22px;border-radius:11px;border:0;background:#c0c4cc;position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]{background:var(--blue)}.sw[aria-checked=true]::after{left:21px}
+.sw:disabled{opacity:.6;cursor:not-allowed}
+.lock{font-size:12px;color:var(--new);margin-right:8px}
+.num{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:4px;height:32px}
+.num button{width:32px;height:30px;border:0;background:var(--head);cursor:pointer}.num input{width:48px;height:30px;border:0;text-align:center;background:var(--card)}
+.num.s{height:26px}.num.s button{height:24px;width:26px}.num.s input{height:24px;width:40px}
+.sum{margin-top:14px;padding:12px 14px;border-radius:4px;background:var(--blue2);line-height:1.8}
+.sum b{color:var(--blue)}
+.ladder{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.bar{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:var(--card);padding:12px 18px;border-top:1px solid var(--line);margin:0 -18px -16px}
+.q{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--sub);color:var(--sub);font-size:11px;line-height:1;margin-left:5px;cursor:help;vertical-align:-2px;font-weight:400}.q:hover,.q:focus-visible{color:var(--blue);border-color:var(--blue);outline:none}
+.tip{position:fixed;z-index:30;max-width:280px;background:#303133;color:#fff;font-size:12px;line-height:1.6;padding:7px 10px;border-radius:4px;pointer-events:none;white-space:normal;text-align:left}
+.dim.sub{padding-left:36px}
+.ck{display:inline-flex;align-items:center;gap:4px;margin-right:10px;cursor:pointer}
+</style>
+  <div id="p-rules" hidden>
+    <div class="card">
+      <p class="sec">判定维度</p>
+      <p class="desc">姓名为必备条件，不可关闭。其余维度可单独开关；关闭后该维度不再采集比对，也不计入"命中 X 项"的范围。</p>
+      <div class="dims" id="dims"></div>
+
+      <p class="sec" style="margin-top:20px">命中阈值<span class="q" tabindex="0" data-tip="姓名一致是前提；在已开启的可选维度中，至少有 X 项一致才判定为同一用户。X 不能大于已开启的可选维度数，关闭维度时会自动下调">?</span></p>
+      <p class="desc">姓名一致的前提下，已开启的可选维度中至少命中 X 项，即判定为同一用户。</p>
+      <div class="f"><span>除姓名外，至少命中</span>
+        <span class="num"><button id="x-dec" aria-label="减少">−</button><input id="x" value="2" inputmode="numeric" aria-label="命中项数"><button id="x-inc" aria-label="增加">+</button></span>
+        <span>项（当前可选范围 1 ~ <b id="xmax">4</b>）</span></div>
+      <div class="sum" id="sum"></div>
+    </div>
+
+    <div class="card">
+      <p class="sec">关联同步升级</p>
+      <p class="desc">识别为同一用户后，按关联用户中最高的交易标签，给其他商户下的该用户同步标签。</p>
+      <div class="dims" id="syncBox">
+        <div class="dim"><div><h4>开启同步升级<span class="q" tabindex="0" data-tip="总开关。关闭后只识别关联关系、不改动任何交易标签，下面的同步范围开关也不生效">?</span></h4><p>关闭后只识别关联关系，不改动交易标签</p></div><button class="sw" role="switch" aria-label="开启同步升级" aria-checked="true" id="sync"></button></div>
+        <div class="dim sub"><div><h4>同租户跨商户<span class="q" tabindex="0" data-tip="同一租户下不同商户的同一用户，互相识别并同步标签">?</span></h4><p>同一租户下不同商户之间同步</p></div><button class="sw" role="switch" aria-label="同租户跨商户" aria-checked="true" id="st"></button></div>
+        <div class="dim sub"><div><h4>跨租户同步<span class="q" tabindex="0" data-tip="开启后，不同租户下的商户之间也参与识别和同步，例如 T0001 的用户标签可同步到 T0002 下的同一用户">?</span></h4><p>不同租户的商户之间同步</p></div><button class="sw" role="switch" aria-label="跨租户同步" aria-checked="false" id="xt"></button></div>
+        <div class="dim"><div><h4>标签高低比较规则<span class="q" tabindex="0" data-tip="同步时取关联用户中最高的标签，原样复制到其他用户；当前标签已不低于来源标签时不处理">?</span></h4><p>先比等级（1~10 级，越大越高）；同等级按 限制 &lt; 观察 &lt; 次正常 &lt; 正常 &lt; 优质；默认标签最低。</p></div><span></span></div>
+      </div>
+      <p class="note" id="syncWarn" hidden style="color:#d03050">同步范围至少开启一项，否则同步升级不会生效</p>
+      <div class="bar"><span class="note" style="margin:0 auto 0 0;align-self:center">规则版本 <b id="ver">v3</b><span class="q" tabindex="0" data-tip="每次保存生成新版本，关联记录和升降记录会记下当时的规则版本，便于追溯">?</span> · 修改后仅对新识别的关联生效</span>
+        <span style="display:inline-flex;align-items:center"><span class="q" tabindex="0" data-tip="按当前规则重新识别全部关联关系。未开启同步升级时只识别关联、不改标签，可先看识别出多少同一用户，再决定是否开启同步；已开启时新识别出的关联会触发同步，已同步的标签不回滚">?</span></span><button class="btn" id="recalc">按新规则重新计算</button><button class="btn p" id="save">保存</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 升降记录查询 -->
+<section id="v-rec" hidden>
+  <div class="card f">
+    <label>商户名称 <input class="in" id="fr-m" placeholder="请输入ID/商户名称"></label>
+    <label>商户用户信息 <input class="in" id="fr-u" placeholder="请输入商户用户ID/姓名"></label>
+    <label>支付方式 <select class="in"><option>全部</option><option>支付宝</option><option>银行卡</option></select></label>
+    <label>升降级类型<span class="new">新增选项</span> <select class="in hl" id="fr-t"><option value="">全部</option><option>升级</option><option>降级</option><option>关联同步升级</option></select></label>
+    <label>升降级时间 <input class="in" value="2026-12-01 00:00:00 - 2026-12-31 00:00:00" style="min-width:290px"></label>
+    <span style="display:flex;gap:8px"><button class="btn" id="fr-r">重置</button><button class="btn p" id="fr-q">查询</button></span>
+  </div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>序号</th><th>商户名称</th><th>商户用户信息</th><th>支付方式</th><th>原标签</th><th>升降级类型</th><th>升降级时间</th><th>转入标签</th><th>升降级计算结果<span class="new">新增同步说明</span></th><th>审核状态</th><th>审核类型</th></tr></thead>
+    <tbody id="tb-rec"></tbody></table></div>
+    <div class="pg" id="pg-r"></div>
+    <p class="note">只在"升降级类型"新增「关联同步升级」，同步来源等信息写在"升降级计算结果"里，其余沿用现有页面。示例数据为虚构。</p>
+  </div>
+</section>
+<!-- 需求说明 -->
+<style>
+.spec{max-width:1000px;font-size:14px;line-height:1.75}
+.spec h2{font-size:17px;margin:26px 0 8px;padding-left:10px;border-left:3px solid var(--blue)}
+.spec h2:first-of-type{margin-top:4px}
+.spec h3{font-size:14px;margin:16px 0 6px}
+.spec p,.spec li{margin:4px 0}.spec ul,.spec ol{padding-left:22px;margin:6px 0}
+.spec table{white-space:normal;margin:8px 0}.spec td,.spec th{text-align:left;vertical-align:top}
+.spec code{background:var(--head);padding:2px 6px;border-radius:3px;font-size:12.5px}
+.spec .lead{font-size:15px}
+.spec .go{color:var(--blue);text-decoration:none}
+</style>
+<section id="v-spec" hidden><div class="card spec">
+<h1 style="font-size:22px;margin:0 0 4px">用户账号关联优化 需求说明</h1>
+<p class="note" style="margin:0 0 14px">2026-12-06 · 每节标题旁可跳回对应原型页面</p>
+<p class="lead">识别规则改为可配置；识别出同一用户后，按最高交易标签自动给其他商户（可选跨租户）下的该用户同步升级，记录在「升降记录查询」中可查。</p>
+
+<h2>1. 标签体系与高低比较</h2>
+<p>所有商户共用同一套交易标签：1~10 级，每级 5 个标签，另有默认标签；每个商户用户各自持有一个交易标签。</p>
+<ul><li>默认标签：新用户初始标签，低于所有等级。</li><li>先比等级（越大越高），同等级按 限制 &lt; 观察 &lt; 次正常 &lt; 正常 &lt; 优质。</li><li>以 1 级为例从低到高：默认标签、1级-限制、1级-观察、1级-次正常、1级-正常、1级-优质；2级-限制 高于 1级-优质。</li></ul>
+
+<h2>2. 识别规则 <a class="go" href="#rules">查看原型 ›</a></h2>
+<p>判定为同一用户：<b>姓名一致</b>，且在已开启的可选维度中<b>至少命中 X 项</b>。</p>
+<div class="tw"><table><thead><tr><th>维度</th><th>开关</th><th>比对口径</th><th>默认</th></tr></thead><tbody>
+<tr><td>姓名一致</td><td>必备，不可关闭</td><td>充值/提款时登记的姓名相同</td><td>开</td></tr>
+<tr><td>充值IP一致</td><td>可开关</td><td>只取充值成功订单的IP；只比对近 N 天内的订单，N 可配 1~90，默认 7</td><td>开</td></tr>
+<tr><td>提款账号一致</td><td>可开关</td><td>提款账号 / 卡号相同</td><td>开</td></tr>
+<tr><td>浏览器一致</td><td>可开关</td><td>比较使用的浏览器是否一致（如 Chrome、Safari）</td><td>开</td></tr>
+<tr><td>设备端一致</td><td>可开关</td><td>只有移动端：Android / iOS</td><td>开</td></tr>
+</tbody></table></div>
+<ul><li>X 取值 1 到已开启的可选维度数；关闭维度后 X 超出时自动下调并提示。</li><li>可选维度全部关闭时不能保存；关闭的维度不采集比对，也不计入 X。</li><li>示例：关闭充值IP、X=2 → 姓名一致，且 {提款账号、浏览器、设备端} 至少 2 项一致。</li></ul>
+
+<h2>3. 关联同步升级 <a class="go" href="#rules">查看原型 ›</a></h2>
+<div class="tw"><table><thead><tr><th>开关</th><th>层级</th><th>默认</th><th>说明</th></tr></thead><tbody>
+<tr><td>开启同步升级</td><td>总开关</td><td>开</td><td>关闭后只识别关联关系，不改动标签；两个子开关置灰</td></tr>
+<tr><td>同租户跨商户</td><td>子开关</td><td>开</td><td>同一租户下不同商户之间同步</td></tr>
+<tr><td>跨租户同步</td><td>子开关</td><td>关</td><td>不同租户的商户之间也同步</td></tr>
+</tbody></table></div>
+<p>总开关开、两个子开关都关时提示“同步范围至少开启一项，否则同步升级不会生效”。</p>
+<h3>同步流程</h3>
+<ol><li>触发：识别出新关联，或关联用户中任一用户标签变高（规则升级、人工调整、同步升级都算）。</li><li>按子开关确定同步范围内的关联用户。</li><li>取范围内最高的交易标签作为来源标签。</li><li>当前标签低于来源标签的用户改为来源标签；不低于的不处理。</li><li>每个被同步的用户写一条升降记录，类型为「关联同步升级」。</li></ol>
+<h3>边界规则</h3>
+<ul><li>只同步直接关联：A–B、B–C 关联但 A–C 不满足时，A 的标签不同步到 C。</li><li>同步产生的变化不再触发下一轮同步。</li><li>同步不会降低标签；人工降级仍可操作，降级后不会被立即拉回。之后关联用户再次升级触发同步时，允许把该用户重新升回去。</li><li>同步结果直接生效，记录中审核状态为已通过、审核类型为自动审核。</li></ul>
+
+<h2>4. 页面改动</h2>
+<h3>识别规则页签 <a class="go" href="#rules">›</a></h3>
+<ul><li>姓名一致显示“必备条件”，开关置灰；新增浏览器一致、设备端一致。</li><li>充值IP开启时显示“近 N 天”输入（1~90）。</li><li>新增命中阈值 X，下方实时显示当前判定规则。</li><li>新增关联同步升级区块（总开关 + 两个子开关 + 标签比较规则说明）。</li><li>底部：规则版本、按新规则重新计算、保存。</li><li>不易理解的配置项旁加问号，鼠标移入显示作用。</li></ul>
+<h3>关联账号页签 <a class="go" href="#assoc">›</a></h3>
+<ul><li>筛选：判定依据改多选；新增“是否已同步升级”。</li><li>列表：新增当前交易标签、已同步升级数（点击跳升降记录查询）；判定依据列改为显示多个命中维度。</li><li>关联账号明细：新增租户、当前交易标签、同步状态（如“已同步 1级次正常 → 2级正常”）。</li></ul>
+<h3>升降记录查询（撮合规则下）<a class="go" href="#records">›</a></h3>
+<ul><li>不新增筛选项和列；“升降级类型”新增选项「关联同步升级」。</li><li>同步信息写在“升降级计算结果”：<code>关联同步：来源[租户 / 商户 / 用户]，来源标签[X级交易标签-XX]，命中[姓名、提款账号、设备端]，规则版本 vN</code></li></ul>
+
+<h2>5. 数据采集、规则版本与重新计算</h2>
+<ul><li>充值、提款订单新增保存浏览器类型和设备端（Android / iOS），由下单时的 User-Agent 解析；解析不出记为“未知”，不参与比对。历史订单无此数据，只对上线后的新订单生效；上线时不对历史数据重新计算。</li>
+<li>每次保存规则生成新版本号；关联记录和同步记录写入当时的规则版本。</li>
+<li>规则修改后只对新识别的关联生效，已有关联和已同步的标签不变。</li>
+<li><b>按新规则重新计算</b>：二次确认后按当前规则重新识别全部关联关系。<b>未开启同步升级时只识别关联关系，不触发同步升级、不改动标签</b>，可先看识别出多少同一用户，再决定是否开启同步升级；已开启时新识别出的关联会触发同步，已同步的标签不回滚。异步执行，期间按钮置灰显示“计算中”。</li></ul>
+
+<h2>6. 验收用例</h2>
+<div class="tw"><table><thead><tr><th>#</th><th>前提</th><th>操作</th><th>预期结果</th></tr></thead><tbody id="cases"></tbody></table></div>
+
+</div></section>
+  </main>
+</div>
+</div>
+
+<style>
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(860px,96vw);background:var(--card);z-index:10;display:flex;flex-direction:column;box-shadow:-4px 0 16px rgba(0,0,0,.15)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600}
+.db{padding:14px 18px;overflow:auto}
+.x{border:0;background:none;font-size:20px;cursor:pointer;width:36px;height:36px}
+.modal{position:fixed;left:50%;top:30%;transform:translate(-50%,-30%);width:min(440px,92vw);background:var(--card);border-radius:6px;z-index:10;padding:20px}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#f0f9eb;color:#529b2e;border:1px solid #e1f3d8;padding:8px 18px;border-radius:4px;z-index:20}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 18px;margin-bottom:12px;color:var(--sub)}.kv b{color:var(--ink);font-weight:400}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}}
+</style>
+<div id="ov"></div>
+
+<script>
+{
+const T=['优质','正常','次正常','观察','限制'];
+const tag=(l,t)=>l?`<span class="tg ${t}">${l}级交易标签-${t}</span>`:`<span class="tg">默认标签</span>`;
+const chips=a=>['姓名',...a].map(d=>`<span class="chip">${d}</span>`).join('');
+const users=[
+ {id:1,m:'5JYCKR/zivoraa',u:'c00823/张伟',l:2,t:'正常',time:'2026-06-26 00:21:18',d:['提款账号','设备端'],syn:3,
+  links:[{m:'FLWCWZ/极光测试商户',u:'jgtest001/张伟',l:1,t:'次正常',d:['提款账号','设备端'],s:'已同步 1级次正常 → 2级正常'},{m:'PO2HDO/国王支付代收',u:'10012/张伟',l:1,t:'正常',d:['提款账号','浏览器','设备端'],s:'已同步 1级正常 → 2级正常'},{m:'6ZYLI9/测试支付户',u:'u_Nico002/张伟',l:2,t:'正常',d:['提款账号','设备端'],s:'已同步 1级观察 → 2级正常'}]},
+ {id:2,m:'FLWCWZ/极光测试商户',u:'jgtest001/张伟',l:2,t:'正常',time:'2026-08-11 20:23:02',d:['提款账号','设备端'],syn:0,
+  links:[{m:'5JYCKR/zivoraa',u:'c00823/张伟',l:2,t:'正常',d:['提款账号','设备端'],s:'同级同类，无需同步'}]},
+ {id:3,m:'PO2HDO/国王支付代收',u:'10012/谢星星',l:4,t:'优质',time:'2026-08-04 21:00:37',d:['充值IP','提款账号'],syn:1,
+  links:[{m:'TEST001/TEST001',u:'adu0001/谢星星',l:3,t:'优质',d:['充值IP','提款账号'],s:'已同步 1级正常 → 4级优质'}]},
+ {id:4,m:'TEST001/TEST001',u:'adu0001/谢星星',l:4,t:'优质',time:'2026-04-27 11:00:55',d:['充值IP','提款账号'],syn:0,
+  links:[{m:'PO2HDO/国王支付代收',u:'10012/谢星星',l:4,t:'优质',d:['充值IP','提款账号'],s:'本条为同步来源'}]},
+ {id:5,m:'6ZYLI9/测试支付户',u:'u_Nico002/李娜',l:0,t:'',time:'2026-04-27 14:36:47',d:['浏览器','设备端'],syn:0,
+  links:[{m:'05VA2H/kart001',u:'pp113621/李娜',l:0,t:'',d:['浏览器','设备端'],s:'均为默认标签，无需同步'}]},
+ {id:6,m:'05VA2H/kart001',u:'pp1112222333/王芳',l:5,t:'正常',time:'2026-09-01 14:14:47',d:['充值IP','浏览器','设备端'],syn:4,
+  links:[{m:'SUDGSB/进财测试',u:'QDCZ2125252991/王芳',l:2,t:'正常',d:['充值IP','浏览器','设备端'],s:'已同步 2级正常 → 5级正常'},{m:'PO2HDO/国王支付代收',u:'10367/王芳',l:1,t:'优质',d:['充值IP','设备端'],s:'已同步 1级优质 → 5级正常'},{m:'FLWCWZ/极光测试商户',u:'jg0098/王芳',l:5,t:'正常',d:['充值IP','浏览器'],s:'已同步 3级次正常 → 5级正常'},{tn:'国富支付/T0002',m:'HF88TX/国富收银',u:'gf20391/王芳',l:5,t:'正常',d:['提款账号','设备端'],s:'跨租户同步 默认标签 → 5级正常'}]}
+];
+const recs=[
+ {m:'FLWCWZ/极光测试商户',u:'jgtest001/张伟',p:'支付宝',o:[1,'次正常'],ty:'关联同步升级',time:'2026-12-06 19:40:34',n:[2,'正常'],src:'国王支付T0001 / 5JYCKR / c00823',sl:[2,'正常'],d:['提款账号','设备端']},
+ {m:'PO2HDO/国王支付代收',u:'10012/张伟',p:'支付宝',o:[1,'正常'],ty:'关联同步升级',time:'2026-12-06 19:40:34',n:[2,'正常'],src:'国王支付T0001 / 5JYCKR / c00823',sl:[2,'正常'],d:['提款账号','浏览器','设备端']},
+ {m:'5JYCKR/zivoraa',u:'c00823/张伟',p:'支付宝',o:[1,'正常'],ty:'升级',time:'2026-12-06 19:40:30',n:[2,'正常'],calc:'比较金额规则:开始笔数[1],结束笔数[99],成交率[70%];当前交易额达标'},
+ {m:'SUDGSB/进财测试',u:'QDCZ2125252991/王芳',p:'支付宝',o:[2,'正常'],ty:'关联同步升级',time:'2026-12-05 23:18:28',n:[5,'正常'],src:'国王支付T0001 / 05VA2H / pp1112222333',sl:[5,'正常'],d:['充值IP','浏览器','设备端']},
+ {m:'TEST001/TEST001',u:'adu0001/谢星星',p:'银行卡',o:[1,'正常'],ty:'关联同步升级',time:'2026-12-04 22:56:26',n:[4,'优质'],src:'国王支付T0001 / PO2HDO / 10012',sl:[4,'优质'],d:['充值IP','提款账号']},
+ {m:'HF88TX/国富收银',u:'gf20391/王芳',p:'银行卡',o:[0,''],ty:'关联同步升级',time:'2026-12-05 23:18:30',n:[5,'正常'],src:'国王支付T0001 / 05VA2H / pp1112222333',sl:[5,'正常'],d:['提款账号','设备端']},
+ {m:'SUDGSB/进财测试',u:'QDCZ2125247433/周敏',p:'支付宝',o:[0,''],ty:'升级',time:'2026-12-03 19:53:25',n:[1,'正常'],calc:'比较金额规则:开始笔数[1],结束笔数[101],成交率[42%],金额比...'},
+ {m:'SUDGSB/进财测试',u:'QDCZ2125194768/陈静',p:'支付宝',o:[2,'次正常'],ty:'降级',time:'2026-12-02 19:42:30',n:[2,'观察'],calc:'比较金额规则:成交率[18%]低于阈值[30%]'}
+];
+const $=s=>document.querySelector(s);
+
+/* 关联账号列表 */
+const drawA=()=>{
+ const m=$('#fa-m').value.trim(),u=$('#fa-u').value.trim(),d=$('#fa-d').value,s=$('#fa-s').value;
+ const rows=users.filter(r=>(!m||r.m.includes(m))&&(!u||r.u.includes(u))&&(!d||r.d.includes(d))&&(!s||(s==='1'?r.syn>0:r.syn===0)));
+ $('#tb-assoc').innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>国王支付/T0001</td><td>${r.m}</td><td>${r.u}</td><td>${tag(r.l,r.t)}</td><td><a class="lk" data-id="${r.id}">${r.links.length}</a></td><td>${r.syn?`<a class="lk" href="#records" data-src="${r.m.split('/')[0]}">${r.syn}</a>`:'0'}</td><td>${r.time}</td><td>${chips(r.d)}</td></tr>`).join('')||'<tr><td colspan="9" style="color:var(--sub);padding:30px">暂无数据</td></tr>';
+ $('#pg-a').textContent=`共 ${rows.length} 条　20条/页`;
+};
+$('#tb-assoc').addEventListener('click',e=>{
+ const a=e.target.closest('a');if(!a)return;
+ if(a.dataset.id){const r=users.find(x=>x.id==a.dataset.id);openDrawer(r);}
+ if(a.dataset.src){$('#fr-t').value='关联同步升级';$('#fr-m').value='';$('#fr-u').value='';}
+});
+$('#fa-q').onclick=drawA;$('#fa-r').onclick=()=>{['#fa-m','#fa-u','#fa-d','#fa-s'].forEach(s=>$(s).value='');drawA();};
+
+const openDrawer=r=>{
+ $('#ov').innerHTML=`<div class="mask" id="mk"></div><div class="drawer" role="dialog" aria-label="关联账号明细"><div class="dh">关联账号明细<button class="x" id="cx" aria-label="关闭">×</button></div><div class="db">
+ <div class="kv"><span>商户：<b>${r.m}</b></span><span>用户：<b>${r.u}</b></span><span>当前标签：${tag(r.l,r.t)}</span><span>规则版本：<b>v3（姓名 + 至少命中 2 项）</b></span></div>
+ <div class="tw"><table><thead><tr><th>序号</th><th>租户</th><th>关联商户</th><th>商户用户信息</th><th>当前交易标签</th><th>命中维度</th><th>同步状态</th></tr></thead><tbody>
+ ${r.links.map((x,i)=>`<tr><td>${i+1}</td><td>${x.tn||'国王支付/T0001'}</td><td>${x.m}</td><td>${x.u}</td><td>${tag(x.l,x.t)}</td><td>${chips(x.d)}</td><td class="l">${x.s}</td></tr>`).join('')}
+ </tbody></table></div><p class="note">"当前交易标签"为同步后的结果；同步状态中的箭头为该次同步的原标签 → 转入标签，详细记录见「升降记录查询」。</p></div></div>`;
+ $('#mk').onclick=$('#cx').onclick=()=>$('#ov').innerHTML='';
+};
+
+/* 识别规则 */
+const dims=[
+ {k:'姓名',h:'姓名一致',p:'充值/提款时登记的姓名相同',on:true,lock:true},
+ {k:'充值IP',h:'充值IP一致<span class=\"q\" tabindex=\"0\" data-tip=\"只比对充值成功订单的IP，失败或未支付的订单不计入\">?</span>',p:'仅统计充值成功的订单，在时间窗口内出现相同IP',on:true,win:7},
+ {k:'提款账号',h:'提款账号一致',p:'提款账号 / 卡号相同',on:true},
+ {k:'浏览器',h:'浏览器一致<span class="q" tabindex="0" data-tip="比较使用的浏览器是否一致（如 Chrome、Safari）。区分度较低，建议和其他维度组合使用">?</span>',p:'比较使用的浏览器是否一致',on:true},
+ {k:'设备端',h:'设备端一致<span class="q" tabindex="0" data-tip="只区分 Android / iOS 两类移动端">?</span>',p:'仅移动端：Android / iOS',on:true}
+];
+const drawDims=()=>{
+ $('#dims').innerHTML=dims.map((d,i)=>`<div class="dim ${d.on?'':'off'}"><div><h4>${d.h}</h4><p>${d.p}</p></div>
+ <span>${d.lock?'<span class="lock">必备条件</span>':''}<button class="sw" role="switch" aria-label="${d.k}" aria-checked="${d.on}" data-i="${i}" ${d.lock?'disabled':''}></button></span>
+ ${d.win!==undefined&&d.on?`<div class="ex"><span>时间窗口<span class="q" tabindex="0" data-tip="只比对最近 N 天内的充值成功订单，避免IP被运营商回收再分配后造成误关联">?</span>：近</span><span class="num s"><button data-w="-1" aria-label="减少天数">−</button><input id="win" value="${d.win}" inputmode="numeric" aria-label="天数"><button data-w="1" aria-label="增加天数">+</button></span><span>天内的充值成功订单（1 ~ 90 天）</span></div>`:''}</div>`).join('');
+ calc();
+};
+const calc=()=>{
+ const opt=dims.filter(d=>!d.lock&&d.on);const max=opt.length;
+ $('#xmax').textContent=max;
+ let x=parseInt($('#x').value)||1;const old=x;x=Math.max(1,Math.min(x,Math.max(max,1)));$('#x').value=x;
+ const w=dims[1];
+ $('#sum').innerHTML=max?`当前判定规则：<b>姓名一致</b>，且在 {${opt.map(d=>d.k==='充值IP'?`充值IP（近${w.win}天）`:d.k).join('、')}} 中至少命中 <b>${x}</b> 项 → 判定为同一用户${old!==x?'<br><span style="color:var(--new)">已开启维度减少，阈值已自动调整为 '+x+'</span>':''}`
+ :'<span style="color:#d03050">至少需要开启 1 个可选维度，否则无法保存</span>';
+ $('#save').disabled=!max;
+};
+$('#dims').addEventListener('click',e=>{
+ const s=e.target.closest('.sw');
+ if(s&&!s.disabled){dims[s.dataset.i].on=!dims[s.dataset.i].on;drawDims();return;}
+ const b=e.target.closest('[data-w]');if(b){dims[1].win=Math.max(1,Math.min(90,dims[1].win+ +b.dataset.w));drawDims();}
+});
+$('#dims').addEventListener('change',e=>{if(e.target.id==='win'){dims[1].win=Math.max(1,Math.min(90,parseInt(e.target.value)||7));drawDims();}});
+$('#x-dec').onclick=()=>{$('#x').value=(parseInt($('#x').value)||1)-1;calc();};
+$('#x-inc').onclick=()=>{$('#x').value=(parseInt($('#x').value)||1)+1;calc();};
+$('#x').onchange=calc;
+const syncUI=()=>{const on=$('#sync').getAttribute('aria-checked')==='true';
+ ['#st','#xt'].forEach(id=>{$(id).disabled=!on;$(id).closest('.dim').classList.toggle('off',!on);});
+ $('#syncWarn').hidden=!(on&&$('#st').getAttribute('aria-checked')!=='true'&&$('#xt').getAttribute('aria-checked')!=='true');};
+['#sync','#st','#xt'].forEach(id=>$(id).onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');syncUI();});
+syncUI();
+/* 问号提示 */
+const tip=document.createElement('div');tip.className='tip';tip.hidden=true;document.body.appendChild(tip);
+const showTip=e=>{const q=e.target.closest('.q');if(!q)return;tip.textContent=q.dataset.tip;tip.hidden=false;const r=q.getBoundingClientRect();
+ const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+ const top=r.top-tip.offsetHeight-8;tip.style.top=(top<8?r.bottom+8:top)+'px';};
+const hideTip=e=>{if(e.target.closest('.q'))tip.hidden=true;};
+document.addEventListener('mouseover',showTip);document.addEventListener('focusin',showTip);
+document.addEventListener('mouseout',hideTip);document.addEventListener('focusout',hideTip);
+let ver=3;
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);};
+$('#save').onclick=()=>{ver++;$('#ver').textContent='v'+ver;toast('保存成功，规则版本已更新为 v'+ver);};
+$('#recalc').onclick=()=>{
+ $('#ov').innerHTML=`<div class="mask" id="mk"></div><div class="modal" role="dialog"><p class="sec">按新规则重新计算？</p><p class="desc" style="margin:8px 0 18px">${$('#sync').getAttribute('aria-checked')==='true'?'将按当前规则重新识别全部关联关系，新识别出的关联会触发同步升级，已同步的标签不会回滚。':'当前未开启同步升级：只会识别出关联关系，不会触发同步升级、不改动任何标签。可先查看识别结果，再决定是否开启同步升级。'}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="cx">取消</button><button class="btn p" id="ok">确定</button></div></div>`;
+ $('#mk').onclick=$('#cx').onclick=()=>$('#ov').innerHTML='';
+ $('#ok').onclick=()=>{$('#ov').innerHTML='';toast('已提交重新计算任务');};
+};
+
+/* 升降记录 */
+const syncTxt=r=>`关联同步：来源[${r.src}]，来源标签[${r.sl[0]}级交易标签-${r.sl[1]}]，命中[姓名、${r.d.join('、')}]，规则版本 v3`;
+const drawR=()=>{
+ const m=$('#fr-m').value.trim(),u=$('#fr-u').value.trim(),t=$('#fr-t').value;
+ const rows=recs.filter(r=>(!m||r.m.includes(m))&&(!u||r.u.includes(u))&&(!t||r.ty===t));
+ $('#tb-rec').innerHTML=rows.map((r,i)=>{const sy=!!r.src;return `<tr><td>${i+1}</td><td>${r.m}</td><td>${r.u}</td><td>${r.p}</td><td>${tag(...r.o)}</td>
+ <td>${sy?'<span class="chip" style="background:var(--newbg);color:var(--new)">关联同步升级</span>':r.ty}</td><td>${r.time}</td><td>${tag(...r.n)}</td>
+ <td class="l" style="max-width:520px" title="${sy?syncTxt(r):r.calc}">${sy?syncTxt(r):r.calc}</td><td>已通过</td><td>自动审核</td></tr>`}).join('')||'<tr><td colspan="14" style="color:var(--sub);padding:30px">暂无数据</td></tr>';
+ $('#pg-r').textContent=`共 ${rows.length} 条　20条/页`;
+};
+$('#fr-q').onclick=drawR;$('#fr-r').onclick=()=>{['#fr-m','#fr-u','#fr-t'].forEach(s=>$(s).value='');drawR();};
+
+/* 路由 */
+const route=()=>{
+ const h=location.hash.slice(1)||'assoc';const rec=h==='records',sp=h==='spec';
+ $('#v-assoc').hidden=rec||sp;$('#v-rec').hidden=!rec;$('#v-spec').hidden=!sp;$('#m-spec').classList.toggle('on',sp);$('#t-spec').classList.toggle('on',sp);
+ $('#p-assoc').hidden=h!=='assoc';$('#p-rules').hidden=h!=='rules';
+ $('#tb-a').classList.toggle('on',h==='assoc');$('#tb-r').classList.toggle('on',h==='rules');
+ $('#m-assoc').classList.toggle('on',!rec&&!sp);$('#m-rec').classList.toggle('on',rec);
+ $('#t-assoc').classList.toggle('on',!rec&&!sp);$('#t-rec').classList.toggle('on',rec);
+ $('#crumb').textContent=sp?'需求说明':rec?'撮合规则 / 升降记录查询':'风险管理 / 用户账号关联';if(sp)scrollTo(0,0);
+ if(rec)drawR();
+};
+$('#t-spec').onclick=()=>location.hash='spec';$('#t-assoc').onclick=()=>location.hash='assoc';$('#t-rec').onclick=()=>location.hash='records';
+addEventListener('hashchange',route);
+const cases=[["4 个可选维度全开，X=4", "关闭充值IP", "X 自动变为 3，页面提示已调整"], ["只开提款账号", "关闭提款账号后保存", "提示至少开启 1 个可选维度，不能保存"], ["关闭充值IP，X=2", "商户1、商户2下用户同名、同提款账号、同为 Android", "判定为同一用户，命中维度显示姓名、提款账号、设备端"], ["同上", "两用户同提款账号、同 Android，但姓名不同", "不关联"], ["充值IP开启，N=7", "两用户同名，相同IP的充值成功订单相隔 10 天", "充值IP不算命中"], ["充值IP开启", "两用户同名同IP，其中一笔充值未成功", "该笔不参与充值IP比对"], ["同步总开关、同租户开关开启", "商户1用户 2级正常，商户2同一用户 1级优质", "商户2用户变为 2级正常，新增一条「关联同步升级」记录"], ["同上", "商户2同一用户为 2级优质", "商户1用户变为 2级优质（同等级比类型）"], ["同上", "商户2用户为默认标签", "商户2用户变为 2级正常"], ["跨租户开关关闭", "T0001 与 T0002 下同一用户标签不同", "不同步"], ["跨租户开关开启", "同上", "低的一方同步到高的一方，计算结果显示来源租户"], ["同步总开关关闭", "出现新关联 / 点击按新规则重新计算", "只识别关联关系，不改标签；两个子开关置灰"], ["A–B、B–C 关联，A–C 不关联", "A 升到 5级正常", "B 同步到 5级正常，C 不变"], ["商户2用户已同步到 2级正常", "人工降为 1级观察", "降级生效，不会被立即拉回"], ["任意同步升级发生", "升降记录查询筛选「关联同步升级」", "能查到记录，计算结果含来源、来源标签、命中维度、规则版本"]];
+$('#cases').innerHTML=cases.map((c,i)=>`<tr><td>${i+1}</td><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td></tr>`).join('');
+drawA();drawDims();route();
+}
+</script>
+</body>
+</html>
