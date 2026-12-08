@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>租户后台操作手册</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Schibsted+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm reference manual for operators, findable in seconds
+   IDEA: a ruled office binder with tabbed chapter index
+   PICTURE: the chapter index itself — sidebar binder tabs + search
+   COLOUR and TYPE: stone ground, white sheets, black ink, brick accent; Noto Sans SC
+   LAYOUT: sticky index left, sheet right; stacks under 900px */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--sheet:light-dark(#ffffff,#211f1c);--ink:light-dark(#1a1917,#ece9e4);
+--mute:light-dark(#6b6660,#a39d95);--rule:light-dark(#d9d5ce,#36322d);--acc:light-dark(#c8371e,#ef6a4f);
+--chip:light-dark(#f4efe9,#2c2925);--head:light-dark(#f7f5f2,#26231f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+.hbar{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:14px max(3vw,16px);flex-wrap:wrap}
+.hbar h1{margin:0;font:700 22px/1.2 "Schibsted Grotesk","Noto Sans SC",sans-serif;letter-spacing:.01em;display:flex;align-items:center;gap:10px}
+.hbar h1 i{display:inline-block;width:12px;height:12px;background:var(--acc);border-radius:2px}
+.meta{font-size:13px;opacity:.7}
+.search{margin-left:auto;position:relative;flex:1 1 260px;max-width:380px}
+.search input{width:100%;height:44px;border-radius:8px;border:1px solid transparent;background:color-mix(in srgb,var(--bg) 14%,transparent);color:inherit;font:16px "Noto Sans SC",sans-serif;padding:0 40px 0 14px}
+.search input::placeholder{color:inherit;opacity:.6}
+.search input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.search button{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;color:inherit;font-size:20px;cursor:pointer;display:none}
+.wrap{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;padding:28px max(3vw,16px) 80px}
+nav{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 116px);overflow:auto;padding-right:6px}
+nav ol,nav ul{list-style:none;margin:0;padding:0}
+nav .top>a{display:block;padding:8px 12px;border-radius:6px;font-weight:500;text-decoration:none;border-left:3px solid transparent}
+nav ul a{display:block;padding:4px 12px 4px 26px;font-size:14px;color:var(--mute);text-decoration:none;border-radius:6px}
+nav a:hover{background:var(--sheet)}
+nav a.on{background:var(--sheet);color:var(--ink);border-left-color:var(--acc)}
+nav ul{display:none}nav .top.open ul{display:block}
+nav details summary{display:none}
+main{min-width:0}
+.ch{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:clamp(20px,3vw,40px);margin-bottom:22px}
+.ch.hide{display:none}
+h2{font:700 clamp(24px,3vw,32px)/1.15 "Noto Sans SC",sans-serif;margin:0 0 14px;text-wrap:balance}
+h3{font-size:20px;line-height:1.3;margin:34px 0 10px;padding-top:18px;border-top:1px solid var(--rule)}
+h2+p+h3,h2+h3{border-top:0;padding-top:0}
+h4{font-size:17px;margin:24px 0 8px}
+p,li{max-width:76ch}
+ul,ol{padding-left:1.4em}
+li{margin:3px 0}
+strong{font-weight:700}
+.scroll{overflow-x:auto;margin:14px 0 18px;border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--head);text-align:left;font-weight:700;white-space:nowrap}
+th,td{padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:500;white-space:nowrap}
+.btn{display:inline-block;padding:0 7px;margin:0 2px;border-radius:5px;background:var(--chip);border:1px solid var(--rule);font-size:.9em;line-height:1.6;white-space:nowrap}
+mark{background:color-mix(in srgb,var(--acc) 28%,transparent);color:inherit;border-radius:2px}
+.empty{display:none;background:var(--sheet);border:1px dashed var(--rule);border-radius:10px;padding:32px;text-align:center;color:var(--mute)}
+.totop{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgb(0 0 0/.2)}
+.totop:focus-visible,nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:900px){
+ .wrap{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:16px}
+ nav{position:static;max-height:none;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:4px 8px}
+ nav details summary{display:block;padding:12px 8px;font-weight:700;cursor:pointer;min-height:44px}
+ nav ul{display:block}
+ .search{max-width:none;flex-basis:100%;margin-left:0}
+}
+@media(max-width:600px){table{font-size:13px}td:first-child{white-space:normal}h3{font-size:18px}}
+@media print{header,nav,.totop{display:none}.wrap{display:block}.ch{border:0;break-inside:auto}}
+</style>
+</head>
+<body>
+<header><div class="hbar">
+ <h1><i></i>租户后台操作手册</h1>
+ <span class="meta">共 15 章 · 面向运营 · 更新于 2026-11-23</span>
+ <div class="search"><input id="q" type="search" placeholder="搜索界面、按钮或名词，如：重新回调" aria-label="搜索手册"><button id="clr" aria-label="清除搜索">×</button></div>
+</div></header>
+<div class="wrap">
+<nav id="nav"><details id="navd" open><summary>目录</summary><ol><li class="top"><a href="#c1">一、手册说明</a><ul><li><a href="#c1-1">1.1 常用名词</a></li><li><a href="#c1-2">1.2 菜单总览</a></li><li><a href="#c1-3">1.3 列表页通用操作</a></li></ul></li><li class="top"><a href="#c2">二、登录与账号安全</a><ul><li><a href="#c2-1">2.1 登录页</a></li><li><a href="#c2-2">2.2 安全提醒弹窗</a></li><li><a href="#c2-3">2.3 个人中心</a></li><li><a href="#c2-4">2.4 顶部工具栏</a></li></ul></li><li class="top"><a href="#c3">三、首页</a></li><li class="top"><a href="#c4">四、商户订单</a><ul><li><a href="#c4-1">4.1 代收订单</a></li><li><a href="#c4-2">4.2 代付订单</a></li><li><a href="#c4-3">4.3 渠道代付订单</a></li><li><a href="#c4-4">4.4 渠道代收订单</a></li><li><a href="#c4-5">4.5 代付客服列表</a></li><li><a href="#c4-6">4.6 订单日志</a></li></ul></li><li class="top"><a href="#c5">五、提款撮合订单</a><ul><li><a href="#c5-1">5.1 提款供应商订单</a></li><li><a href="#c5-2">5.2 提款商户撮合订单</a></li></ul></li><li class="top"><a href="#c6">六、撮合客服</a><ul><li><a href="#c6-1">6.1 撮合超时订单</a></li><li><a href="#c6-2">6.2 撮合补充凭证</a></li><li><a href="#c6-3">6.3 撮合审单查询</a></li></ul></li><li class="top"><a href="#c7">七、风险管理</a><ul><li><a href="#c7-1">7.1 刷单用户管理</a></li><li><a href="#c7-2">7.2 商户用户灰名单</a></li><li><a href="#c7-3">7.3 银行账户灰名单</a></li><li><a href="#c7-4">7.4 购买骗单登记</a></li><li><a href="#c7-5">7.5 提款骗单登记</a></li></ul></li><li class="top"><a href="#c8">八、统计报表</a></li><li class="top"><a href="#c9">九、商户管理</a><ul><li><a href="#c9-1">9.1 商户列表</a></li><li><a href="#c9-2">9.2 商户交易明细</a></li><li><a href="#c9-3">9.3 商户余额账变</a></li><li><a href="#c9-4">9.4 授信额度明细</a></li><li><a href="#c9-5">9.5 商户IP白名单</a></li></ul></li><li class="top"><a href="#c10">十、供应商管理</a><ul><li><a href="#c10-1">10.1 供应商通道(代收) / 供应商通道(代付)</a></li><li><a href="#c10-2">10.2 供应商(代付) / 供应商(代收)</a></li><li><a href="#c10-3">10.3 自动代付配置</a></li></ul></li><li class="top"><a href="#c11">十一、通道配置管理</a></li><li class="top"><a href="#c12">十二、TG群组管理</a><ul><li><a href="#c12-1">12.1 TG机器人管理</a></li><li><a href="#c12-2">12.2 TG群组管理</a></li><li><a href="#c12-3">12.3 TG群用户管理</a></li><li><a href="#c12-4">12.4 TG群菜单授权</a></li></ul></li><li class="top"><a href="#c13">十三、系统管理</a><ul><li><a href="#c13-1">13.1 常规界面</a></li><li><a href="#c13-2">13.2 失败原因映射管理</a></li></ul></li><li class="top"><a href="#c14">十四、运营分析</a><ul><li><a href="#c14-1">14.1 金额段渠道分析</a></li><li><a href="#c14-2">14.2 刷单用户统计（连续拉单未付款监控）</a></li><li><a href="#c14-3">14.3 代付/代收统计（四个界面）</a></li><li><a href="#c14-4">14.4 AI自动审核分析</a></li></ul></li><li class="top"><a href="#c15">十五、常见问题</a></li></ol></details></nav>
+<main id="main">
+<div class="empty" id="empty">没有找到相关内容，换个关键词试试。</div>
+<section class="ch"><h2 id="c1">一、手册说明</h2>
+<p>本手册面向运营人员，说明租户后台每个界面是做什么的、页面上各区域的含义，以及日常最常用的操作。按左侧菜单顺序编排，遇到问题可直接跳到对应章节查阅。</p>
+<h3 id="c1-1">1.1 常用名词</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>名词</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代收</td>
+<td>商户的用户充值/购买，平台帮商户收款，对应“充值订单”</td>
+</tr>
+<tr>
+<td>代付</td>
+<td>商户的用户提款/出售，平台帮商户付款，对应“提款订单”</td>
+</tr>
+<tr>
+<td>撮合</td>
+<td>把一笔提款单与一笔或多笔充值单配对，由付款方直接打款给收款方</td>
+</tr>
+<tr>
+<td>供应商</td>
+<td>承接订单的外部支付方；供应商撮合时只有提款单，没有充值单</td>
+</tr>
+<tr>
+<td>渠道 / 通道</td>
+<td>订单实际走的支付通道，如“缘笙代收/188”</td>
+</tr>
+<tr>
+<td>凭证</td>
+<td>付款方上传的转账截图等证明材料，用于审核交易是否真实到账</td>
+</tr>
+<tr>
+<td>回调</td>
+<td>订单结果通知回商户系统；回调失败时商户收不到结果</td>
+</tr>
+<tr>
+<td>交易单号 / 商户单号 / 渠道查单单号 / 撮合单号</td>
+<td>同一笔业务在平台、商户、渠道、撮合环节各自的编号，均可用于查询</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="c1-2">1.2 菜单总览</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>一级菜单</th>
+<th>包含界面</th>
+<th>主要用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首页</td>
+<td>首页</td>
+<td>快捷查单、查看当日/区间统计</td>
+</tr>
+<tr>
+<td>商户订单</td>
+<td>代收订单、代付订单、渠道代付订单、渠道代收订单、代付客服列表、订单日志</td>
+<td>查询和处理商户的充值、提款订单</td>
+</tr>
+<tr>
+<td>提款撮合订单</td>
+<td>提款供应商订单、提款商户撮合订单</td>
+<td>查看提款单与供应商、与其他商户的撮合明细</td>
+</tr>
+<tr>
+<td>撮合客服</td>
+<td>撮合超时订单、撮合补充凭证、撮合审单查询</td>
+<td>处理撮合超时、补传凭证、查询审单结果</td>
+</tr>
+<tr>
+<td>风险管理</td>
+<td>刷单用户管理、商户用户灰名单、银行账户灰名单、购买骗单登记、提款骗单登记</td>
+<td>限制异常用户、维护黑灰名单</td>
+</tr>
+<tr>
+<td>其他</td>
+<td>统计报表、商户管理、供应商管理、通道配置管理、TG群组管理、系统管理、运营分析</td>
+<td>见第八至十四章</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="c1-3">1.3 列表页通用操作</h3>
+<p>大部分列表页的布局一致，掌握一次即可通用：</p>
+<ul>
+<li><strong>筛选区</strong>：顶部输入单号、选择状态、时间范围等，点<span class="btn">搜索/查询</span>生效，点<span class="btn">重置</span>清空条件。创建时间默认是本月 1 日至月底。</li>
+<li><strong>统计栏</strong>：列表上方彩色标签，按当前筛选条件汇总单数、金额、成功率。</li>
+<li><strong>生成文件 / 下载文件</strong>：先点<span class="btn">生成文件</span>按当前条件导出，生成完成后点<span class="btn">下载文件</span>获取。</li>
+<li><strong>右上角工具</strong>：搜索图标显示/隐藏筛选区，刷新图标重新加载，齿轮图标设置显示列，方框图标全屏表格。</li>
+<li><strong>自动刷新</strong>：部分页面可开启，并选择 5 秒等刷新间隔，适合盯单。</li>
+<li><strong>单号旁的复制图标</strong>：一键复制完整单号。</li>
+</ul>
+</section><section class="ch"><h2 id="c2">二、登录与账号安全</h2>
+<h3 id="c2-1">2.1 登录页</h3>
+<p>登录页左上角标有“租户后台”，用于确认进入的是租户后台而非其他后台。</p>
+<ol>
+<li>输入<span class="btn">账号</span>和<span class="btn">密码</span>（点密码框右侧眼睛图标可显示明文）。</li>
+<li>打开手机上绑定的谷歌验证器（Google Authenticator），输入当前 6 位<span class="btn">谷歌验证码</span>。验证码每 30 秒刷新一次，请输入最新的。</li>
+<li>需要时勾选<span class="btn">记住密码</span>，点<span class="btn">登录</span>。</li>
+</ol>
+<p>账号或密码为空时，输入框会变红并提示“请输入您的账号 / 请输入您的密码”。公用电脑上不要勾选记住密码。</p>
+<h3 id="c2-2">2.2 安全提醒弹窗</h3>
+<p>登录后，若密码和谷歌验证长期未更新，首页会弹出“安全提醒”，并显示“距离账号限制还有 N 天”。倒计时结束前不处理，账号会被限制。</p>
+<ul>
+<li><strong>稍后处理</strong>：关闭弹窗，继续使用后台，下次登录仍会提醒。</li>
+<li><strong>立即处理</strong>：直接跳转到<span class="btn">个人中心 → 修改密码</span>，按 2.3 修改密码。</li>
+</ul>
+<p>建议收到提醒当天就处理，避免账号被限制影响接单。</p>
+<h3 id="c2-3">2.3 个人中心</h3>
+<p>入口：点右上角头像/用户名 →<span class="btn">个人中心</span>。页面左侧是个人信息卡片，右侧是功能页签。</p>
+<p><strong>左侧个人信息</strong>：用户名称、手机号码、用户邮箱、所属部门、所属角色、注册时间、登录 IP。所属角色决定了左侧能看到哪些菜单，菜单缺失时请联系管理员分配权限。</p>
+<p><strong>右侧页签</strong>：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>页签</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基本资料</td>
+<td>查看/维护手机号、邮箱等个人资料</td>
+</tr>
+<tr>
+<td>修改密码</td>
+<td>修改登录密码</td>
+</tr>
+<tr>
+<td>操作日志</td>
+<td>查看本账号在后台做过的操作记录</td>
+</tr>
+<tr>
+<td>登录日志</td>
+<td>查看本账号的登录时间和 IP，发现陌生 IP 应立即改密并报告管理员</td>
+</tr>
+<tr>
+<td>谷歌验证器</td>
+<td>绑定或更换谷歌验证器</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>修改密码步骤</strong>：</p>
+<ol>
+<li>进入<span class="btn">修改密码</span>页签。</li>
+<li>依次填写<span class="btn">旧密码</span><span class="btn">新密码</span><span class="btn">确认密码</span>，两次新密码必须一致。</li>
+<li>填写当前 6 位<span class="btn">谷歌验证码</span>。</li>
+<li>点<span class="btn">保存</span>生效；点<span class="btn">关闭</span>放弃修改。</li>
+</ol>
+<h3 id="c2-4">2.4 顶部工具栏</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="btn">代付开启接单</span>下拉</td>
+<td>切换本人是否接代付订单：选<span class="btn">代付开启接单</span>后系统会给你分配代付单；选<span class="btn">代付关闭接单</span>停止分配。切换结果同步到<span class="btn">代付客服列表</span>中本人的“是否接单”开关</td>
+</tr>
+<tr>
+<td>放大镜</td>
+<td>搜索菜单，快速跳转到某个界面</td>
+</tr>
+<tr>
+<td>铃铛（部分账号可见）</td>
+<td>系统消息通知，红色数字为未读数</td>
+</tr>
+<tr>
+<td>方框图标</td>
+<td>浏览器全屏</td>
+</tr>
+<tr>
+<td>月亮图标</td>
+<td>切换深色/浅色模式</td>
+</tr>
+<tr>
+<td>头像下拉</td>
+<td><span class="btn">个人中心</span><span class="btn">清空缓存</span>（页面显示异常、数据不刷新时使用）<span class="btn">退出登录</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>菜单下方的页签栏会保留已打开的界面，点页签可来回切换，点 × 关闭。下班或离开工位前请先关闭接单，再退出登录。</p>
+</section><section class="ch"><h2 id="c3">三、首页</h2>
+<p>首页用于快速查单和查看业务概况，是登录后的默认界面。</p>
+<p><strong>快捷查询</strong>：</p>
+<ul>
+<li><span class="btn">订单号</span>输入交易单号或商户单号，点<span class="btn">查询订单</span>，直接定位到该订单。</li>
+<li><span class="btn">撮合单号</span>输入撮合单号（如 CH 开头），点<span class="btn">查询撮合单</span>，查看该笔撮合的详情。</li>
+</ul>
+<p>商户或用户只给了一个单号、不确定是哪类订单时，优先在首页查。</p>
+<p><strong>统计范围</strong>：默认为当天，可点日期框选择起止日期，下方卡片随之更新。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>统计卡片</th>
+<th>左侧数字</th>
+<th>右侧数字</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新增订单数</td>
+<td>新增充值（代收）订单数</td>
+<td>新增提款（代付）订单数</td>
+</tr>
+<tr>
+<td>完成订单数</td>
+<td>已完成的充值订单数</td>
+<td>已完成的提款订单数</td>
+</tr>
+<tr>
+<td>完成订单金额</td>
+<td>已完成的充值金额（元）</td>
+<td>已完成的提款金额（元）</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="ch"><h2 id="c4">四、商户订单</h2>
+<p>商户订单是日常使用最多的菜单：代收订单看充值，代付订单看并处理提款，渠道订单看推到渠道/供应商的部分，订单日志用于排查。</p>
+<h3 id="c4-1">4.1 代收订单</h3>
+<p>查看所有商户的充值（代收）订单，用于查单、补回调、补单。</p>
+<p><strong>常用筛选</strong>：交易订单号、商户订单号、渠道查单单号、撮合订单号、订单状态、撮合状态、补单状态、回调状态、商户名称、商户用户信息（用户 ID/姓名）、订单渠道、创建/完成时间、订单金额范围。</p>
+<p><strong>统计栏</strong>：总订单数、成功/交易中/失败/取消单数、对应金额，以及订单成功率（按单数）和金额成功率（按金额）。</p>
+<p><strong>列表字段</strong>：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>订单号</td>
+<td>同一格内展示交易、商户、渠道、撮合四个单号，“-”表示该环节暂无</td>
+</tr>
+<tr>
+<td>收付款</td>
+<td>支付方式，如支付宝</td>
+</tr>
+<tr>
+<td>订单金额</td>
+<td>订单金额及商户费、渠道费、利润</td>
+</tr>
+<tr>
+<td>商户名称</td>
+<td>下单商户</td>
+</tr>
+<tr>
+<td>收款信息 / 付款信息</td>
+<td>收款方姓名、金额、实际支付金额、账号；付款方姓名、用户 ID</td>
+</tr>
+<tr>
+<td>订单渠道</td>
+<td>实际走的通道及渠道编码</td>
+</tr>
+<tr>
+<td>订单状态</td>
+<td>如成功、未出码（渠道尚未返回付款信息）等</td>
+</tr>
+<tr>
+<td>撮合状态</td>
+<td>如“购买必走渠道”，表示该充值单不参与撮合、直接走渠道</td>
+</tr>
+<tr>
+<td>回调状态</td>
+<td>是否已成功通知商户：回调成功 / 回调失败 / 未回调</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>操作列</strong>：</p>
+<ul>
+<li><span class="btn">查看日志</span>：查看该订单从创建到结束的全部记录。</li>
+<li><span class="btn">重新回调</span>：订单已成功但回调失败，商户反馈没收到结果时，点此重新通知商户。</li>
+<li><span class="btn">AI审核</span>：由 AI 识别付款凭证并给出审核意见。</li>
+<li><span class="btn">补单</span>（未完成订单可见）：用户已付款但订单未成功时，核实到账后人工补单。补单会影响资金，必须先确认款项已到账。</li>
+</ul>
+<h3 id="c4-2">4.2 代付订单</h3>
+<p>查看并处理所有商户的提款（代付）订单，是代付客服的主要工作界面。</p>
+<p><strong>页签</strong>：</p>
+<ul>
+<li>代付订单：全部代付订单（默认）。</li>
+<li>供应商优先处理：设为由供应商优先处理的订单。</li>
+<li>贴群代付记录：已推送到 TG 群处理的代付记录。</li>
+</ul>
+<p><strong>常用筛选</strong>：交易单号、商户单号、贴群单号、渠道查单单号/撮合订单号、商户名称、商户用户信息、收付款信息、回调状态、系统通道、处理人、完成/创建时间、订单金额范围、剩余金额范围。</p>
+<p><strong>订单状态页签</strong>（红色数字为当前数量）：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全部</td>
+<td>所有状态</td>
+</tr>
+<tr>
+<td>交易中</td>
+<td>正在撮合/支付中</td>
+</tr>
+<tr>
+<td>供应商处理中</td>
+<td>已推给供应商，等待供应商付款</td>
+</tr>
+<tr>
+<td>供应商处理失败</td>
+<td>供应商未能完成，需要人工重新处理</td>
+</tr>
+<tr>
+<td>成功 / 失败</td>
+<td>已结束的订单</td>
+</tr>
+<tr>
+<td>出售方优先成功</td>
+<td>出售方（提款方）优先判定成功的订单</td>
+</tr>
+<tr>
+<td>贴群代付</td>
+<td>已转到 TG 群处理</td>
+</tr>
+<tr>
+<td>超时</td>
+<td>超过处理时限仍未完成，需优先关注</td>
+</tr>
+<tr>
+<td>我的待处理</td>
+<td>分配给当前登录账号、等待处理的订单</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>统计栏</strong>：总订单数、成功订单数、订单金额、实付总金额、撮合实付金额、供应商实付金额、剩余金额、失败金额、商户手续费、渠道手续费、订单成功率、金额成功率。实付总金额 = 撮合实付 + 供应商实付；剩余金额是还没付出的部分。</p>
+<p><strong>列表字段</strong>：订单信息（交易单号、商户单号）、商户名称、渠道查单单号、撮合订单号、订单状态、时间（创建、更新、完成时长）、商户用户。完成时长为红色表示耗时较长；状态显示“交易中(已超时)”的订单应优先处理。商户名称旁的<span class="btn">查询子单</span>可查看该提款单拆分出的各笔撮合子单。</p>
+<p><strong>操作</strong>：<span class="btn">查看日志</span><span class="btn">重新回调</span>同代收订单；<span class="btn">订单处理</span>见下方。勾选多条后可点<span class="btn">批量处理</span>。开启<span class="btn">自动刷新</span>可持续盯单。</p>
+<h4>订单处理弹窗</h4>
+<p>点<span class="btn">订单处理</span>后，弹窗显示<span class="btn">总金额</span>和<span class="btn">剩余金额</span>，处理对象是“剩余金额”。选择一种处理方式，必要时填写备注，点<span class="btn">确定</span>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>处理方式</th>
+<th>作用</th>
+<th>使用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>订单失败</td>
+<td>剩余金额不再付出，订单置为失败；需在备注选择失败原因</td>
+<td>收款信息错误、商户要求撤单等</td>
+</tr>
+<tr>
+<td>订单成功</td>
+<td>人工判定订单已完成</td>
+<td>已确认款项全部付到收款方</td>
+</tr>
+<tr>
+<td>推送至供应商</td>
+<td>把剩余金额推给供应商代付</td>
+<td>撮合长时间无法完成</td>
+</tr>
+<tr>
+<td>推送内循环</td>
+<td>把剩余金额重新放回平台内部撮合队列</td>
+<td>供应商处理失败，希望继续撮合</td>
+</tr>
+<tr>
+<td>停止撮合</td>
+<td>该订单不再继续撮合，等待后续人工处理</td>
+<td>订单存在疑问、需要先核实</td>
+</tr>
+<tr>
+<td>贴群代付</td>
+<td>把订单推送到 TG 群处理，记录进“贴群代付记录”</td>
+<td>需要群内人员协助代付</td>
+</tr>
+</tbody>
+</table></div>
+<p>“订单成功”和“订单失败”提交后即结束订单，会触发回调和资金变动，提交前务必核对金额。不确定时先选“停止撮合”，再向主管确认。选“订单失败”时<span class="btn">备注</span>下拉里的失败原因，来自<span class="btn">系统管理 → 失败原因映射管理</span>（见 13.2）；下拉里缺少需要的原因时，在那里新增或启用。</p>
+<h3 id="c4-3">4.3 渠道代付订单</h3>
+<p>查看代付订单推到渠道/供应商后生成的渠道单，一笔代付单可能对应多笔渠道单。</p>
+<ul>
+<li><strong>筛选</strong>：渠道查单单号、下单商户、交易单号、商户单号、商户用户信息、供应商名称、下单/支付时间、订单状态、支付方式、系统通道、金额范围、流转状态。</li>
+<li><strong>统计栏</strong>：总订单数、成功单数、订单金额、实际支付金额、商户手续费、供应商手续费。</li>
+<li><strong>列表</strong>：下单商户、商户单号、交易单号、渠道查单单号、订单金额、实际支付金额、订单状态、商户用户信息、失败原因（如“人工处理失败”）。</li>
+<li><strong>操作</strong>：<span class="btn">查询</span>向渠道查询该单最新状态；<span class="btn">失败</span>人工将该渠道单置为失败。勾选多条可<span class="btn">批量查询</span>。</li>
+</ul>
+<p>渠道单长时间停在“供应商交易中”时，先点<span class="btn">查询</span>同步状态；确认供应商未付款后再点<span class="btn">失败</span>。</p>
+<h3 id="c4-4">4.4 渠道代收订单</h3>
+<p>查看充值单走渠道后生成的渠道单。筛选、统计栏与渠道代付订单基本一致，列表多一列<span class="btn">流转状态</span>。操作为<span class="btn">查询</span>（同步渠道状态）和<span class="btn">AI审核</span>。</p>
+<h3 id="c4-5">4.5 代付客服列表</h3>
+<p>查看和管理各代付操作员的接单状态与工作量，可按<span class="btn">代付操作员</span>查询。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代付操作员</td>
+<td>操作员账号</td>
+</tr>
+<tr>
+<td>是否接单</td>
+<td>是：可以接代付单；否：不接单。与顶部<span class="btn">代付开启/关闭接单</span>联动</td>
+</tr>
+<tr>
+<td>自动分配</td>
+<td>是：系统自动把新订单分配给该操作员；否：不自动分配</td>
+</tr>
+<tr>
+<td>未审核订单数</td>
+<td>分配给该操作员但尚未处理的订单数</td>
+</tr>
+<tr>
+<td>总处理订单数 / 今日处理订单数</td>
+<td>累计和当天处理量</td>
+</tr>
+</tbody>
+</table></div>
+<p>某人未审核订单数堆积过多时，可关闭其自动分配，让新单分给其他人。操作员下班前应关闭接单。</p>
+<h3 id="c4-6">4.6 订单日志</h3>
+<p>按关键字检索订单日志，用于排查一笔订单在哪个环节出了问题。</p>
+<ol>
+<li>在搜索框输入单号等关键字，可选开始/结束时间，点<span class="btn">查询</span>。</li>
+<li>结果按时间线展示每条日志，如“创建订单”“匹配撮合成功”；红色文字为该步骤的结果说明，如“订单进入撮合队列成功”。</li>
+<li>点每条日志下的<span class="btn">复制</span>，可发给技术或主管协助排查。</li>
+</ol>
+</section><section class="ch"><h2 id="c5">五、提款撮合订单</h2>
+<p>从“提款单是和谁撮合的”角度查看明细：与供应商撮合看<span class="btn">提款供应商订单</span>，与其他商户的充值单撮合看<span class="btn">提款商户撮合订单</span>。两个界面以查询为主。</p>
+<h3 id="c5-1">5.1 提款供应商订单</h3>
+<p>查看提款单交给供应商代付的记录。页面顶部提示：供应商撮合时，仅存在提款单，不存在充值单。</p>
+<ul>
+<li><strong>筛选</strong>：交易订单号、渠道查单单号、商户订单号、商户名称、商户用户信息、完成时间、交易状态、渠道类型、供应商名称、创建时间、撮合金额范围。</li>
+<li><strong>统计栏</strong>：总订单数、成功单数、总金额、成功金额、交易中金额、手续费。</li>
+<li><strong>列表</strong>：交易订单号、渠道查单单号、商户订单号、订单金额（下方“实付”为供应商已付金额）、商户名称、商户用户信息、渠道类型、收款信息（收款人、账号、开户行）、付款信息、供应商名称。</li>
+<li><strong>操作</strong>：<span class="btn">查看日志</span>。</li>
+</ul>
+<h3 id="c5-2">5.2 提款商户撮合订单</h3>
+<p>查看提款单与商户充值单之间的撮合明细。一笔提款单可以拆成多笔撮合，每笔撮合单对应一个撮合单号。</p>
+<ul>
+<li><strong>筛选</strong>：交易订单号、撮合订单号、商户名称、商户用户信息、完成时间、交易状态、渠道类型、创建时间、撮合金额范围、收方商户订单号、付方商户订单号。</li>
+<li><strong>统计栏</strong>：总订单数、成功单数、总金额、成功金额、交易中金额、撮合金额、手续费。</li>
+<li><strong>列表</strong>：交易订单号、撮合订单号、交易订单金额（下方“实付”为已完成金额）、商户订单号（收方 = 提款方商户单号，付方 = 充值方商户单号）、提款商户名称、提款商户用户信息、渠道类型、收款信息、撮合金额。</li>
+<li><strong>操作</strong>：<span class="btn">查看日志</span><span class="btn">AI审核</span>。</li>
+</ul>
+<p>例：一笔 700 元的提款单，分别和 300 元、200 元两笔充值单撮合，会在列表中显示两行，交易订单号相同、撮合单号不同。</p>
+</section><section class="ch"><h2 id="c6">六、撮合客服</h2>
+<p>租户后台的撮合客服菜单只有三个界面：撮合超时订单、撮合补充凭证、撮合审单查询。</p>
+<h3 id="c6-1">6.1 撮合超时订单</h3>
+<p>处理撮合后超过时限仍未完成的订单（如付款方迟迟不付款、不上传凭证）。</p>
+<p><strong>页签</strong>：</p>
+<ul>
+<li>商户撮合超时订单：当前超时、待处理的订单。</li>
+<li>取消撮合记录：已被取消的撮合历史。</li>
+</ul>
+<p><strong>筛选</strong>：下单商户、商户单号（购买下单）、收方交易单号、支付方式、付方交易单号、开始/结束金额、撮合单号、商户用户信息、下单时间（默认当天）。</p>
+<p><strong>列表</strong>：序号、购买下单商户、商户用户信息、商户单号（购买下单）、收方交易单号、撮合单号、订单金额、实际交易金额、交易状态、所属渠道、接单类型、下单时间。</p>
+<p><strong>操作</strong>（先勾选订单，按钮才可点）：</p>
+<ul>
+<li><span class="btn">取消充值订单</span>：确认付款方未付款时，取消该笔充值单，撮合解除，提款金额重新去撮合。取消后可在“取消撮合记录”中查到。</li>
+<li><span class="btn">不判定转终审</span>：无法判断是否已付款（如双方各执一词）时，不做判定，直接转交终审处理。</li>
+</ul>
+<p>取消前务必确认付款方确实未付款；已付款的订单被取消会引起资金纠纷。</p>
+<h3 id="c6-2">6.2 撮合补充凭证</h3>
+<p>为还没有凭证或凭证不完整的撮合单补传凭证，常用于供应商单。</p>
+<ul>
+<li><strong>筛选</strong>：供应商、供应商订单号、收方商户、撮合单号、收方交易单号、付方交易单号、支付方式、付方商户、订单状态、开始/结束金额、下单时间。</li>
+<li><strong>列表</strong>：收方商户、撮合单号、付方交易单号、收方交易单号、供应商名称、供应商订单号、订单金额、交易金额、订单状态（如审核中、供应商交易中）、接单类型。</li>
+<li><strong>操作</strong>：点<span class="btn">补充凭证</span>，上传转账截图等凭证并提交，订单随后进入审核。</li>
+</ul>
+<p>上传前核对凭证上的金额、收款人、时间与订单一致，避免传错单。</p>
+<h3 id="c6-3">6.3 撮合审单查询</h3>
+<p>查询每笔撮合单的凭证审核进度和结果（一审、二审、终审），用于回复商户“这笔单审到哪了、为什么这样判”。本界面只查询、不审核。</p>
+<ul>
+<li><strong>筛选</strong>：收方商户、收方交易单号、付方商户、付方交易单号、审核状态、撮合单号、收方/付方商户订单号、一审/二审/终审审核状态、一审/二审/终审审核人、商户用户信息、订单创建时间。</li>
+<li><strong>列表</strong>：撮合单号、接单类型（如“商户之间撮合”）、订单金额、支付方式、凭证类型（如“付款凭证”）、收方交易单号、收方商户订单号、收方商户、收方商户用户、付方交易单号。</li>
+<li><strong>操作</strong>：<span class="btn">查看详情</span>打开“审批详情”；右上角<span class="btn">生成文件</span><span class="btn">下载文件</span>可导出。</li>
+</ul>
+<p><strong>审批详情弹窗</strong>包含以下页签：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>页签</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仲裁信息</td>
+<td>凭证基本信息、审核结果、AI 分析意见（见下文）</td>
+</tr>
+<tr>
+<td>订单信息</td>
+<td>该撮合单对应的订单详情</td>
+</tr>
+<tr>
+<td>本月 / 上月历史凭证</td>
+<td>相关用户本月、上月上传过的凭证，用于对比是否重复使用凭证</td>
+</tr>
+<tr>
+<td>付款方 / 收款方归属城市历史</td>
+<td>双方历史交易的归属城市，用于判断是否异常</td>
+</tr>
+</tbody>
+</table></div>
+<p>仲裁信息页分三块：</p>
+<ul>
+<li><strong>凭证基本信息</strong>：接单类型、是否到账、订单金额、支付方式、凭证类型、订单创建时间、下单到上传凭证耗时、凭证上传时间、交易标签（如“3级交易标签-优质”，红字提示）。</li>
+<li><strong>审核结果</strong>：一审、二审、终审各自的分配时间、审核时间、审核人、审核意见和结果（如“判定双方交易成功”）；终审另有终审审核金额。“—”表示该环节未发生。</li>
+<li><strong>AI 分析意见</strong>：AI 从凭证中识别的收款方、实际支付金额、付款方式、创建时间、凭证模板、订单号，以及 AI 审核备注和分析意见。</li>
+</ul>
+<p>查看完点<span class="btn">关闭</span>退出弹窗。</p>
+</section><section class="ch"><h2 id="c7">七、风险管理</h2>
+<p>风险管理用于限制异常用户、维护灰名单和登记骗单，减少恶意下单和资金损失。</p>
+<h3 id="c7-1">7.1 刷单用户管理</h3>
+<p>查看被系统自动判定为刷单、并被临时限制交易的用户，也可人工新增。</p>
+<ul>
+<li><strong>筛选</strong>：商户名称、用户编号、用户名称、刷单处罚。</li>
+<li><strong>列表</strong>：商户名称、用户姓名、判定规则、刷单处罚、备注、解除时间、解除人、状态、创建信息、更新信息。</li>
+<li><strong>操作</strong>：<span class="btn">手工新增</span>可人工将某用户加入刷单限制。</li>
+</ul>
+<p>判定规则与处罚示例（以实际配置为准）：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>判定规则</th>
+<th>刷单处罚</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>下单后 5 分钟内未上传凭证</td>
+<td>限制交易 24 小时</td>
+</tr>
+<tr>
+<td>连续取消订单 3 次</td>
+<td>限制交易 6 小时</td>
+</tr>
+</tbody>
+</table></div>
+<p>处罚到期后由 system 自动解除，状态变为“已解除”。商户反馈用户无法下单时，先在这里查该用户是否在限制期内。</p>
+<h3 id="c7-2">7.2 商户用户灰名单</h3>
+<p>维护不允许交易或需重点关注的商户用户。</p>
+<ul>
+<li><strong>筛选</strong>：用户 UID、用户编号、用户名称、商户名称、添加来源、备注。</li>
+<li><strong>列表</strong>：商户名称、用户 UID、用户信息、状态、添加来源、备注、创建信息、更新信息。</li>
+<li><strong>添加来源</strong>：“手动添加”为人工录入；“骗单登记”为登记骗单后，系统自动把同名下单用户加入（备注显示“骗单登记相同名称-下单添加”）。</li>
+<li><strong>状态开关</strong>：生效 = 灰名单起作用；禁用 = 暂时不起作用、记录保留。点开关即可切换。</li>
+<li><strong>操作</strong>：<span class="btn">批量导入</span>按模板导入多条；<span class="btn">手工新增</span>单条录入；勾选后<span class="btn">移除灰名单</span>彻底删除记录。</li>
+</ul>
+<p>误加入时优先用“禁用”而不是“移除”，保留处理痕迹便于追溯。</p>
+<h3 id="c7-3">7.3 银行账户灰名单</h3>
+<p>维护异常的收付款账号（银行卡、支付宝、微信、数字人民币）。与 7.2 的区别：7.2 针对“商户的用户”，本界面针对“账号”本身。</p>
+<ul>
+<li><strong>筛选</strong>：帐号、帐号类型、用户名。</li>
+<li><strong>列表</strong>：账号信息（脱敏账号/户名）、国家地区、银行名称、添加来源、账号类型（微信/支付宝/数字人民币/银行卡）、备注、创建信息。</li>
+<li><strong>操作</strong>：<span class="btn">手工新增</span>录入一个账号；勾选后<span class="btn">移除灰名单</span>。</li>
+</ul>
+<p>新增时备注写清加入原因和关联单号，方便以后判断是否可以移除。</p>
+<h3 id="c7-4">7.4 购买骗单登记</h3>
+<p>登记充值（购买）环节的骗单，如用户上传假凭证、未付款却声称已付。登记后，系统会把同名下单用户自动加入<span class="btn">商户用户灰名单</span>（来源显示“骗单登记”）。</p>
+<ul>
+<li><strong>筛选</strong>：商户用户编号、商户用户名称、商户名称、商户订单号、IP 地址、交易单号。</li>
+<li><strong>列表</strong>：商户名称、用户 UID、商户用户名称、商户订单号、IP 地址、付款凭证（点<span class="btn">查看凭证</span>）、交易单号、订单时间、操作信息（登记人和登记时间）。</li>
+<li><strong>操作</strong>：<span class="btn">批量导入</span><span class="btn">新增</span>；勾选后<span class="btn">移除</span>，或单条<span class="btn">删除</span>。</li>
+</ul>
+<h3 id="c7-5">7.5 提款骗单登记</h3>
+<p>登记提款（出售）环节的骗单，如提款方已收到款却不确认。可在后台登记，也可由 TG 机器人登记（操作信息显示“机器人(@账号)”）。</p>
+<ul>
+<li><strong>筛选</strong>：商户用户编号、商户用户账号、商户名称、商户订单号、交易单号。</li>
+<li><strong>列表</strong>：商户名称、商户订单号、收款信息（姓名、金额、账号）、交易单号、订单时间、操作信息。</li>
+<li><strong>操作</strong>：<span class="btn">新增</span>；勾选后<span class="btn">移除</span>，或单条<span class="btn">删除</span>。</li>
+</ul>
+</section><section class="ch"><h2 id="c8">八、统计报表</h2>
+<p>统计报表按日汇总充值、提款数据，用于对账和看趋势。四个界面用法相同：选<span class="btn">统计时间</span>→<span class="btn">搜索</span>，需要导出时先<span class="btn">生成文件</span>再<span class="btn">下载文件</span>。日期前有“&gt;”的行可以展开看明细。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>界面</th>
+<th>用途</th>
+<th>展开后看到</th>
+<th>主要指标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交易订单统计</td>
+<td>平台整体每日交易情况</td>
+<td>当天按“撮合”“供应商”拆分</td>
+<td>新增提款/充值数与金额、商户和供应商的充值/提款费率、提款/充值完成数与完成金额、成功率</td>
+</tr>
+<tr>
+<td>商户统计</td>
+<td>按商户看每日交易和余额，可筛选商户名称</td>
+<td>当天每个商户一行</td>
+<td>新增提款/充值数与金额、完成数与金额、余额、结算金额</td>
+</tr>
+<tr>
+<td>供应商统计(代收)</td>
+<td>供应商代收每日成功情况</td>
+<td>当天各供应商明细</td>
+<td>成功金额、成功笔数、成功手续费、成功率</td>
+</tr>
+<tr>
+<td>供应商统计(代付)</td>
+<td>供应商代付每日成功情况</td>
+<td>当天各供应商明细，带供应商类型名称</td>
+<td>成功金额、成功笔数、成功手续费、成功率</td>
+</tr>
+</tbody>
+</table></div>
+<p>商户统计里的“余额”是商户当前账户余额；与商户对账时以<span class="btn">商户管理 → 商户余额账变</span>的逐笔记录为准。</p>
+</section><section class="ch"><h2 id="c9">九、商户管理</h2>
+<p>商户管理用于开通和配置商户、调整商户余额与授信、查询商户的每一笔资金变动。涉及资金和密钥的操作都需要谷歌验证码。</p>
+<h3 id="c9-1">9.1 商户列表</h3>
+<p>页签：<span class="btn">商户列表</span><span class="btn">商户分组</span>。</p>
+<ul>
+<li><strong>筛选</strong>：创建时间、商户信息、商户账号、商户启用充值通道、商户启用提款通道、商户分组。</li>
+<li><strong>顶部按钮</strong>：<span class="btn">新增</span>开新商户；<span class="btn">查看费率</span>；<span class="btn">批量配置充值通道</span><span class="btn">批量配置提款通道</span>。</li>
+<li><strong>列表</strong>：商户信息（名称、账号、商户 ID、分组）、启用的充值/提款通道、商户状态开关、密码状态（待修改/正常）、创建信息、谷歌验证码和 IP 白名单是否开启、操作 IP、商户余额、授信额度。</li>
+<li><strong>操作</strong>：点<span class="btn">操作</span>展开菜单，可编辑、调整余额、调整授信额度、查看详情、删除等。</li>
+</ul>
+<p><strong>编辑商户</strong>常用项：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基本信息</td>
+<td>商户分组、商户状态（启用/禁用）、商户名称、商户管理员账号（可<span class="btn">重置商户密码</span>）、商户 ID、邮箱</td>
+</tr>
+<tr>
+<td>密钥</td>
+<td>商户密钥可<span class="btn">查看密钥</span><span class="btn">重置密钥</span>，商户谷歌密钥可重置。重置后商户对接会失效，需提前通知商户</td>
+</tr>
+<tr>
+<td>固定金额</td>
+<td>开启后商户只能按设定的金额下单</td>
+</tr>
+<tr>
+<td>安全开关</td>
+<td>谷歌验证开关、IP 白名单开关</td>
+</tr>
+<tr>
+<td>充值通道</td>
+<td><span class="btn">新增通道</span>后设置费率（百分比和固定金额可同时开启）、付款限制、状态</td>
+</tr>
+<tr>
+<td>提款通道</td>
+<td><span class="btn">配置通道</span>及相关开关</td>
+</tr>
+<tr>
+<td>谷歌验证码</td>
+<td>保存时必填</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>调整账户余额</strong>：选调整类型，选增加/扣除余额并填金额，可同时增加/扣除手续费，填谷歌验证码和备注后确认。记录会出现在<span class="btn">商户余额账变</span>。</p>
+<p><strong>调整授信额度</strong>：选增加/扣减授信额度，填金额、谷歌验证码和备注。记录会出现在<span class="btn">授信额度明细</span>。</p>
+<p><strong>查看详情</strong>：展示商户基本信息、通道和对接地址，可<span class="btn">复制商户信息</span>发给商户对接。</p>
+<p><strong>批量配置充值/提款通道</strong>：</p>
+<ol>
+<li>按商户分组勾选商户（可<span class="btn">全选</span>），确认“已选商户”数量。</li>
+<li>勾选通道，设置费率、付款限制和状态。</li>
+<li>点<span class="btn">确认</span>。</li>
+</ol>
+<p>批量配置会覆盖所选商户原有的通道配置，且不可撤销，提交前务必核对商户范围。<span class="btn">预设费率</span>可以提前配好充值/提款通道费率，批量配置时直接引用。</p>
+<p><strong>商户分组</strong>页签：维护分组名称和备注，查看每组商户数量；<span class="btn">新增</span><span class="btn">修改</span><span class="btn">删除</span>。分组主要用于批量配置通道时快速选商户。</p>
+<h3 id="c9-2">9.2 商户交易明细</h3>
+<p>按商户查询已完成的充值、提款订单。</p>
+<ul>
+<li><strong>筛选</strong>：商户名称、完成时间（默认当天）、商户订单号、交易订单号、撮合订单号、订单类型。</li>
+<li><strong>统计栏</strong>：总订单数、充值/提款订单数、总订单金额、充值/提款订单金额、充值/提款手续费。</li>
+<li><strong>列表</strong>：商户名称、商户订单号、交易订单号、撮合订单号、订单类型、通道名称、手续费、交易订单金额、撮合订单金额、完成时间。</li>
+</ul>
+<h3 id="c9-3">9.3 商户余额账变</h3>
+<p>商户余额的每一笔变动都记录在这里，是与商户对账的依据。</p>
+<ul>
+<li><strong>筛选</strong>：商户名称、商户订单号、渠道查单单号、账变时间、订单创建时间、交易订单号、订单类型、账变类型、是否跨天、备注。</li>
+<li><strong>统计栏</strong>：除订单数、金额、手续费外，还汇总提款返回、提款手续费返回、账户手动入金/出金、商户上分/下分、活动返利上分/下分。</li>
+<li><strong>列表</strong>：商户名称、各单号、订单类型、供应商名称、通道名称、交易订单金额、手续费、期初金额、账变类型、账变金额、期末余额、是否跨天、备注、账变时间。</li>
+</ul>
+<p>每笔记录满足：期初金额 + 账变金额 = 期末余额。“是否跨天”标记订单创建和账变不在同一天，按日对账时要单独留意。</p>
+<h3 id="c9-4">9.4 授信额度明细</h3>
+<p>记录每一次授信额度调整。筛选：商户名称、操作类型、操作时间、操作人、备注。列表：商户名称、操作类型（增加/扣减授信额度）、调整额度、调整前后额度、操作人、备注、操作时间。</p>
+<h3 id="c9-5">9.5 商户IP白名单</h3>
+<p>控制商户可以从哪些 IP 登录商户后台或调用接口。页签<span class="btn">商户后台登录</span><span class="btn">API对接</span>分别管理两类白名单。</p>
+<ul>
+<li><strong>筛选</strong>：IP 地址、商户名称、商户账号、状态。</li>
+<li><strong>列表</strong>：IP 地址、白名单类型、商户编码、商户账号、状态（启用/禁用）、备注、创建信息、更新信息。</li>
+<li><strong>操作</strong>：<span class="btn">新增</span><span class="btn">编辑</span><span class="btn">删除</span>。</li>
+</ul>
+<p>商户开启了 IP 白名单开关时，只有这里启用的 IP 才能访问。商户反馈登录不上或接口报 IP 错误时，先核对这里。</p>
+</section><section class="ch"><h2 id="c10">十、供应商管理</h2>
+<p>供应商管理决定订单走哪个供应商、按什么规则分配。三者关系：<span class="btn">通道配置管理</span>里建“系统通道”（如支付宝转账），<span class="btn">供应商</span>里建供应商本身，<span class="btn">供应商通道</span>把两者按金额段绑定起来，并设置费率和权重。</p>
+<h3 id="c10-1">10.1 供应商通道(代收) / 供应商通道(代付)</h3>
+<p>两个界面布局一致，分别管理代收和代付的供应商通道。</p>
+<ul>
+<li><strong>筛选</strong>：创建/更新时间、系统通道、通道状态、金额段、供应商通道编码、供应商名称、供应商类型。</li>
+<li><strong>顶部按钮</strong>：<span class="btn">新增通道</span><span class="btn">金额段配置</span><span class="btn">拉单轮询配置</span>（仅代收）<span class="btn">批量编辑</span>（先勾选）。</li>
+<li><strong>列表</strong>：系统通道、金额段、供应商名称、供应商通道名称/编码、通道状态开关、收银台类型、费率、付款限制、权重、近 30 分钟成功率及升降趋势、创建/更新时间、备注。</li>
+<li><strong>操作</strong>：<span class="btn">复制</span>以现有通道为模板新建；<span class="btn">编辑</span>；<span class="btn">测试拉单</span>（代收）；<span class="btn">删除</span>。</li>
+</ul>
+<p>通道的近 30 分钟成功率持续下降时，可先调低权重或关闭通道状态，再联系供应商。</p>
+<p><strong>通道配置（新增/编辑）</strong>：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基础信息</td>
+<td>系统通道、金额段、供应商名称、通道名称、通道编码、权重（数字越大越优先）</td>
+</tr>
+<tr>
+<td>费率与限制</td>
+<td>费率（百分比与固定金额可同时开启）、付款限制、通道状态、收银台类型（收银台无地址/收银台跳转/收银台内嵌）、下单周期（小时）与下单次数、指定交易标签</td>
+</tr>
+<tr>
+<td>其他</td>
+<td>备注</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>下单周期 + 下单次数</strong>：限制用户拉单频率。在设定的时间周期内，用户拉单次数超过限制次数后，禁止继续拉单。例：周期 2 小时、次数 2，即同一用户 2 小时内最多拉 2 单。</li>
+<li><strong>指定交易标签</strong>：设置后，只有带指定标签的用户可以在该通道拉单，其他标签的用户无法拉单。</li>
+</ul>
+<p><strong>金额段配置</strong>：定义金额段名称及起始/结束金额（如 100：1\~199），可新增、编辑、删除。通道按金额段绑定，订单金额落在哪个段就从哪个段的通道中选。</p>
+<p><strong>拉单轮询配置</strong>（代收）：按“系统通道 × 金额段”选择拉单方式。</p>
+<ul>
+<li>方式一 – 轮询：按顺序逐个向通道拉单。</li>
+<li>方式二 – 并发：同时向 X 个通道拉单，取最先成功的；可设置并发数量 X。只有 1 个通道的金额段不适用并发。</li>
+</ul>
+<p><strong>批量编辑</strong>：对勾选的通道逐行修改系统通道、金额段、供应商、名称、编码、权重、费率、付款限制等，改完统一<span class="btn">确认</span>保存。</p>
+<p><strong>测试拉单（拉单模拟）</strong>：选商户，填用户 ID、用户名称、订单金额和备注，用于新通道上线前验证是否能正常出码。</p>
+<h3 id="c10-2">10.2 供应商(代付) / 供应商(代收)</h3>
+<p>维护供应商的对接信息和付款状态。</p>
+<ul>
+<li><strong>筛选</strong>：创建时间、供应商商户号、供应商名称、供应商类型。</li>
+<li><strong>列表</strong>：供应商信息（商户号、名称、类型：三方/四方供应商）、供应商代码、创建时间、优先级、付款状态（启用/禁用）、供应商余额。</li>
+<li><strong>操作</strong>：<span class="btn">编辑</span>。</li>
+</ul>
+<p><strong>修改供应商</strong>：供应商名称、供应商代码（不可改）、供应商类型、供应商标识（颜色标记，便于在列表中区分）、供应商商户号、密钥（可<span class="btn">查看密钥</span>）、订单地址、订单查询地址、查询余额地址、余额预警阈值、IP 白名单、付款权重（数字越大权重越高，收付款优先调用高权重通道）、备注、其他配置；付款设置中的状态（启用/禁用）。保存需填谷歌密钥。</p>
+<p>地址、商户号、密钥一旦填错会导致该供应商所有订单失败，修改前请与技术确认。</p>
+<h3 id="c10-3">10.3 自动代付配置</h3>
+<p>入口：<span class="btn">供应商(代付)</span>左上角<span class="btn">自动代付配置</span>。用于让系统自动把代付单推给供应商，减少人工处理。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>配置项</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>超时自动代付开关</td>
+<td>开启后，撮合超时的代付单自动推送给供应商</td>
+</tr>
+<tr>
+<td>总计可推送供应商次数</td>
+<td>一笔订单最多自动推送给供应商的次数</td>
+</tr>
+<tr>
+<td>撮合尾数自动代付</td>
+<td>开启后，撮合后剩余的小金额尾数自动推给供应商</td>
+</tr>
+<tr>
+<td>撮合尾数金额阈值</td>
+<td>剩余金额不超过该值（如 99.00）才视为尾数</td>
+</tr>
+<tr>
+<td>撮合尾数代付轮询次数</td>
+<td>尾数自动代付尝试的次数</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="ch"><h2 id="c11">十一、通道配置管理</h2>
+<p><span class="btn">通道配置</span>维护“系统通道”，即商户下单时可选的通道，并决定该通道的订单走渠道还是走撮合。供应商通道和商户通道都挂在系统通道下。</p>
+<ul>
+<li><strong>页签</strong>：按支付方式分为微信、支付宝、数字人民币、银行卡、云闪付。</li>
+<li><strong>列表</strong>：通道名称、通道状态开关、匹配模式、收银台类型、创建时间、创建人、渠道编码、备注。</li>
+<li><strong>操作</strong>：<span class="btn">新建通道</span><span class="btn">编辑</span><span class="btn">删除</span>。</li>
+</ul>
+<p><strong>通道新增/编辑</strong>：通道类型、通道名称、备注、渠道编码、匹配模式、推荐金额开关、收银台类型（系统收银台/跳转上游收银台）、状态（启用/禁用），保存需填谷歌密钥。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>匹配模式</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仅渠道</td>
+<td>订单只走供应商渠道，不参与撮合（代收订单中的“购买必走渠道”即来自此）</td>
+</tr>
+<tr>
+<td>渠道+撮合</td>
+<td>订单可以走渠道，也可以参与撮合</td>
+</tr>
+<tr>
+<td>仅撮合</td>
+<td>订单只参与撮合</td>
+</tr>
+</tbody>
+</table></div>
+<p>关闭通道状态会影响所有使用该通道的商户，操作前确认是否有商户正在使用。</p>
+</section><section class="ch"><h2 id="c12">十二、TG群组管理</h2>
+<p>TG 群组管理用于配置 Telegram 机器人和业务群，让商户、供应商、运营在群里通过机器人查单、看账单、登记漏单等。配置顺序：机器人 → 群组 → 群用户角色 → 菜单授权。</p>
+<h3 id="c12-1">12.1 TG机器人管理</h3>
+<p>维护接入的 Telegram 机器人及其 Token。列表：名称（含已绑定群数）、用户名、Token（脱敏，可复制）、创建时间、更新时间。可按名称或用户名搜索。Token 等同机器人密码，不要外发。</p>
+<h3 id="c12-2">12.2 TG群组管理</h3>
+<p>管理机器人所在的群。</p>
+<ul>
+<li><strong>列表</strong>：群组 ID、群组名称、群组类型（未知类型/上游/商户等）、机器人。</li>
+<li><strong>操作</strong>：<span class="btn">编辑</span><span class="btn">详情</span><span class="btn">删除</span><span class="btn">设置授权</span>/<span class="btn">取消授权</span>。未授权的群机器人不会响应业务指令。</li>
+<li><strong>编辑群组</strong>：设置群组类型、授权状态、绑定的供应商或商户（只能选一个）、机器人、备注。</li>
+<li><strong>群组用户列表</strong>：选中一个群后，下方显示群内成员（用户 ID、用户名、是否创建者/管理员），可直接下拉修改用户角色，或<span class="btn">批量编辑角色</span>。</li>
+</ul>
+<h3 id="c12-3">12.3 TG群用户管理</h3>
+<p>汇总所有群里的 TG 用户，可按用户名、角色筛选，点<span class="btn">编辑</span>修改用户当前角色（如访客、商户客服）。角色决定该用户在群里能用哪些菜单。</p>
+<h3 id="c12-4">12.4 TG群菜单授权</h3>
+<p>控制机器人菜单（指令）在哪类群、由哪类角色使用。</p>
+<ol>
+<li>左侧<span class="btn">Telegram 菜单列表</span>选中一个菜单，可看到其命令和关键字（如“商户代付日账单 / zddf / 代付账单”“代付撤单 / revoke”“加入灰名单 / hmd”“商户查单 / chadan”），点<span class="btn">编辑</span>可改关键字和备注。</li>
+<li>右侧<span class="btn">菜单规则管理</span>是“群组类型 × 角色”的勾选表：群组类型包括未设置、供应商群、商户群、运营群、运营日志、研发群、撮合群；角色包括访客、供应商客服/管理员、商户客服/管理员、运营客服/管理员、系统管理员。</li>
+<li>勾选允许使用该菜单的组合，点<span class="btn">批量保存</span>。</li>
+</ol>
+<p>涉及资金的菜单（如商户上分/下分、代付撤单）建议只授权给管理员角色，不要授权给访客。</p>
+</section><section class="ch"><h2 id="c13">十三、系统管理</h2>
+<p>系统管理以常规的账号与权限配置为主，运营日常最常用的是<span class="btn">失败原因映射管理</span>。</p>
+<h3 id="c13-1">13.1 常规界面</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>界面</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用户管理</td>
+<td>按部门管理后台账号：新增、编辑、删除、启用/停用、重置密码、解绑谷歌；可看账号类型（总后台/商户后台）和密码状态（待修改/正常）；<span class="btn">冻结列表</span>页签查看被冻结的账号</td>
+</tr>
+<tr>
+<td>角色管理</td>
+<td>定义角色及可见菜单、按钮权限</td>
+</tr>
+<tr>
+<td>菜单管理</td>
+<td>维护后台左侧菜单</td>
+</tr>
+<tr>
+<td>部门管理</td>
+<td>维护部门树，用于用户归属</td>
+</tr>
+<tr>
+<td>岗位管理</td>
+<td>维护岗位</td>
+</tr>
+<tr>
+<td>验证器设备</td>
+<td>管理谷歌验证器绑定的设备</td>
+</tr>
+<tr>
+<td>IP白名单</td>
+<td>限制后台可登录的 IP</td>
+</tr>
+</tbody>
+</table></div>
+<p>员工离职或账号异常时，在用户管理中立即停用账号并解绑谷歌。</p>
+<h3 id="c13-2">13.2 失败原因映射管理</h3>
+<p>维护代付订单的失败原因。在<span class="btn">代付订单 → 订单处理 → 订单失败</span>时，<span class="btn">备注</span>下拉里可选的失败原因就来自这里。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>供应商处理失败备注原因（内部）</td>
+<td>内部看到的失败原因，如“收款额度上限”“人工处理失败”</td>
+</tr>
+<tr>
+<td>给盘口返回失败原因（对外文案）</td>
+<td>通过回调返回给商户（盘口）的文案。可与内部原因不同，避免暴露内部信息</td>
+</tr>
+<tr>
+<td>是否订单失败</td>
+<td>开启后，订单处理时选择了这条备注，订单直接失败</td>
+</tr>
+<tr>
+<td>状态</td>
+<td>这条原因是否启用：启用后会出现在订单处理的备注下拉中，不启用则不显示</td>
+</tr>
+<tr>
+<td>创建时间 / 更新时间</td>
+<td>记录时间</td>
+</tr>
+</tbody>
+</table></div>
+<p>操作：点<span class="btn">刷新</span>重新加载；在列表中切换开关或编辑文案。对外文案商户会直接看到，修改时注意措辞。</p>
+</section><section class="ch"><h2 id="c14">十四、运营分析</h2>
+<p>运营分析用于从金额段、渠道、商户、用户等角度发现问题：哪个渠道在变差、哪个金额段成功率低、哪些用户在刷单、AI 审核为什么没通过。以查看为主，大部分界面支持<span class="btn">生成文件</span><span class="btn">下载文件</span>。</p>
+<h3 id="c14-1">14.1 金额段渠道分析</h3>
+<p>按“金额段 – 渠道”查看各渠道今天和最近 30 分钟的表现。</p>
+<ul>
+<li><strong>筛选</strong>：金额段、渠道（名称/编码）、状态、时间范围。</li>
+<li><strong>今日累计</strong>：总订单、成功订单、订单成功率、成功总金额。</li>
+<li><strong>近 30 分钟</strong>：订单数、成功订单、成功率及上升/下降趋势、成功总金额。</li>
+</ul>
+<p>某渠道近 30 分钟成功率明显下降时，可到<span class="btn">供应商管理 → 供应商通道</span>调低权重或关闭通道。</p>
+<h3 id="c14-2">14.2 刷单用户统计（连续拉单未付款监控）</h3>
+<p>找出短时间内连续拉单却不付款的用户，默认口径为过去 1 小时内连续拉单 ≥ 3 笔未付款。</p>
+<ul>
+<li><strong>筛选</strong>：时间段（如过去 1 小时）、连续拉单 ≥ N 笔、商户、会员名/ID。</li>
+<li><strong>汇总卡片</strong>：命中会员数、未付款订单总数、未付款总金额、最长连续拉单笔数。</li>
+<li><strong>列表</strong>：会员、商户、连续拉单数、订单数、未付款总额、首次拉单时间、最近拉单时间。</li>
+</ul>
+<p>发现可疑用户后，可到<span class="btn">风险管理 → 刷单用户管理</span>手工新增限制，或加入商户用户灰名单。</p>
+<h3 id="c14-3">14.3 代付/代收统计（四个界面）</h3>
+<p>四个界面布局相同，只是统计对象和维度不同：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>界面</th>
+<th>按什么分组</th>
+<th>额外筛选</th>
+<th>是否有时长指标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代付金额分组统计</td>
+<td>金额分组（如 1–199、200–299）</td>
+<td>—</td>
+<td>有</td>
+</tr>
+<tr>
+<td>代付商户统计</td>
+<td>商户</td>
+<td>商户名称</td>
+<td>有</td>
+</tr>
+<tr>
+<td>代收商户统计</td>
+<td>商户</td>
+<td>商户名称</td>
+<td>无</td>
+</tr>
+<tr>
+<td>代收金额分组统计</td>
+<td>金额分组</td>
+<td>—</td>
+<td>无</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>顶部卡片</strong>：总下单笔数（含成功笔数）、笔数成功率（含金额成功率）、总下单金额（含成功金额）；代付另有全部成功平均时长、全部中位时长（分钟）。</li>
+<li><strong>列表</strong>：订单笔数/撮合笔数、笔数占比、成功笔数、笔数成功率、下单金额、金额占比、成功金额、金额成功率；代付另有全部平均时长、平均成功时长、中位时长（分钟）。</li>
+<li><strong>展开一行</strong>：可看到“整体数据、撮合匹配、全部渠道”三类明细。</li>
+</ul>
+<p>口径说明：一笔订单可能对应多笔撮合单或渠道单，所以订单与撮合/渠道的数字不需要一一对应。主行显示“订单 / 撮合”两个数，展开后看三类明细，可以定位差异来自哪里。</p>
+<h3 id="c14-4">14.4 AI自动审核分析</h3>
+<p>查看 AI 自动审核凭证的失败情况，了解哪类问题最多。</p>
+<ul>
+<li><strong>筛选</strong>：失败类型（可选全部或某一类）、创建时间（默认本月）。</li>
+<li><strong>统计栏</strong>：总数量，以及下表各失败类型的数量；另有“判定交易成功”“判定交易失败”两个计数。点标签可快速筛出该类。</li>
+<li><strong>列表</strong>：充值订单号（旁边<span class="btn">审核详情</span>可查看该单的审核记录）、失败类型、失败信息、创建时间。失败信息示例：“AI审核超时超过10分钟，订单创建时间…，转人工”。</li>
+</ul>
+<p>AI 自动审核失败的订单会转人工审核。各失败类型含义：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>失败类型</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>历史数据14天内不足2条</td>
+<td>该用户近 14 天历史凭证太少，没有可对比的数据</td>
+</tr>
+<tr>
+<td>等待审核时间超过10分钟</td>
+<td>AI 审核超时（失败信息中也有超过 5 分钟的记录）</td>
+</tr>
+<tr>
+<td>与历史省份不一致</td>
+<td>本次交易归属省份与历史记录不同</td>
+</tr>
+<tr>
+<td>存在撮合失败或者供应商处理中订单</td>
+<td>关联订单存在撮合失败或供应商处理中的情况，不自动判定</td>
+</tr>
+<tr>
+<td>解析不到数据</td>
+<td>AI 无法从凭证中识别出信息</td>
+</tr>
+<tr>
+<td>金额验证失败</td>
+<td>凭证金额与订单金额不符</td>
+</tr>
+<tr>
+<td>收款人验证失败</td>
+<td>凭证上的收款人与订单收款方不符</td>
+</tr>
+<tr>
+<td>截图生成时间验证失败</td>
+<td>凭证截图时间与订单时间对不上</td>
+</tr>
+</tbody>
+</table></div>
+<p>某类失败突然增多时（如收款人验证失败），可能是收款账号信息有变化或凭证样式变化，应反馈主管或技术。</p>
+</section><section class="ch"><h2 id="c15">十五、常见问题</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>去哪里处理</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>商户说订单成功了但没收到通知</td>
+<td>代收/代付订单</td>
+<td>查回调状态，回调失败则点<span class="btn">重新回调</span></td>
+</tr>
+<tr>
+<td>用户已付款但充值单未成功</td>
+<td>代收订单</td>
+<td>核实到账后点<span class="btn">补单</span></td>
+</tr>
+<tr>
+<td>只有一个单号，不知道是什么单</td>
+<td>首页</td>
+<td>用<span class="btn">查询订单</span>或<span class="btn">查询撮合单</span>；或在订单日志搜索</td>
+</tr>
+<tr>
+<td>代付单长时间“交易中(已超时)”</td>
+<td>代付订单 → 超时页签</td>
+<td><span class="btn">订单处理</span>推送至供应商或推送内循环</td>
+</tr>
+<tr>
+<td>供应商处理失败</td>
+<td>代付订单 → 供应商处理失败页签</td>
+<td><span class="btn">订单处理</span>重新选择处理方式</td>
+</tr>
+<tr>
+<td>渠道单状态不更新</td>
+<td>渠道代付/代收订单</td>
+<td>点<span class="btn">查询</span>同步渠道状态</td>
+</tr>
+<tr>
+<td>撮合后付款方不付款</td>
+<td>撮合超时订单</td>
+<td>确认未付款后<span class="btn">取消充值订单</span>；判断不了则<span class="btn">不判定转终审</span></td>
+</tr>
+<tr>
+<td>商户问某笔撮合单审核结果</td>
+<td>撮合审单查询</td>
+<td><span class="btn">查看详情</span>看一审/二审/终审结果</td>
+</tr>
+<tr>
+<td>用户说无法下单</td>
+<td>刷单用户管理、商户用户灰名单</td>
+<td>查是否在限制期或灰名单中</td>
+</tr>
+<tr>
+<td>收不到代付单</td>
+<td>顶部栏、代付客服列表</td>
+<td>确认已<span class="btn">代付开启接单</span>，并让主管开启自动分配</td>
+</tr>
+<tr>
+<td>页面显示异常、数据不刷新</td>
+<td>头像下拉</td>
+<td>点<span class="btn">清空缓存</span>后刷新</td>
+</tr>
+<tr>
+<td>弹出安全提醒</td>
+<td>个人中心 → 修改密码</td>
+<td>点<span class="btn">立即处理</span>修改密码</td>
+</tr>
+</tbody>
+</table></div></section>
+</main>
+</div>
+<button class="totop" id="totop" aria-label="回到顶部">↑</button>
+<script>
+{
+const main=document.getElementById('main'),q=document.getElementById('q'),clr=document.getElementById('clr'),empty=document.getElementById('empty');
+const secs=[...main.querySelectorAll('.ch')];
+const orig=secs.map(s=>s.innerHTML);
+const links=[...document.querySelectorAll('nav a')];
+const byId=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+function setOn(id){
+  links.forEach(a=>a.classList.remove('on'));
+  document.querySelectorAll('nav .top').forEach(t=>t.classList.remove('open'));
+  const a=byId.get(id);if(!a)return;a.classList.add('on');
+  const top=a.closest('.top');if(top){top.classList.add('open');top.firstElementChild.classList.add('on')}
+}
+const getHeads=()=>[...main.querySelectorAll('.ch:not(.hide) h2[id],.ch:not(.hide) h3[id]')];
+let raf=0;
+window.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
+  const hs=getHeads();if(!hs.length)return;
+  const vis=hs.filter(h=>h.getBoundingClientRect().top<120);
+  setOn((vis[vis.length-1]||hs[0]).id);
+})},{passive:true});
+const heads=getHeads();
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function hl(node,re){
+  const w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT),ts=[];
+  while(w.nextNode())ts.push(w.currentNode);
+  ts.forEach(t=>{if(!re.test(t.nodeValue))return;re.lastIndex=0;
+    const f=document.createElement('span');f.innerHTML=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(re,'<mark>$&</mark>');
+    t.replaceWith(...f.childNodes)});
+}
+function run(){
+  const v=q.value.trim();clr.style.display=v?'block':'none';
+  let n=0;
+  secs.forEach((s,i)=>{s.innerHTML=orig[i];
+    if(!v){s.classList.remove('hide');return}
+    const hit=s.textContent.toLowerCase().includes(v.toLowerCase());
+    s.classList.toggle('hide',!hit);
+    if(hit){n++;hl(s,new RegExp(esc(v),'gi'))}
+  });
+  empty.style.display=v&&!n?'block':'none';
+  if(v){const m=main.querySelector('mark');if(m)m.scrollIntoView({block:'center'})}
+}
+let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(run,200)});
+clr.addEventListener('click',()=>{q.value='';run();q.focus()});
+document.getElementById('totop').addEventListener('click',()=>window.scrollTo({top:0}));
+links.forEach(a=>a.addEventListener('click',()=>{if(q.value){q.value='';run()}
+  if(window.innerWidth<=900)document.getElementById('navd').open=false}));
+if(window.innerWidth<=900)document.getElementById('navd').open=false;
+setOn(heads[0]&&heads[0].id);
+}
+</script>
+</body>
+</html>
