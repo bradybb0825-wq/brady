@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>租户会员标签 AI审单配置</title>
+<meta name="claude:search" content="后台管理系统原型：在租户会员标签列表中为每个标签配置“不走AI审、直接转人工”的金额规则。列表标记标签是否配置转人工，可在标签管理弹窗中编辑金额规则，也可批量设置。界面类似 Element UI 风格的运营后台。">
+<style>
+/* VOICE: 运营后台原型，克制、贴近现有系统
+   IDEA: 在现有“租户会员标签”列表上加一列 + 编辑弹窗里加一块配置
+   PICTURE: 列表本身就是主体
+   COLOUR/TYPE: 沿用截图的蓝 #1f5fbf、绿按钮、白底灰边；系统字体
+   LAYOUT: 页签 → 筛选 → 表格 */
+:root{color-scheme:light dark;--bg:light-dark(#f0f2f5,#141619);--card:light-dark(#fff,#1d2024);--ink:light-dark(#303133,#e5e7ea);--sub:light-dark(#909399,#8b9098);--line:light-dark(#ebeef5,#2c3036);--blue:#1f5fbf;--blue2:light-dark(#ecf2fc,#1c2a40);--green:#67c23a;--red:#e04a3f;--red2:light-dark(#fdeeed,#3a2220);--orange:#e6a23c;--org2:light-dark(#fdf6ec,#3a2f1c);--tag:#2b3a8f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;margin:10px 12px;padding:14px 16px}
+.btn{height:32px;padding:0 14px;border-radius:3px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.b-blue{background:var(--blue);border-color:var(--blue);color:#fff}.b-green{background:var(--green);border-color:var(--green);color:#fff}.b-org{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.inp{height:32px;border:1px solid light-dark(#dcdfe6,#3a3f46);border-radius:3px;padding:0 10px;background:var(--card)}
+.link{color:var(--blue);cursor:pointer;background:none;border:0;padding:0 4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tabs{display:flex;gap:4px;align-items:center;background:var(--card);border-bottom:1px solid var(--line);padding:6px 12px;flex-wrap:wrap}
+.tabs span{padding:3px 10px;color:var(--sub)}.tabs .on{background:var(--blue);color:#fff;border-radius:2px}
+.new{display:inline-block;background:var(--red);color:#fff;font-size:11px;padding:0 5px;border-radius:2px;margin-left:4px;line-height:16px;vertical-align:1px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<div class="tabs"><span>⌂ 首页</span><span>产品配置</span><span class="on">租户会员标签 ×</span></div>
+
+<div class="card row"><label>租户信息：</label>
+  <select class="inp" id="tenant" style="width:200px"><option>T0001 / 国王支付</option><option>T0002 / 示例租户</option></select>
+</div>
+
+<div class="card row">
+  <label>标签名称</label><input class="inp" id="q" placeholder="请输入标签名称" style="width:160px">
+  <label>AI审单规则<span class="new">新</span></label>
+  <select class="inp" id="fAi" style="width:150px"><option value="">全部</option><option value="on">已开启</option><option value="off">未开启</option></select>
+  <button class="btn" id="reset">↻ 重置</button><button class="btn b-blue" id="search">⌕ 查询</button>
+</div>
+
+<style>
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-weight:600;color:light-dark(#606266,#b5bac1);background:light-dark(#fafafa,#22262b);text-align:center;padding:9px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{text-align:center;padding:9px 6px;border-bottom:1px solid var(--line)}
+.tbl tr.hl td{background:var(--org2)}
+.tbl td.l{text-align:left}
+.pill{display:inline-block;background:var(--tag);color:#fff;padding:1px 8px;border-radius:2px;font-size:12px}
+.ai{display:inline-flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left}
+.ai .t{color:var(--red);background:var(--red2);padding:1px 6px;border-radius:2px;font-size:12px;white-space:nowrap}
+.ai .s{color:var(--sub);font-size:12px}
+.ok{color:var(--sub)}
+.scroll{overflow-x:auto}
+.pager{display:flex;justify-content:flex-end;gap:12px;align-items:center;padding-top:12px;color:var(--sub)}
+</style>
+<div class="card">
+  <div class="row" style="margin-bottom:10px">
+    <button class="btn b-blue">＋ 自定义标签</button><button class="btn b-green">⊞ 批量创建标签</button>
+    <button class="btn b-org" id="batchBtn" disabled>⚙ 批量设置AI审单<span class="new" style="background:#fff;color:var(--orange)">新</span></button>
+    <button class="btn" disabled>🗑 删除</button>
+  </div>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th><input type="checkbox" id="all"></th><th>租户信息</th><th>序号</th><th>标签名称</th><th>标签属性</th><th>标签等级</th><th>商户用户人数</th><th>AI审单规则<span class="new">新</span></th><th>备注</th><th>更新信息</th><th>操作</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <div class="pager">共 <span id="cnt"></span> 条（原型示例数据）<select class="inp"><option>10条/页</option></select></div>
+</div>
+
+<style>
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:6vh 12px;z-index:9;overflow:auto}
+.mask.on{display:flex}
+.dlg{background:var(--card);border-radius:4px;width:min(620px,100%);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.dh{padding:14px 18px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600;display:flex;justify-content:space-between}
+.db{padding:16px 18px}
+.df{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.sec{margin:6px 0 12px;padding-top:12px;border-top:1px dashed var(--line);font-weight:600;color:var(--blue)}
+.sw{position:relative;width:40px;height:20px;border-radius:10px;background:light-dark(#dcdfe6,#444);border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--blue)}.sw.on::after{left:22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{background:var(--blue2);color:var(--blue);padding:2px 8px;border-radius:2px;display:inline-flex;gap:6px;white-space:nowrap}
+.chip b{cursor:pointer;font-weight:400}
+.rg{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.hint{color:var(--sub);font-size:12px;margin-top:4px}
+.err{color:var(--red);font-size:12px;margin-top:4px}
+.dis{opacity:.45;pointer-events:none}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px}
+.lb{display:block;margin:6px 0 4px;color:light-dark(#606266,#b5bac1)}.lb em{color:var(--red);font-style:normal}
+.w{width:100%}.inp:disabled{background:light-dark(#f5f7fa,#25282d);color:var(--sub)}
+@media(max-width:520px){.g2{grid-template-columns:1fr}}
+</style>
+<div class="mask" id="mask"><div class="dlg">
+  <div class="dh"><span id="dTitle">标签管理</span><button class="link" id="x">✕</button></div>
+  <div class="db">
+    <div id="baseBox" class="g2">
+      <div><label class="lb"><em>*</em> 标签名称</label><input class="inp w" id="eName" disabled></div>
+      <div><label class="lb"><em>*</em> 标签分组</label><select class="inp w" id="eGroup" disabled></select></div>
+      <div><label class="lb"><em>*</em> 标签等级</label><select class="inp w" id="eLv" disabled></select></div>
+      <div style="grid-row:span 2"><label class="lb">备注</label><textarea class="inp w" id="eNote" rows="4" style="height:auto;padding:6px 10px;resize:vertical"></textarea></div>
+    </div>
+    <div class="sec">AI审单配置 <span class="new">新</span></div>
+    <div class="f"><label>不走AI审</label><div class="row"><button class="sw" id="eOn" aria-label="启用"></button><span class="ok">开启后，命中下列金额的订单跳过AI审，直接转人工</span></div></div>
+    <div id="cfg">
+      <div class="f"><label>金额匹配</label><div class="row">
+        <label><input type="radio" name="mode" value="fix"> 指定金额</label>
+        <label><input type="radio" name="mode" value="range"> 金额范围</label></div></div>
+      <div class="f" id="boxFix"><label>指定金额</label><div>
+        <div class="chips" id="chips"></div>
+        <div class="row" style="margin-top:6px"><input class="inp" id="newAmt" type="number" placeholder="输入金额后回车" style="width:150px"><button class="btn" id="addAmt">添加</button></div>
+        <div class="hint">订单金额等于其中任一值即转人工</div></div></div>
+      <div class="f" id="boxRange" style="align-items:start"><label style="padding-top:6px">金额范围</label><div>
+        <div id="ranges"></div><button class="link" id="addRg">＋ 添加区间</button>
+        <div class="hint">含边界；上限留空 = 不封顶</div></div></div>
+    </div>
+    <div class="err" id="eErr"></div>
+  </div>
+  <div class="df"><button class="btn" id="cancel">取 消</button><button class="btn b-blue" id="save">确 认</button></div>
+</div></div>
+
+<script>
+{
+const TH=500;
+const D=[
+ {n:'默认标签',lv:0,u:1160141,note:'1122'},
+ {n:'1级交易标签-次正常',lv:1,u:4,note:''},
+ {n:'1级交易标签-正常',lv:1,u:48,note:'pp'},
+ {n:'1级交易标签-优质',lv:1,u:33,note:''},
+ {n:'1级交易标签-限制',lv:1,u:7,note:'',ai:{on:true,mode:'fix',amts:[500],rgs:[]}},
+ {n:'1级交易标签-观察',lv:1,u:15,note:'',ai:{on:true,mode:'fix',amts:[500],rgs:[]}},
+ {n:'2级交易标签-观察',lv:2,u:12,note:''},
+ {n:'2级交易标签-次正常',lv:2,u:5,note:''},
+ {n:'3级交易标签-限制',lv:3,u:0,note:'',ai:{on:true,mode:'range',amts:[],rgs:[[500,2000],[5000,null]]}},
+ {n:'4级交易标签-限制',lv:4,u:0,note:''}
+].map((r,i)=>({...r,id:i+1,t:'2026-10-22 17:09',g:r.n.split('-')[1]||'默认',ai:r.ai||{on:false,mode:'fix',amts:[],rgs:[]}}));
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sel=new Set();let edit=null,batch=false,tmp=null;
+
+function render(){
+  const q=$('#q').value.trim(),f=$('#fAi').value;
+  const rows=D.filter(r=>(!q||r.n.includes(q))&&(!f||(f==='on')===r.ai.on));
+  $('#cnt').textContent=rows.length;
+  $('#tb').innerHTML=rows.map(r=>`<tr class="${r.ai.on?'hl':''}">
+   <td><input type="checkbox" data-c="${r.id}" ${sel.has(r.id)?'checked':''}></td><td>国王支付/T0001</td><td>${r.id}</td><td class="l">${esc(r.n)}</td>
+   <td><span class="pill">交易标签</span></td><td>等级${r.lv}</td><td>${r.u}</td>
+   <td>${r.ai.on?'<span class="ai" title="点编辑查看具体规则"><span class="t">已开启</span></span>':'<span class="ok">未开启</span>'}</td>
+   <td>${esc(r.note)}</td><td>平台:platform_admin(${r.t})</td>
+   <td style="white-space:nowrap"><button class="link" data-e="${r.id}">编辑</button><button class="link">商户用户查询</button></td></tr>`).join('');
+  $('#batchBtn').disabled=!sel.size;
+  $('#batchBtn').firstChild.textContent=sel.size?`⚙ 批量设置AI审单(${sel.size})`:'⚙ 批量设置AI审单';
+}
+function open(r){
+  batch=!r;edit=r;tmp=JSON.parse(JSON.stringify(r?r.ai:{on:true,mode:'fix',amts:[],rgs:[]}));
+  $('#dTitle').textContent=r?'标签管理':`批量设置AI审单（已选 ${sel.size} 个标签）`;
+  $('#baseBox').style.display=r?'':'none';
+  if(r){$('#eName').value=r.n;$('#eGroup').innerHTML=`<option>${esc(r.g)}</option>`;$('#eLv').innerHTML=`<option>${r.lv}</option>`;$('#eNote').value=r.note}
+  $('#eErr').textContent='';draw();$('#mask').classList.add('on');
+}
+function draw(){
+  $('#eOn').classList.toggle('on',tmp.on);$('#cfg').classList.toggle('dis',!tmp.on);
+  $$('[name=mode]').forEach(c=>c.checked=c.value===tmp.mode);
+  $('#boxFix').style.display=tmp.mode==='fix'?'':'none';$('#boxRange').style.display=tmp.mode==='range'?'':'none';
+  $('#chips').innerHTML=tmp.amts.length?tmp.amts.map((a,i)=>`<span class="chip">${a}<b data-del="${i}">×</b></span>`).join(''):'<span class="ok">暂无</span>';
+  if(tmp.mode==='range'&&!tmp.rgs.length)tmp.rgs.push([TH,null]);
+  $('#ranges').innerHTML=tmp.rgs.map((g,i)=>`<div class="rg"><input class="inp" type="number" data-r="${i}" data-k="0" value="${g[0]??''}" style="width:110px" placeholder="下限"> ~ <input class="inp" type="number" data-r="${i}" data-k="1" value="${g[1]??''}" style="width:110px" placeholder="不封顶"><button class="link" data-rd="${i}">删除</button></div>`).join('');
+}
+function addAmt(){const v=Number($('#newAmt').value);if(v>0&&!tmp.amts.includes(v)){tmp.amts.push(v);tmp.amts.sort((a,b)=>a-b)}$('#newAmt').value='';draw()}
+function check(){
+  if(!tmp.on)return '';
+  if(tmp.mode==='fix'&&!tmp.amts.length)return '请至少添加一个指定金额';
+  if(tmp.mode==='fix'&&tmp.amts.some(a=>a<TH))return `指定金额低于租户AI审阈值 ${TH}，这类订单本就不走AI审，无需配置`;
+  if(tmp.mode==='range'){for(const g of tmp.rgs){if(g[0]==null||isNaN(g[0]))return '区间下限必填';if(g[1]!=null&&g[1]<g[0])return '区间上限不能小于下限'}}
+  return '';
+}
+function save(){
+  const e=check();if(e){$('#eErr').textContent=e;return}
+  const now=new Date(),p=n=>String(n).padStart(2,'0'),t=`${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}`;
+  const targets=batch?D.filter(r=>sel.has(r.id)):[edit];
+  targets.forEach(r=>{r.ai=JSON.parse(JSON.stringify(tmp));r.t=t;if(!batch){r.note=$('#eNote').value}});
+  $('#mask').classList.remove('on');render();
+}
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.dataset.e)open(D.find(r=>r.id==t.dataset.e));
+  if(t.dataset.c){t.checked?sel.add(+t.dataset.c):sel.delete(+t.dataset.c);render()}
+  if(t.dataset.del!=null){tmp.amts.splice(+t.dataset.del,1);draw()}
+  if(t.dataset.rd!=null){tmp.rgs.splice(+t.dataset.rd,1);draw()}
+});
+$('#all').onchange=e=>{D.forEach(r=>e.target.checked?sel.add(r.id):sel.delete(r.id));render()};
+$('#batchBtn').onclick=()=>open(null);
+$('#eOn').onclick=()=>{tmp.on=!tmp.on;draw()};
+$$('[name=mode]').forEach(c=>c.onchange=()=>{tmp.mode=c.value;draw()});
+$('#addAmt').onclick=addAmt;$('#newAmt').onkeydown=e=>{if(e.key==='Enter')addAmt()};
+$('#addRg').onclick=()=>{tmp.rgs.push([TH,null]);draw()};
+$('#ranges').oninput=e=>{const i=e.target.dataset.r,k=e.target.dataset.k;if(i!=null){const v=e.target.value;tmp.rgs[i][k]=v===''?null:Number(v)}};
+$('#save').onclick=save;$('#cancel').onclick=$('#x').onclick=()=>$('#mask').classList.remove('on');
+$('#search').onclick=render;$('#reset').onclick=()=>{$('#q').value='';$('#fAi').value='';render()};
+render();
+}
+</script>
+</body>
+</html>
