@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>撮合客服权限 · 关联租户原型</title>
+<meta name="claude:search" content="后台管理系统中撮合审单客服权限页的可交互原型，演示客服与租户的一对一、一对多关联。可以按租户筛选客服列表，新增或修改客服时多选关联租户。界面是常见的蓝白后台表格加弹窗样式，新增的地方用红色标记。">
+<style>
+/* VOICE  沿用现有后台：克制、密集、可直接交付研发
+   IDEA   一张真实可点的后台页，红色编号标注改动点
+   PICTURE 表格本身 + 新增/修改弹窗
+   COLOUR 现有系统蓝 #1e5ba8，灰底，标注用红
+   LAYOUT 查询栏 / 工具栏 / 表格 / 弹窗，右侧标注抽屉 */
+:root{color-scheme:light dark;--bg:light-dark(#f0f2f5,#15171b);--card:light-dark(#fff,#1e2127);--soft:light-dark(#f5f7fa,#252931);--ink:light-dark(#303133,#e4e6eb);--mut:light-dark(#909399,#8b919c);--line:light-dark(#e4e7ed,#323741);--pri:#1e5ba8;--pril:light-dark(#ecf3fb,#1d2a3c);--warn:#e6a23c;--red:#e5484d;--ok:#2f9e6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tabs{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.tabs .t{padding:3px 10px;color:var(--mut)}.tabs .t.on{background:var(--pri);color:#fff;border-radius:2px}
+.tabs .sp{flex:1}
+.wrap{padding:12px}
+.panel{background:var(--card);border-radius:6px;padding:14px}
+.qbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--soft);padding:12px;border-radius:4px;margin-bottom:14px}
+.ipt,.sel{height:32px;border:1px solid var(--line);border-radius:3px;padding:0 10px;background:var(--card);outline:none}
+.ipt:focus,.sel:focus{border-color:var(--pri)}
+.btn{height:32px;padding:0 14px;border-radius:3px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.o{border-color:#f3c98e;color:var(--warn);background:light-dark(#fdf6ec,#2d2516)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.ipt:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.lbl{color:var(--mut)}
+.mk{display:inline-block;vertical-align:middle;margin-left:4px;padding:0 5px;border-radius:2px;background:var(--red);color:#fff;font-size:11px;line-height:17px;font-weight:600;font-style:normal;flex:none}
+.hl{box-shadow:0 0 0 1px var(--red) inset;border-radius:3px}
+</style>
+<div class="tabs">
+  <span class="t">⌂ 首页</span><span class="t on">撮合客服权限 ×</span>
+</div>
+
+<div class="wrap"><div class="panel">
+  <div class="qbar">
+    <input class="ipt" id="qAcc" placeholder="客服账号" style="width:180px">
+    <span class="hl" style="display:flex;align-items:center;gap:6px;padding:2px 4px">
+      <span class="lbl">租户</span>
+      <select class="sel" id="qTen" style="width:190px"></select><span class="mk">新增</span>
+    </span>
+    <button class="btn p" id="qBtn">查询</button>
+  </div>
+
+<style>
+.tool{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.tool .sp{flex:1}
+.sw{position:relative;display:inline-flex;align-items:center;width:40px;height:20px;border-radius:10px;background:light-dark(#dcdfe6,#3a3f49);cursor:pointer;border:0;padding:0;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--pri)}.sw.on::after{left:22px}
+.sw span{position:absolute;font-size:10px;color:#fff;left:6px}.sw:not(.on) span{left:auto;right:5px;color:var(--mut)}
+.cap{font-size:12px;color:var(--mut);margin:0 0 8px;display:flex;align-items:center;gap:4px}
+.cap b{color:var(--pri);font-weight:600}
+</style>
+  <div class="tool">
+    <button class="btn p" id="addBtn">新增客服</button>
+    <button class="btn o" id="delBtn" disabled>移除客服</button>
+    <button class="btn o" id="editBtn" disabled>修改客服</button>
+    <span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px">
+      <span><i style="color:var(--red);font-style:normal">*</i>租户</span>
+      <select class="sel" id="cTen" style="width:175px"></select>
+      <span>需二审金额: <b id="vAmt"></b> <button class="lk" data-cf="amt">修改</button></span>
+      <span>撮合单未上传凭证过期时间: <b id="vExp"></b> <button class="lk" data-cf="exp">修改</button></span>
+    </span>
+    <span class="sp"></span>
+    <span class="lbl">批量删除</span><button class="sw" id="batchSw" aria-label="批量删除"><span>关</span></button>
+  </div>
+
+<style>
+table.g{width:100%;min-width:1560px;border-collapse:collapse;text-align:center}
+.g th{background:var(--soft);color:var(--mut);font-weight:400;padding:10px 6px;white-space:nowrap}
+.g td{border-bottom:1px solid var(--line);padding:10px 6px}
+.g tr.on td{background:var(--pril)}
+.g td.hrs{max-width:130px;font-size:12px;word-break:break-all}
+.tag{display:inline-block;padding:0 6px;margin:2px;border-radius:2px;background:var(--pril);color:var(--pri);border:1px solid light-dark(#c9dbf0,#2c4466);font-size:12px;white-space:nowrap}
+.tag.all{background:light-dark(#eefaf3,#16291f);color:var(--ok);border-color:light-dark(#bfe6cf,#2b5040)}
+.more{position:relative;display:inline-block;cursor:default}
+.more .pop{display:none;position:absolute;z-index:5;top:100%;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.12);padding:8px;border-radius:4px;width:220px;text-align:left}
+.more:hover .pop{display:block}
+.empty{padding:40px;color:var(--mut)}
+</style>
+  <div class="scroll"><table class="g">
+    <thead><tr>
+      <th style="width:40px"></th><th>序号</th><th>客服账号</th>
+      <th class="hl">所属租户<span class="mk">新增</span></th>
+      <th>是否组长</th><th>工作时长</th><th>审核类型</th><th>是否接单</th>
+      <th>未审核订单数</th><th>今日平均审核耗时</th><th>一审订单总量</th><th>今日一审订单数量</th><th>二审订单总量</th><th>今日二审订单数量</th><th>终审订单总量</th><th>今日终审订单数量</th>
+    </tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+</div></div>
+
+<style>
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+.mask.show{display:flex}
+.dlg{background:var(--card);border-radius:6px;width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column}
+.dlg .hd{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600}
+.dlg .x{border:0;background:none;font-size:20px;color:var(--mut);cursor:pointer}
+.dlg .bd{padding:16px 22px;overflow:auto}
+.dlg .ft{display:flex;justify-content:flex-end;gap:10px;padding:12px 22px;border-top:1px solid var(--line)}
+.sec{border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:14px}
+.sec h4{margin:0;font-size:14px}.sec .sub{color:var(--mut);font-size:12px;margin:2px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.row>.k{width:76px;flex:none;text-align:right;color:var(--ink);padding-top:6px;white-space:nowrap}
+.row>.k i{color:var(--red);font-style:normal;margin-right:2px}
+.row>.v{flex:1}
+.ck{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:3px;padding:5px 12px;margin:0 8px 8px 0;cursor:pointer;user-select:none}
+.ck.on{border-color:var(--pri);color:var(--pri)}
+.ck input{margin:0;accent-color:var(--pri)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+.hgrid .ck{margin:0;padding:5px 6px;justify-content:center}
+.lk{color:var(--pri);cursor:pointer;margin-right:18px;background:none;border:0;padding:0}
+.lk.g{color:var(--mut)}
+.err{color:var(--red);font-size:12px;margin-top:2px;display:none}
+.err.show{display:block}
+</style>
+<style>
+.tp{position:relative}
+.tp .box{min-height:34px;border:1px solid var(--line);border-radius:3px;padding:3px 30px 3px 6px;cursor:pointer;background:var(--card);position:relative}
+.tp .box::after{content:"▾";position:absolute;right:10px;top:7px;color:var(--mut)}
+.tp.open .box{border-color:var(--pri)}
+.tp .ph{color:var(--mut);line-height:26px;padding-left:4px}
+.tp .tag .rm{cursor:pointer;margin-left:4px;opacity:.7}
+.tp .dd{display:none;position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.tp.open .dd{display:block}
+.tp .dd .s{padding:8px;border-bottom:1px solid var(--line)}
+.tp .dd .s input{width:100%}
+.tp .opt{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer}
+.tp .opt:hover{background:var(--soft)}
+.tp .opt.dis{opacity:.4;pointer-events:none}
+.tp .opt input{accent-color:var(--pri);margin:0}
+.tp .opt small{color:var(--mut);margin-left:auto}
+.tp .list{max-height:200px;overflow:auto}
+.tp .allopt{border-bottom:1px dashed var(--line)}
+.tip{font-size:12px;color:var(--mut);margin-top:6px}
+.tip b{color:var(--pri);font-weight:600}
+</style>
+<style>
+.sld{position:relative;height:28px;margin:4px 6px 0}
+.sld .tr{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--line)}
+.sld .fill{position:absolute;top:12px;height:4px;background:var(--pri);border-radius:2px}
+.sld input{position:absolute;inset:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.sld input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--pri);cursor:pointer}
+.sld input::-moz-range-thumb{pointer-events:auto;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--pri);cursor:pointer}
+.sld input::-moz-range-track{background:none}
+.ticks{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin:0 2px 8px}
+.acct{border:1px solid var(--line);border-radius:4px}
+.acct .top{display:flex;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
+.acct table{width:100%;border-collapse:collapse}
+.acct th,.acct td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.acct th{background:var(--soft);color:var(--mut);font-weight:400}
+.acct input[type=checkbox]{accent-color:var(--pri)}
+.ro{line-height:32px;font-weight:600}
+</style>
+
+<div class="mask" id="mEdit"><div class="dlg">
+  <div class="hd"><span id="mTitle">新增客服</span><button class="x" data-close="mEdit">×</button></div>
+  <div class="bd">
+    <div class="sec hl">
+      <h4>关联租户<span class="mk">新增</span></h4>
+      <div class="sub">选择该客服负责审核的租户，可多选</div>
+      <div class="row"><div class="k"><i>*</i>所属租户</div><div class="v">
+        <div class="tp" id="tp">
+          <div class="box" id="tpBox"></div>
+          <div class="dd">
+            <div class="s"><input class="ipt" id="tpQ" placeholder="搜索租户编号或名称"></div>
+            <label class="opt allopt"><input type="checkbox" id="tpAll"> 全部租户 <small>包含以后新增的租户</small></label>
+            <div class="list" id="tpList"></div>
+          </div>
+        </div>
+        <div class="err" id="eTen">请选择至少一个租户</div>
+      </div></div>
+    </div>
+
+    <div class="sec">
+      <h4>客服类型</h4><div class="sub">选择该客服负责的审核环节</div>
+      <div class="row"><div class="k"><i>*</i>审核类型</div><div class="v" id="types"></div></div>
+      <div class="err" id="eType" style="margin-left:88px">请选择审核人员类型</div>
+    </div>
+
+    <div class="sec">
+      <h4>客服办理时段</h4><div class="sub">选择该客服可以在线办理业务的小时（整点）</div>
+      <div class="row"><div class="k">是否为组长</div><div class="v"><button class="sw" id="mLeader" aria-label="是否为组长"><span>否</span></button></div></div>
+      <div class="row"><div class="k">快速选择</div><div class="v" style="padding-top:6px">
+        <button class="lk" data-q="all">全天 0–23 点</button><button class="lk" data-q="work">工作时间 9–17 点</button><button class="lk g" data-q="clr">清空</button>
+      </div></div>
+      <div class="row"><div class="k">线段选择</div><div class="v">
+        <div class="sld"><div class="tr"></div><div class="fill" id="sFill"></div>
+          <input type="range" min="0" max="23" id="sLo" aria-label="开始小时"><input type="range" min="0" max="23" id="sHi" aria-label="结束小时"></div>
+        <div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div>
+      </div></div>
+      <div class="row"><div class="k"><i>*</i>办理时间</div><div class="v"><div class="hgrid" id="hgrid"></div><div class="err" id="eHr">请选择办理时间</div></div></div>
+    </div>
+
+    <div class="sec" id="secAcct">
+      <h4>选择客服</h4><div class="sub">从列表中勾选要添加的账号</div>
+      <div class="acct">
+        <div class="top"><span>客服账号</span><input class="ipt" id="aQ" placeholder="输入账号筛选" style="flex:1"></div>
+        <table><thead><tr><th style="width:40px"><input type="checkbox" id="aAll" aria-label="全选"></th><th>客服账号</th><th>姓名</th></tr></thead><tbody id="aTb"></tbody></table>
+      </div>
+      <div class="err" id="eAcct">请勾选至少一个客服账号</div>
+    </div>
+    <div class="sec" id="secRo" style="display:none">
+      <div class="row" style="margin:0"><div class="k">客服账号</div><div class="v ro" id="roAcc"></div></div>
+    </div>
+  </div>
+  <div class="ft"><button class="btn" data-close="mEdit">取消</button><button class="btn p" id="mOk">确认</button></div>
+</div></div>
+
+<div class="mask" id="mCfg"><div class="dlg" style="width:min(420px,100%)">
+  <div class="hd"><span id="cfgT">修改</span><button class="x" data-close="mCfg">×</button></div>
+  <div class="bd">
+    <div class="row"><div class="k" style="width:96px">租户</div><div class="v ro" id="cfgTen"></div></div>
+    <div class="row"><div class="k" style="width:96px" id="cfgK"></div><div class="v" style="display:flex;gap:6px;align-items:center"><input class="ipt" id="cfgV" type="number" min="0" style="flex:1"><span id="cfgU"></span></div></div>
+  </div>
+  <div class="ft"><button class="btn" data-close="mCfg">取消</button><button class="btn p" id="cOk">保存</button></div>
+</div></div>
+
+<div class="mask" id="mCf"><div class="dlg" style="width:min(440px,100%)">
+  <div class="hd"><span id="cfT">提示</span><button class="x" data-close="mCf">×</button></div>
+  <div class="bd" id="cfB"></div>
+  <div class="ft"><button class="btn" data-close="mCf">取消</button><button class="btn p" id="cfOk">确定</button></div>
+</div></div>
+
+<style>
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:light-dark(#f0f9eb,#1b2c1d);color:var(--ok);border:1px solid light-dark(#c2e7b0,#2d5a33);padding:8px 16px;border-radius:4px;z-index:40;display:none}
+.toast.show{display:block}
+</style>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const T=[{id:'T0001',n:'国王支付'},{id:'T0002',n:'星河支付'},{id:'T0003',n:'蓝鲸支付'},{id:'T0004',n:'金桥支付'},{id:'T0005',n:'云汇支付'}];
+const tn=id=>(T.find(t=>t.id===id)||{}).n||id;
+const TYPES=['一审','二审','终审'];
+const cfg={T0001:{amt:199,exp:10},T0002:{amt:500,exp:15},T0003:{amt:300,exp:10},T0004:{amt:199,exp:20},T0005:{amt:1000,exp:10}};
+const seed=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return()=>{h=(h*1103515245+12345)&0x7fffffff;return h/0x7fffffff}};
+const mkStats=(acc,leader)=>{const o={};for(const t of T){const r=seed(acc+t.id);o[t.id]=leader?[0,0,0,0,0,0,0,0]:[~~(r()*9),~~(r()*50)+10,~~(r()*120),~~(r()*15),~~(r()*40),~~(r()*6),~~(r()*20),~~(r()*4)]}return o};
+let cs=[
+ ['abu',[],1,[0],TYPES],['kart',['T0001','T0002'],1,range(0,23),TYPES],['jhon',[],1,[...range(0,8),23],TYPES],
+ ['quanxian002',['T0002','T0003','T0004','T0005'],1,range(0,23),TYPES],['quanxian001',[],1,range(0,23),TYPES],
+ ['zhongshen01',['T0001','T0003'],0,range(0,23),['终审']],['zhongshen02',[],0,range(0,23),['终审']],
+ ['ershen03',['T0001','T0002','T0004'],0,range(0,23),['二审']],['yishen01',['T0001'],0,range(9,17),['一审']]
+].map(([acc,ten,leader,hours,types],i)=>({id:i+1,acc,all:ten==='ALL',ten:ten==='ALL'?[]:ten,leader:!!leader,hours,types,accept:!leader,stats:mkStats(acc,!!leader)}));
+let nid=100;
+const POOL=[['yishen05','李晓'],['yishen06','王蕊'],['ershen04','陈锋'],['zhongshen03','周宁'],['kefu_li','李娜'],['kefu_wang','王涛']];
+let st={qAcc:'',qTen:'',sel:null,batch:false,bsel:new Set()};
+const eff=c=>c.all?T.map(t=>t.id):c.ten;
+
+const tenOpts='<option value="">全部租户</option>'+T.map(t=>`<option value="${t.id}">${t.id} / ${esc(t.n)}</option>`).join('')+'<option value="__none">未关联租户</option>';
+$('#qTen').innerHTML=tenOpts;$('#cTen').innerHTML=T.map(t=>`<option value="${t.id}">${t.id} / ${esc(t.n)}</option>`).join('');
+
+function tenCell(c){
+  if(c.all)return '<span class="tag all">全部租户</span>';
+  if(!c.ten.length)return '<span class="lbl" title="未关联租户，不参与派单">-</span>';
+  const tags=c.ten.map(id=>`<span class="tag">${esc(tn(id))}</span>`);
+  if(tags.length<=2)return tags.join('');
+  return tags.slice(0,2).join('')+`<span class="more"><span class="tag">+${tags.length-2}</span><span class="pop">${tags.join('')}</span></span>`;
+}
+function statsOf(c){
+  const ids=st.qTen&&st.qTen!=='__none'?[st.qTen]:T.map(t=>t.id);const s=[0,0,0,0,0,0,0,0];let n=0;
+  for(const id of ids){const v=c.stats[id];if(!v)continue;v.forEach((x,i)=>{if(i!==1)s[i]+=x});if(v[0]||v[2]){s[1]+=v[1];n++}}
+  s[1]=n?Math.round(s[1]/n):0;return s;
+}
+function render(){
+  const none=c=>!c.all&&!c.ten.length;
+  const list=cs.filter(c=>c.acc.toLowerCase().includes(st.qAcc.toLowerCase())&&(!st.qTen||(st.qTen==='__none'?none(c):(c.all||c.ten.includes(st.qTen)))));
+  $('#tb').innerHTML=list.length?list.map((c,i)=>{const s=statsOf(c);const on=st.batch?st.bsel.has(c.id):st.sel===c.id;
+    return `<tr class="${on?'on':''}" data-id="${c.id}">
+    <td><input type="${st.batch?'checkbox':'radio'}" name="pick" ${on?'checked':''} aria-label="选择 ${esc(c.acc)}"></td>
+    <td>${i+1}</td><td>${esc(c.acc)}</td><td style="max-width:200px">${tenCell(c)}</td>
+    <td><button class="sw ${c.leader?'on':''}" data-act="leader" aria-label="是否组长"><span>${c.leader?'是':'否'}</span></button></td>
+    <td class="hrs">${c.hours.map(pad).join(',')}</td><td>${c.types.join(',')}</td>
+    <td>${c.leader?'—':`<button class="sw ${c.accept?'on':''}" data-act="accept" aria-label="是否接单"><span>${c.accept?'是':'否'}</span></button>`}</td>
+    <td>${s[0]}</td><td>${s[1]}秒</td><td>${s[2]}</td><td>${s[3]}</td><td>${s[4]}</td><td>${s[5]}</td><td>${s[6]}</td><td>${s[7]}</td></tr>`}).join('')
+    :'<tr><td colspan="16" class="empty">该租户下暂无客服</td></tr>';
+  const has=st.batch?st.bsel.size>0:st.sel!=null;
+  $('#delBtn').disabled=!has;$('#editBtn').disabled=st.batch||st.sel==null;
+}
+$('#tb').addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-id]');if(!tr)return;const id=+tr.dataset.id;const c=cs.find(x=>x.id===id);
+  const act=e.target.closest('[data-act]');
+  if(act){if(act.dataset.act==='leader'){c.leader=!c.leader;if(c.leader)c.accept=false}else c.accept=!c.accept;render();return}
+  if(st.batch){st.bsel.has(id)?st.bsel.delete(id):st.bsel.add(id)}else st.sel=id;render();
+});
+$('#qBtn').onclick=()=>{st.qAcc=$('#qAcc').value.trim();st.qTen=$('#qTen').value;render()};
+$('#qTen').onchange=$('#qBtn').onclick;
+$('#qAcc').onkeydown=e=>{if(e.key==='Enter')$('#qBtn').onclick()};
+$('#batchSw').onclick=e=>{st.batch=!st.batch;st.bsel.clear();st.sel=null;e.currentTarget.classList.toggle('on',st.batch);e.currentTarget.querySelector('span').textContent=st.batch?'开':'关';render()};
+
+const open=id=>$('#'+id).classList.add('show'),close=id=>$('#'+id).classList.remove('show');
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)close(c.dataset.close)});
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)};
+let cfFn=null;const confirmBox=(title,html,fn)=>{$('#cfT').textContent=title;$('#cfB').innerHTML=html;cfFn=fn;open('mCf')};
+$('#cfOk').onclick=()=>{close('mCf');cfFn&&cfFn()};
+
+$('#delBtn').onclick=()=>{
+  const ids=st.batch?[...st.bsel]:[st.sel];const names=cs.filter(c=>ids.includes(c.id)).map(c=>c.acc);
+  confirmBox('移除客服',`确认移除客服 <b>${names.map(esc).join('、')}</b>？<br><span class="lbl">他们名下的未审核订单会退回待分配池。</span>`,()=>{cs=cs.filter(c=>!ids.includes(c.id));st.sel=null;st.bsel.clear();render();toast('已移除 '+names.length+' 名客服')});
+};
+
+/* ---- 新增/修改弹窗 ---- */
+let m={mode:'add',id:null,all:false,ten:new Set(),types:new Set(),leader:false,hours:new Set(),accts:new Set()};
+function renderTp(){
+  const box=$('#tpBox');
+  box.innerHTML=m.all?'<span class="tag all">全部租户（含后续新增）<span class="rm" data-rm="ALL">×</span></span>'
+   :m.ten.size?[...m.ten].map(id=>`<span class="tag">${id} / ${esc(tn(id))}<span class="rm" data-rm="${id}">×</span></span>`).join('')
+   :'<span class="ph">请选择租户（可多选）</span>';
+  $('#tpAll').checked=m.all;
+  const q=$('#tpQ').value.trim().toLowerCase();
+  $('#tpList').innerHTML=T.filter(t=>(t.id+t.n).toLowerCase().includes(q)).map(t=>`<label class="opt ${m.all?'dis':''}"><input type="checkbox" data-t="${t.id}" ${m.ten.has(t.id)||m.all?'checked':''}> ${t.id} / ${esc(t.n)}</label>`).join('')||'<div class="opt" style="color:var(--mut)">无匹配租户</div>';
+}
+$('#tpBox').onclick=e=>{const rm=e.target.closest('[data-rm]');if(rm){rm.dataset.rm==='ALL'?m.all=false:m.ten.delete(rm.dataset.rm);renderTp();e.stopPropagation();return}$('#tp').classList.toggle('open');$('#tpQ').focus()};
+document.addEventListener('click',e=>{if(!e.target.closest('#tp'))$('#tp').classList.remove('open')});
+$('#tpQ').oninput=renderTp;
+$('#tpAll').onchange=e=>{m.all=e.target.checked;if(m.all)m.ten.clear();renderTp();$('#eTen').classList.remove('show')};
+$('#tpList').onchange=e=>{const id=e.target.dataset.t;if(!id)return;e.target.checked?m.ten.add(id):m.ten.delete(id);renderTp();$('#eTen').classList.remove('show')};
+
+function renderTypes(){$('#types').innerHTML=TYPES.map(t=>`<label class="ck ${m.types.has(t)?'on':''}"><input type="checkbox" data-ty="${t}" ${m.types.has(t)?'checked':''}>${t}人员</label>`).join('')}
+$('#types').onchange=e=>{const t=e.target.dataset.ty;e.target.checked?m.types.add(t):m.types.delete(t);renderTypes();$('#eType').classList.remove('show')};
+function renderHours(){
+  $('#hgrid').innerHTML=range(0,23).map(h=>`<label class="ck ${m.hours.has(h)?'on':''}"><input type="checkbox" data-h="${h}" ${m.hours.has(h)?'checked':''}>${pad(h)}点</label>`).join('');
+  const hs=[...m.hours];const lo=hs.length?Math.min(...hs):0,hi=hs.length?Math.max(...hs):0;
+  $('#sLo').value=lo;$('#sHi').value=hi;fill();
+}
+function fill(){const a=+$('#sLo').value,b=+$('#sHi').value,l=Math.min(a,b),h=Math.max(a,b);const f=$('#sFill');f.style.left=(l/23*100)+'%';f.style.width=m.hours.size?((h-l)/23*100)+'%':'0'}
+$('#hgrid').onchange=e=>{const h=+e.target.dataset.h;e.target.checked?m.hours.add(h):m.hours.delete(h);renderHours();$('#eHr').classList.remove('show')};
+const slide=()=>{const a=+$('#sLo').value,b=+$('#sHi').value;m.hours=new Set(range(Math.min(a,b),Math.max(a,b)));renderHours()};
+$('#sLo').oninput=slide;$('#sHi').oninput=slide;
+$$('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;m.hours=new Set(q==='all'?range(0,23):q==='work'?range(9,17):[]);renderHours()});
+$('#mLeader').onclick=e=>{m.leader=!m.leader;e.currentTarget.classList.toggle('on',m.leader);e.currentTarget.querySelector('span').textContent=m.leader?'是':'否'};
+function renderAccts(){
+  const q=$('#aQ').value.trim().toLowerCase();
+  const avail=POOL.filter(([a])=>!cs.some(c=>c.acc===a)&&a.includes(q));
+  $('#aTb').innerHTML=avail.length?avail.map(([a,n])=>`<tr><td><input type="checkbox" data-a="${a}" ${m.accts.has(a)?'checked':''} aria-label="${a}"></td><td>${esc(a)}</td><td>${esc(n)}</td></tr>`).join(''):'<tr><td colspan="3" style="text-align:center;color:var(--mut)">暂无可添加账号</td></tr>';
+}
+$('#aQ').oninput=renderAccts;
+$('#aTb').onchange=e=>{const a=e.target.dataset.a;e.target.checked?m.accts.add(a):m.accts.delete(a);$('#eAcct').classList.remove('show')};
+$('#aAll').onchange=e=>{$$('#aTb input[data-a]').forEach(i=>{i.checked=e.target.checked;e.target.checked?m.accts.add(i.dataset.a):m.accts.delete(i.dataset.a)})};
+
+function openEdit(mode){
+  const c=mode==='edit'?cs.find(x=>x.id===st.sel):null;
+  m={mode,id:c&&c.id,all:c?c.all:false,ten:new Set(c?c.ten:(st.qTen&&st.qTen!=='__none'?[st.qTen]:[])),types:new Set(c?c.types:[]),leader:c?c.leader:false,hours:new Set(c?c.hours:[]),accts:new Set()};
+  $('#mTitle').textContent=mode==='edit'?'修改客服':'新增客服';
+  $('#secAcct').style.display=mode==='edit'?'none':'';$('#secRo').style.display=mode==='edit'?'':'none';
+  if(c)$('#roAcc').textContent=c.acc;
+  const L=$('#mLeader');L.classList.toggle('on',m.leader);L.querySelector('span').textContent=m.leader?'是':'否';
+  $('#tpQ').value='';$('#aQ').value='';$('#aAll').checked=false;$$('.err').forEach(x=>x.classList.remove('show'));
+  renderTp();renderTypes();renderHours();renderAccts();open('mEdit');
+}
+$('#addBtn').onclick=()=>openEdit('add');
+$('#editBtn').onclick=()=>openEdit('edit');
+
+$('#mOk').onclick=()=>{
+  let ok=true;const bad=id=>{$('#'+id).classList.add('show');ok=false};
+  if(!m.all&&!m.ten.size)bad('eTen');if(!m.types.size)bad('eType');if(!m.hours.size)bad('eHr');
+  if(m.mode==='add'&&!m.accts.size)bad('eAcct');if(!ok)return;
+  const hours=[...m.hours].sort((a,b)=>a-b),types=TYPES.filter(t=>m.types.has(t));
+  if(m.mode==='add'){
+    for(const a of m.accts){const c={id:nid++,acc:a,all:m.all,ten:[...m.ten],leader:m.leader,hours,types,accept:!m.leader,stats:{}};T.forEach(t=>c.stats[t.id]=[0,0,0,0,0,0,0,0]);cs.push(c)}
+    close('mEdit');render();toast(`已新增 ${m.accts.size} 名客服`);return;
+  }
+  const c=cs.find(x=>x.id===m.id);const newEff=m.all?T.map(t=>t.id):[...m.ten];
+  const removed=eff(c).filter(id=>!newEff.includes(id)&&c.stats[id]&&c.stats[id][0]>0);
+  const save=()=>{let back=0;removed.forEach(id=>{back+=c.stats[id][0];c.stats[id][0]=0});Object.assign(c,{all:m.all,ten:[...m.ten],leader:m.leader,hours,types});if(c.leader)c.accept=false;close('mEdit');render();toast(back?`已保存，${back} 笔未审核订单已退回待分配池`:'修改成功')};
+  if(removed.length){
+    confirmBox('解除租户关联',`<span class="mk" style="float:right">新增</span>客服 <b>${esc(c.acc)}</b> 在以下租户还有未审核订单：<ul>${removed.map(id=>`<li>${id} / ${esc(tn(id))}：${c.stats[id][0]} 笔</li>`).join('')}</ul>确定后，这些订单会<b>退回待分配池</b>重新派单。`,save);
+  }else save();
+};
+
+/* ---- 租户参数（保持现状） ---- */
+const showCfg=()=>{const v=cfg[$('#cTen').value];$('#vAmt').textContent=v.amt.toFixed(2);$('#vExp').textContent=v.exp+'分钟'};
+$('#cTen').onchange=showCfg;showCfg();
+let cfKey='amt';
+$$('[data-cf]').forEach(b=>b.onclick=()=>{cfKey=b.dataset.cf;const id=$('#cTen').value,v=cfg[id];
+  $('#cfgT').textContent=cfKey==='amt'?'修改需二审金额':'修改撮合单未上传凭证过期时间';
+  $('#cfgTen').textContent=id+' / '+tn(id);$('#cfgK').textContent=cfKey==='amt'?'需二审金额':'过期时间';
+  $('#cfgU').textContent=cfKey==='amt'?'元':'分钟';$('#cfgV').step=cfKey==='amt'?'0.01':'1';$('#cfgV').value=cfKey==='amt'?v.amt.toFixed(2):v.exp;open('mCfg')});
+$('#cOk').onclick=()=>{const x=+$('#cfgV').value;if(!(x>=(cfKey==='amt'?0:1))){toast('请填写正确的数值');return}cfg[$('#cTen').value][cfKey]=x;close('mCfg');showCfg();toast('修改成功')};
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.mask.show').forEach(x=>x.classList.remove('show'))});
+render();
+}
+</script>
+</body>
+</html>
