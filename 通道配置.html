@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>通道配置</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif; font-size: 13px; color: #606266; background: #f0f2f5; }
+  /* 顶部面包屑标签 */
+  .tags { background: #fff; padding: 6px 12px; border-bottom: 1px solid #e4e7ed; display: flex; gap: 6px; align-items: center; }
+  .tags .tag { padding: 3px 10px; font-size: 12px; border: 1px solid #d8dce5; color: #495060; cursor: pointer; }
+  .tags .tag.active { background: #1e5aa8; border-color: #1e5aa8; color: #fff; }
+  .page { padding: 12px; }
+  .card { background: #fff; border-radius: 4px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+  .form-inline { display: flex; align-items: center; gap: 10px; }
+  label.lbl { color: #606266; white-space: nowrap; }
+  select, input[type=text], textarea {
+    border: 1px solid #dcdfe6; border-radius: 4px; height: 30px; padding: 0 10px; font-size: 13px; color: #606266; outline: none; background: #fff; transition: border-color .2s;
+  }
+  select:focus, input:focus, textarea:focus { border-color: #1e5aa8; }
+  textarea { height: 76px; padding: 6px 10px; resize: vertical; font-family: inherit; }
+  .btn { border: 1px solid #dcdfe6; background: #fff; border-radius: 3px; padding: 6px 14px; font-size: 12px; cursor: pointer; color: #606266; }
+  .btn:hover { opacity: .85; }
+  .btn-success { background: #67c23a; border-color: #67c23a; color: #fff; }
+  .btn-primary { background: #1e5aa8; border-color: #1e5aa8; color: #fff; }
+  .btn-danger { background: #e86c6c; border-color: #e86c6c; color: #fff; }
+  .btn-sm { padding: 5px 12px; }
+
+  /* 一级：币种 */
+  .currency-tabs { display: flex; gap: 10px; margin: 14px 0 0; }
+  .cur-tab {
+    display: flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid #dcdfe6; border-radius: 4px 4px 0 0;
+    background: #fafafa; cursor: pointer; border-bottom: none; position: relative; top: 1px; user-select: none;
+  }
+  .cur-tab .code { font-weight: 600; color: #303133; }
+  .cur-tab .name { color: #909399; font-size: 12px; }
+  .cur-tab .badge { background: #e4e7ed; color: #606266; border-radius: 10px; padding: 0 7px; font-size: 11px; line-height: 17px; }
+  .cur-tab.active { background: #fff; border-color: #1e5aa8; border-top: 2px solid #1e5aa8; }
+  .cur-tab.active .code { color: #1e5aa8; }
+  .cur-tab.active .badge { background: #1e5aa8; color: #fff; }
+  .cur-panel { border: 1px solid #dcdfe6; border-radius: 0 4px 4px 4px; background: #fff; }
+
+  /* 二级：通道类型 */
+  .type-tabs { display: flex; gap: 30px; padding: 0 16px; border-bottom: 2px solid #e4e7ed; }
+  .type-tab { padding: 12px 0; cursor: pointer; position: relative; color: #303133; }
+  .type-tab .cnt { color: #909399; font-size: 12px; margin-left: 2px; }
+  .type-tab.active { color: #1e5aa8; }
+  .type-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: #1e5aa8; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #f5f7fa; color: #303133; font-weight: 600; height: 40px; text-align: center; border-bottom: 1px solid #ebeef5; }
+  td { height: 44px; text-align: center; border-bottom: 1px solid #ebeef5; padding: 0 6px; }
+  tr:hover td { background: #f5f7fa; }
+  .empty { color: #909399; height: 60px; }
+  .cur-pill { display: inline-block; padding: 1px 8px; border-radius: 3px; font-size: 12px; background: #ecf5ff; color: #1e5aa8; border: 1px solid #d9ecff; }
+  .ellipsis { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle; }
+
+  /* switch */
+  .switch { width: 36px; height: 18px; border-radius: 10px; background: #dcdfe6; position: relative; display: inline-block; cursor: pointer; transition: background .2s; vertical-align: middle; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .switch.on { background: #1e5aa8; }
+  .switch.on::after { left: 20px; }
+
+  .pager { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 14px 16px; color: #606266; font-size: 12px; }
+  .pager .num { background: #1e5aa8; color: #fff; padding: 3px 9px; border-radius: 2px; }
+
+  /* 弹窗 */
+  .mask { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: flex-start; justify-content: center; padding-top: 6vh; z-index: 10; }
+  .mask.show { display: flex; }
+  .dialog { width: 520px; background: #fff; border-radius: 4px; box-shadow: 0 2px 12px rgba(0,0,0,.2); }
+  .dialog-hd { padding: 16px 20px 6px; font-size: 15px; color: #303133; display: flex; justify-content: space-between; }
+  .dialog-hd .close { cursor: pointer; color: #909399; font-size: 18px; line-height: 1; }
+  .dialog-bd { padding: 14px 20px 4px; }
+  .dialog-ft { padding: 10px 20px 18px; text-align: right; }
+  .row { display: flex; align-items: flex-start; margin-bottom: 16px; }
+  .row > .lbl { width: 112px; text-align: right; padding-right: 12px; line-height: 30px; flex-shrink: 0; }
+  .row > .ctl { flex: 1; }
+  .row .ctl select, .row .ctl input[type=text], .row .ctl textarea { width: 100%; }
+  .req { color: #f56c6c; margin-right: 3px; }
+  .radios { display: flex; gap: 22px; line-height: 30px; flex-wrap: wrap; }
+  .radios label { cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  .help { color: #909399; font-size: 12px; margin-top: 4px; }
+  .err { color: #f56c6c; font-size: 12px; margin-top: 3px; display: none; }
+  .row.invalid .err { display: block; }
+  .row.invalid input, .row.invalid select { border-color: #f56c6c; }
+  .tip { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: #606266; color: #fff; font-size: 10px; text-align: center; line-height: 13px; margin-right: 3px; cursor: help; }
+  .tip { position: relative; }
+  .tip .pop {
+    display: none; position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%);
+    width: 300px; background: #303133; color: #fff; border-radius: 4px; padding: 10px 12px;
+    font-size: 12px; line-height: 1.7; text-align: left; font-weight: normal; z-index: 30; cursor: default;
+    box-shadow: 0 2px 12px rgba(0,0,0,.15);
+  }
+  .tip .pop::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: #303133; }
+  .tip:hover .pop { display: block; }
+  .tip .pop b { color: #fff; }
+  .tip .pop .t { font-weight: 600; margin-bottom: 4px; color: #e6a23c; }
+  .tip .pop p + p { margin-top: 4px; }
+  .divider { border-top: 1px dashed #ebeef5; margin: 4px 0 16px; }
+
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #f0f9eb; color: #67c23a; border: 1px solid #e1f3d8; padding: 9px 18px; border-radius: 4px; display: none; z-index: 20; }
+</style>
+</head>
+<body>
+
+<div class="tags">
+  <span class="tag">⌂ 首页</span>
+  <span class="tag active">通道配置 ×</span>
+</div>
+
+<div class="page">
+  <div class="card">
+    <div class="form-inline">
+      <label class="lbl">租户信息：</label>
+      <select id="tenantSel" style="width:200px">
+        <option value="">请选择租户</option>
+        <option value="T0001" selected>T0001 / 国王支付</option>
+        <option value="T0002">T0002 / 皇后支付</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card" style="padding-bottom:0">
+    <button class="btn btn-success" id="btnAdd">新建通道</button>
+
+    <!-- 一级：币种 -->
+    <div class="currency-tabs" id="curTabs"></div>
+
+    <div class="cur-panel">
+      <!-- 二级：通道类型 -->
+      <div class="type-tabs" id="typeTabs"></div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>租户信息</th><th>币种</th><th>通道名称</th><th>通道状态</th><th>代收匹配模式</th><th>代付匹配模式</th>
+            <th>收银台类型</th><th>创建时间</th><th>创建人</th><th>渠道编码</th><th>备注</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+
+      <div class="pager">
+        <span id="total">共 0 条</span>
+        <select><option>10条/页</option><option>20条/页</option></select>
+        <span>‹</span><span class="num">1</span><span>›</span>
+        <span>前往 <input type="text" value="1" style="width:40px;text-align:center"> 页</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新增/编辑弹窗 -->
+<div class="mask" id="mask">
+  <div class="dialog">
+    <div class="dialog-hd"><span id="dlgTitle">通道新增/编辑</span><span class="close" id="btnClose">×</span></div>
+    <div class="dialog-bd">
+      <div class="row" data-field="currency">
+        <span class="lbl"><span class="req">*</span>币种类型：</span>
+        <div class="ctl">
+          <select id="fCurrency"></select>
+          <div class="help">币种由系统预设，选择后加载该币种下支持的通道类型</div>
+          <div class="err">请选择币种类型</div>
+        </div>
+      </div>
+      <div class="row" data-field="type">
+        <span class="lbl"><span class="req">*</span>通道类型：</span>
+        <div class="ctl">
+          <select id="fType"></select>
+          <div class="err">请选择通道类型</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="row" data-field="name">
+        <span class="lbl"><span class="req">*</span>通道名称：</span>
+        <div class="ctl"><input type="text" id="fName" placeholder="请输入通道名称"><div class="err">请输入通道名称</div></div>
+      </div>
+      <div class="row">
+        <span class="lbl">备注：</span>
+        <div class="ctl"><textarea id="fRemark" placeholder="请输入备注说明"></textarea></div>
+      </div>
+      <div class="row" data-field="gkey">
+        <span class="lbl"><span class="req">*</span>谷歌密钥：</span>
+        <div class="ctl"><input type="text" id="fGkey" placeholder="请输入谷歌密钥"><div class="err">请输入谷歌密钥</div></div>
+      </div>
+      <div class="row" data-field="code">
+        <span class="lbl"><span class="req">*</span>渠道编码：</span>
+        <div class="ctl"><input type="text" id="fCode" placeholder="请输入渠道编码"><div class="err">请输入渠道编码</div></div>
+      </div>
+      <div class="row" data-field="match">
+        <span class="lbl"><span class="req">*</span><span class="tip">?<span class="pop"><div class="t">代收匹配模式：决定代收订单的匹配方式</div></span></span>代收匹配模式：</span>
+        <div class="ctl">
+          <div class="radios">
+            <label><input type="radio" name="fMatch" value="渠道+撮合">渠道+撮合</label>
+            <label><input type="radio" name="fMatch" value="仅渠道">仅渠道</label>
+            <label><input type="radio" name="fMatch" value="仅撮合">仅撮合</label>
+          </div>
+          <div class="err">请选择代收匹配模式</div>
+        </div>
+      </div>
+      <div class="row" data-field="payoutMatch">
+        <span class="lbl"><span class="req">*</span><span class="tip">?<span class="pop">
+          <div class="t">代付匹配模式：决定代付订单的出款方式</div>
+          <p><b>渠道+撮合：</b>代付订单优先进入系统撮合池，撮合不成功可人工推送渠道</p>
+          <p><b>仅渠道：</b>代付订单不进撮合池，只能推送渠道</p>
+          <p><b>仅撮合：</b>代付订单只进入系统撮合池，不推送渠道</p>
+        </span></span>代付匹配模式：</span>
+        <div class="ctl">
+          <div class="radios">
+            <label><input type="radio" name="fPayoutMatch" value="渠道+撮合">渠道+撮合</label>
+            <label><input type="radio" name="fPayoutMatch" value="仅渠道">仅渠道</label>
+            <label><input type="radio" name="fPayoutMatch" value="仅撮合">仅撮合</label>
+          </div>
+          <div class="err">请选择代付匹配模式</div>
+        </div>
+      </div>
+      <div class="row">
+        <span class="lbl">收银台类型：</span>
+        <div class="ctl radios">
+          <label><input type="radio" name="fCashier" value="系统收银台">系统收银台</label>
+          <label><input type="radio" name="fCashier" value="跳转上游收银台">跳转上游收银台</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="lbl">状态：</span>
+        <div class="ctl radios">
+          <label><input type="radio" name="fStatus" value="1" checked>启用</label>
+          <label><input type="radio" name="fStatus" value="0">禁用</label>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-ft">
+      <button class="btn" id="btnCancel">取消</button>
+      <button class="btn btn-primary" id="btnOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 程序预设：币种 → 通道类型 =================
+ * 新增币种 / 通道类型只需改这里（实际项目中由后端字典接口返回）
+ */
+const CURRENCY_PRESET = [
+  { code: 'CNY', name: '人民币',     symbol: '¥', types: [
+      { code: 'WECHAT', name: '微信' },
+      { code: 'ALIPAY', name: '支付宝' },
+      { code: 'ECNY',   name: '数字人民币' },
+      { code: 'BANK',   name: '银行卡' },
+      { code: 'UNION',  name: '云闪付' },
+  ]},
+  { code: 'BDT', name: '孟加拉塔卡', symbol: '৳', types: [
+      { code: 'NAGAD', name: 'Nagad' },
+      { code: 'BKASH', name: 'bKash' },
+  ]},
+];
+
+/* ================= 模拟数据 ================= */
+let seq = 100;
+let data = [
+  { id: 1, tenant: '国王支付/T0001', currency: 'CNY', type: 'WECHAT', name: '32', status: 1, match: '渠道+撮合', payoutMatch: '渠道+撮合', cashier: '系统收银台', time: '2026-12-01 10:22:11', creator: '平台:platform_admin', code: '88888888', remark: '' },
+  { id: 2, tenant: '国王支付/T0001', currency: 'CNY', type: 'WECHAT', name: '聚赚代收专属3331', status: 1, match: '仅渠道', payoutMatch: '仅渠道', cashier: '跳转上游收银台', time: '2026-11-28 14:05:35', creator: 'admin', code: 'JUZ3331', remark: '' },
+  { id: 3, tenant: '国王支付/T0001', currency: 'CNY', type: 'WECHAT', name: '聚赚代收专属333', status: 1, match: '仅渠道', payoutMatch: '渠道+撮合', cashier: '跳转上游收银台', time: '2026-11-27 09:31:57', creator: 'admin', code: 'JUZ333', remark: '聚赚代收联调-上游通道测试使用' },
+  { id: 4, tenant: '国王支付/T0001', currency: 'CNY', type: 'WECHAT', name: '锦鲤京东1027', status: 0, match: '仅撮合', payoutMatch: '仅渠道', cashier: '系统收银台', time: '2026-10-27 18:40:59', creator: 'admin', code: 'KOI1027', remark: '' },
+  { id: 5, tenant: '国王支付/T0001', currency: 'CNY', type: 'ALIPAY', name: '支付宝H5-01', status: 1, match: '渠道+撮合', payoutMatch: '渠道+撮合', cashier: '系统收银台', time: '2026-11-15 11:12:20', creator: 'admin', code: 'ALI001', remark: '' },
+  { id: 6, tenant: '国王支付/T0001', currency: 'CNY', type: 'BANK', name: '银行卡转账A', status: 1, match: '仅撮合', payoutMatch: '仅撮合', cashier: '系统收银台', time: '2026-11-03 16:20:42', creator: 'test007', code: 'BK01', remark: '' },
+  { id: 7, tenant: '国王支付/T0001', currency: 'BDT', type: 'NAGAD', name: 'Nagad 代收01', status: 1, match: '仅渠道', payoutMatch: '渠道+撮合', cashier: '跳转上游收银台', time: '2026-12-05 13:01:09', creator: 'admin', code: 'NGD01', remark: '孟加拉线路' },
+  { id: 8, tenant: '国王支付/T0001', currency: 'BDT', type: 'BKASH', name: 'bKash 代收01', status: 1, match: '渠道+撮合', payoutMatch: '仅渠道', cashier: '系统收银台', time: '2026-12-06 08:44:30', creator: 'admin', code: 'BKS01', remark: '' },
+  { id: 9, tenant: '国王支付/T0001', currency: 'BDT', type: 'BKASH', name: 'bKash 备用', status: 0, match: '仅渠道', payoutMatch: '渠道+撮合', cashier: '系统收银台', time: '2026-12-07 19:10:02', creator: 'admin', code: 'BKS02', remark: '' },
+];
+
+/* ================= 状态 ================= */
+let curCurrency = CURRENCY_PRESET[0].code;
+let curType = CURRENCY_PRESET[0].types[0].code;
+let editingId = null;
+
+const $ = s => document.querySelector(s);
+const getCur = c => CURRENCY_PRESET.find(x => x.code === c);
+const typeName = (c, t) => (getCur(c).types.find(x => x.code === t) || {}).name || t;
+const tenantRows = () => {
+  const t = $('#tenantSel').value;
+  return t ? data.filter(d => d.tenant.endsWith(t)) : [];
+};
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+/* ================= 渲染 ================= */
+function renderCurrencyTabs() {
+  $('#curTabs').innerHTML = CURRENCY_PRESET.map(c =>
+    `<div class="cur-tab ${c.code === curCurrency ? 'active' : ''}" data-cur="${c.code}">
+      <span class="code">${c.symbol} ${c.code}</span><span class="name">${c.name}</span></div>`
+  ).join('');
+}
+function renderTypeTabs() {
+  $('#typeTabs').innerHTML = getCur(curCurrency).types.map(t =>
+    `<div class="type-tab ${t.code === curType ? 'active' : ''}" data-type="${t.code}">${t.name}</div>`
+  ).join('');
+}
+function renderTable() {
+  const rows = tenantRows().filter(r => r.currency === curCurrency && r.type === curType);
+  $('#total').textContent = `共 ${rows.length} 条`;
+  if (!rows.length) {
+    $('#tbody').innerHTML = `<tr><td class="empty" colspan="12">暂无数据</td></tr>`;
+    return;
+  }
+  $('#tbody').innerHTML = rows.map(r => `
+    <tr>
+      <td>${esc(r.tenant)}</td>
+      <td><span class="cur-pill">${r.currency}</span></td>
+      <td>${esc(r.name)}</td>
+      <td><span class="switch ${r.status ? 'on' : ''}" data-toggle="${r.id}"></span></td>
+      <td>${r.match}</td>
+      <td>${r.payoutMatch || '-'}</td>
+      <td>${r.cashier || '-'}</td>
+      <td>${r.time}</td>
+      <td>${esc(r.creator)}</td>
+      <td>${esc(r.code)}</td>
+      <td><span class="ellipsis" title="${esc(r.remark)}">${esc(r.remark) || ''}</span></td>
+      <td>
+        <button class="btn btn-primary btn-sm" data-edit="${r.id}">编辑</button>
+        <button class="btn btn-danger btn-sm" data-del="${r.id}">删除</button>
+      </td>
+    </tr>`).join('');
+}
+function renderAll() { renderCurrencyTabs(); renderTypeTabs(); renderTable(); }
+
+/* ================= 交互：Tab ================= */
+$('#curTabs').addEventListener('click', e => {
+  const el = e.target.closest('.cur-tab'); if (!el) return;
+  curCurrency = el.dataset.cur;
+  curType = getCur(curCurrency).types[0].code;   // 切换币种默认选中第一个通道
+  renderAll();
+});
+$('#typeTabs').addEventListener('click', e => {
+  const el = e.target.closest('.type-tab'); if (!el) return;
+  curType = el.dataset.type; renderTypeTabs(); renderTable();
+});
+$('#tenantSel').addEventListener('change', renderAll);
+
+/* ================= 交互：表格操作 ================= */
+$('#tbody').addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.toggle) {
+    const r = data.find(d => d.id == t.dataset.toggle); r.status = r.status ? 0 : 1;
+    renderTable(); toast(r.status ? '已启用' : '已禁用');
+  }
+  if (t.dataset.edit) openDialog(data.find(d => d.id == t.dataset.edit));
+  if (t.dataset.del) {
+    if (confirm('确定删除该通道吗？')) { data = data.filter(d => d.id != t.dataset.del); renderAll(); toast('删除成功'); }
+  }
+});
+
+/* ================= 弹窗：币种 → 通道类型 联动 ================= */
+function fillCurrencyOptions() {
+  $('#fCurrency').innerHTML = `<option value="">请选择币种类型</option>` +
+    CURRENCY_PRESET.map(c => `<option value="${c.code}">${c.code} - ${c.name}</option>`).join('');
+}
+function fillTypeOptions(cur, selected) {
+  const sel = $('#fType');
+  if (!cur) { sel.innerHTML = `<option value="">请先选择币种类型</option>`; sel.disabled = true; return; }
+  sel.disabled = false;
+  sel.innerHTML = `<option value="">请选择通道类型</option>` +
+    getCur(cur).types.map(t => `<option value="${t.code}" ${t.code === selected ? 'selected' : ''}>${t.name}</option>`).join('');
+}
+$('#fCurrency').addEventListener('change', e => fillTypeOptions(e.target.value, ''));
+
+
+function setRadio(name, val) {
+  document.querySelectorAll(`input[name=${name}]`).forEach(i => i.checked = i.value === String(val));
+}
+function getRadio(name) {
+  const i = document.querySelector(`input[name=${name}]:checked`); return i ? i.value : '';
+}
+
+function openDialog(row) {
+  editingId = row ? row.id : null;
+  $('#dlgTitle').textContent = row ? '通道编辑' : '通道新增';
+  document.querySelectorAll('.row.invalid').forEach(r => r.classList.remove('invalid'));
+  fillCurrencyOptions();
+  // 新增时默认带入当前所在的币种和通道类型
+  const cur = row ? row.currency : curCurrency;
+  const typ = row ? row.type : curType;
+  $('#fCurrency').value = cur;
+  fillTypeOptions(cur, typ);
+  // 编辑时币种不允许修改（避免已配置通道跨币种）
+  $('#fCurrency').disabled = !!row;
+  $('#fName').value = row ? row.name : '';
+  $('#fRemark').value = row ? row.remark : '';
+  $('#fGkey').value = '';
+  $('#fCode').value = row ? row.code : '';
+  setRadio('fMatch', row ? row.match : '');
+  setRadio('fPayoutMatch', row ? (row.payoutMatch || '') : '');
+  setRadio('fCashier', row ? row.cashier : '');
+  setRadio('fStatus', row ? row.status : 1);
+  $('#mask').classList.add('show');
+}
+function closeDialog() { $('#mask').classList.remove('show'); }
+
+$('#btnAdd').addEventListener('click', () => {
+  if (!$('#tenantSel').value) { alert('请先选择租户'); return; }
+  openDialog(null);
+});
+$('#btnClose').addEventListener('click', closeDialog);
+$('#btnCancel').addEventListener('click', closeDialog);
+
+$('#btnOk').addEventListener('click', () => {
+  const v = {
+    currency: $('#fCurrency').value, type: $('#fType').value, name: $('#fName').value.trim(),
+    gkey: $('#fGkey').value.trim(), code: $('#fCode').value.trim(), match: getRadio('fMatch'),
+    payoutMatch: getRadio('fPayoutMatch'),
+  };
+  let ok = true;
+  Object.entries(v).forEach(([k, val]) => {
+    const row = document.querySelector(`.row[data-field=${k}]`);
+    if (row) { row.classList.toggle('invalid', !val); if (!val) ok = false; }
+  });
+  if (!ok) return;
+
+  const payload = {
+    currency: v.currency, type: v.type, name: v.name, code: v.code, match: v.match, payoutMatch: v.payoutMatch,
+    cashier: getRadio('fCashier'), status: +getRadio('fStatus'), remark: $('#fRemark').value.trim(),
+  };
+  if (editingId) {
+    Object.assign(data.find(d => d.id === editingId), payload);
+    toast('修改成功');
+  } else {
+    const t = $('#tenantSel');
+    data.unshift({
+      id: ++seq, tenant: t.options[t.selectedIndex].text.split(' / ').reverse().join('/'),
+      time: new Date().toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '-'),
+      creator: 'admin', ...payload,
+    });
+    toast('新增成功');
+  }
+  // 保存后跳到对应币种 + 通道类型
+  curCurrency = payload.currency; curType = payload.type;
+  closeDialog(); renderAll();
+});
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 1600);
+}
+
+renderAll();
+</script>
+</body>
+</html>
