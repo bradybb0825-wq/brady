@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>租户会员标签 AI审单配置</title>
-<meta name="claude:search" content="后台管理系统原型：在租户会员标签列表中为每个标签配置“不走AI审、直接转人工”的金额规则。列表标记标签是否配置转人工，可在标签管理弹窗中编辑金额规则，也可批量设置。界面类似 Element UI 风格的运营后台。">
+<meta name="claude:search" content="后台管理系统原型：在租户会员标签列表中为每个标签配置AI审单规则：金额转人工、历史数据不足、撮合失败或供应商处理中订单、无拍摄时间可审核。列表标记标签是否配置转人工，可在标签管理弹窗中编辑金额规则，也可批量设置。界面类似 Element UI 风格的运营后台。">
 <style>
 /* VOICE: 运营后台原型，克制、贴近现有系统
    IDEA: 在现有“租户会员标签”列表上加一列 + 编辑弹窗里加一块配置
@@ -92,6 +92,13 @@ button,input,select{font:inherit;color:inherit}
 .hint{color:var(--sub);font-size:12px;margin-top:4px}
 .err{color:var(--red);font-size:12px;margin-top:4px}
 .dis{opacity:.45;pointer-events:none}
+.rule{border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:10px}
+.rule.on{border-color:light-dark(#b3cbef,#2f4a75);background:light-dark(#f8fbff,#1a2230)}
+.rh{display:flex;gap:10px;align-items:center}.rh b{font-size:13.5px}.rh .ok{font-size:12px;margin-left:auto;text-align:right}
+.f{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
+.rb{margin-top:10px;padding-left:50px}.rb .f{grid-template-columns:76px minmax(0,1fr)}
+.num{width:80px;text-align:right}
+@media(max-width:520px){.rb{padding-left:0}.rh .ok{display:none}}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px}
 .lb{display:block;margin:6px 0 4px;color:light-dark(#606266,#b5bac1)}.lb em{color:var(--red);font-style:normal}
 .w{width:100%}.inp:disabled{background:light-dark(#f5f7fa,#25282d);color:var(--sub)}
@@ -106,20 +113,27 @@ button,input,select{font:inherit;color:inherit}
       <div><label class="lb"><em>*</em> 标签等级</label><select class="inp w" id="eLv" disabled></select></div>
       <div style="grid-row:span 2"><label class="lb">备注</label><textarea class="inp w" id="eNote" rows="4" style="height:auto;padding:6px 10px;resize:vertical"></textarea></div>
     </div>
-    <div class="sec">AI审单配置 <span class="new">新</span></div>
-    <div class="f"><label>不走AI审</label><div class="row"><button class="sw" id="eOn" aria-label="启用"></button><span class="ok">开启后，命中下列金额的订单跳过AI审，直接转人工</span></div></div>
-    <div id="cfg">
-      <div class="f"><label>金额匹配</label><div class="row">
-        <label><input type="radio" name="mode" value="fix"> 指定金额</label>
-        <label><input type="radio" name="mode" value="range"> 金额范围</label></div></div>
-      <div class="f" id="boxFix"><label>指定金额</label><div>
-        <div class="chips" id="chips"></div>
-        <div class="row" style="margin-top:6px"><input class="inp" id="newAmt" type="number" placeholder="输入金额后回车" style="width:150px"><button class="btn" id="addAmt">添加</button></div>
-        <div class="hint">订单金额等于其中任一值即转人工</div></div></div>
-      <div class="f" id="boxRange" style="align-items:start"><label style="padding-top:6px">金额范围</label><div>
-        <div id="ranges"></div><button class="link" id="addRg">＋ 添加区间</button>
-        <div class="hint">含边界；上限留空 = 不封顶</div></div></div>
-    </div>
+    <div class="sec">AI审单规则 <span class="new">新</span></div>
+    <div class="rule" id="r_amt"><div class="rh"><button class="sw" data-sw="amt" aria-label="金额转人工"></button><b>金额转人工</b><span class="ok">命中金额不走AI审，直接转人工</span></div>
+      <div class="rb">
+        <div class="f"><label>金额匹配</label><div class="row">
+          <label><input type="radio" name="mode" value="fix"> 指定金额</label>
+          <label><input type="radio" name="mode" value="range"> 金额范围</label></div></div>
+        <div class="f" id="boxFix"><label>指定金额</label><div>
+          <div class="chips" id="chips"></div>
+          <div class="row" style="margin-top:6px"><input class="inp" id="newAmt" type="number" placeholder="输入金额后回车" style="width:150px"><button class="btn" id="addAmt">添加</button></div>
+          <div class="hint">订单金额等于其中任一值即转人工</div></div></div>
+        <div class="f" id="boxRange" style="align-items:start"><label style="padding-top:6px">金额范围</label><div>
+          <div id="ranges"></div><button class="link" id="addRg">＋ 添加区间</button>
+          <div class="hint">含边界；上限留空 = 不封顶</div></div></div>
+      </div></div>
+    <div class="rule" id="r_hist"><div class="rh"><button class="sw" data-sw="hist" aria-label="历史数据不足"></button><b>历史数据不足</b><span class="ok">命中不走AI审，直接转人工</span></div>
+      <div class="rb"><div class="row">近 <input class="inp num" type="number" data-v="hist.days"> 天内，历史订单不足 <input class="inp num" type="number" data-v="hist.cnt"> 条</div>
+        <div class="hint">例：近 30 天内不足 3 条，判定为历史数据不足</div></div></div>
+    <div class="rule" id="r_fail"><div class="rh"><button class="sw" data-sw="fail" aria-label="存在撮合失败或供应商处理中订单"></button><b>存在撮合失败或供应商处理中订单</b><span class="ok">命中不走AI审，直接转人工</span></div>
+      <div class="rb"><div class="row">近 <input class="inp num" type="number" data-v="fail.days"> 天内，存在撮合失败或供应商处理中的订单</div></div></div>
+    <div class="rule" id="r_shot"><div class="rh"><button class="sw" data-sw="shot" aria-label="无拍摄时间可审核"></button><b>解析不到数据 · 无拍摄时间可审核</b><span class="ok">开启后继续AI审，不转人工</span></div>
+      <div class="rb"><div class="hint" style="margin:0">凭证解析不到拍摄时间时，该标签用户的订单仍继续AI审；关闭则按原逻辑转人工</div></div></div>
     <div class="err" id="eErr"></div>
   </div>
   <div class="df"><button class="btn" id="cancel">取 消</button><button class="btn b-blue" id="save">确 认</button></div>
@@ -128,56 +142,66 @@ button,input,select{font:inherit;color:inherit}
 <script>
 {
 const TH=500;
+const AI0=()=>({amt:{on:false,mode:'fix',amts:[],rgs:[]},hist:{on:false,days:30,cnt:3},fail:{on:false,days:7},shot:{on:false}});
+const mk=o=>{const a=AI0();for(const k in o)Object.assign(a[k],o[k]);return a};
 const D=[
  {n:'默认标签',lv:0,u:1160141,note:'1122'},
- {n:'1级交易标签-次正常',lv:1,u:4,note:''},
+ {n:'1级交易标签-次正常',lv:1,u:4,note:'',ai:mk({hist:{on:true,days:30,cnt:3}})},
  {n:'1级交易标签-正常',lv:1,u:48,note:'pp'},
- {n:'1级交易标签-优质',lv:1,u:33,note:''},
- {n:'1级交易标签-限制',lv:1,u:7,note:'',ai:{on:true,mode:'fix',amts:[500],rgs:[]}},
- {n:'1级交易标签-观察',lv:1,u:15,note:'',ai:{on:true,mode:'fix',amts:[500],rgs:[]}},
+ {n:'1级交易标签-优质',lv:1,u:33,note:'',ai:mk({shot:{on:true}})},
+ {n:'1级交易标签-限制',lv:1,u:7,note:'',ai:mk({amt:{on:true,amts:[500]},hist:{on:true,days:30,cnt:5},fail:{on:true,days:7}})},
+ {n:'1级交易标签-观察',lv:1,u:15,note:'',ai:mk({amt:{on:true,amts:[500]},fail:{on:true,days:3}})},
  {n:'2级交易标签-观察',lv:2,u:12,note:''},
  {n:'2级交易标签-次正常',lv:2,u:5,note:''},
- {n:'3级交易标签-限制',lv:3,u:0,note:'',ai:{on:true,mode:'range',amts:[],rgs:[[500,2000],[5000,null]]}},
+ {n:'3级交易标签-限制',lv:3,u:0,note:'',ai:mk({amt:{on:true,mode:'range',rgs:[[500,2000],[5000,null]]}})},
  {n:'4级交易标签-限制',lv:4,u:0,note:''}
-].map((r,i)=>({...r,id:i+1,t:'2026-10-22 17:09',g:r.n.split('-')[1]||'默认',ai:r.ai||{on:false,mode:'fix',amts:[],rgs:[]}}));
+].map((r,i)=>({...r,id:i+1,t:'2026-10-22 17:09',g:r.n.split('-')[1]||'默认',ai:r.ai||AI0()}));
+const NAMES={amt:'金额转人工',hist:'历史数据不足',fail:'存在撮合失败或供应商处理中订单',shot:'无拍摄时间可审核'};
+const isOn=a=>Object.values(a).some(x=>x.on);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sel=new Set();let edit=null,batch=false,tmp=null;
 
 function render(){
   const q=$('#q').value.trim(),f=$('#fAi').value;
-  const rows=D.filter(r=>(!q||r.n.includes(q))&&(!f||(f==='on')===r.ai.on));
+  const rows=D.filter(r=>(!q||r.n.includes(q))&&(!f||(f==='on')===isOn(r.ai)));
   $('#cnt').textContent=rows.length;
-  $('#tb').innerHTML=rows.map(r=>`<tr class="${r.ai.on?'hl':''}">
+  $('#tb').innerHTML=rows.map(r=>`<tr class="${isOn(r.ai)?'hl':''}">
    <td><input type="checkbox" data-c="${r.id}" ${sel.has(r.id)?'checked':''}></td><td>国王支付/T0001</td><td>${r.id}</td><td class="l">${esc(r.n)}</td>
    <td><span class="pill">交易标签</span></td><td>等级${r.lv}</td><td>${r.u}</td>
-   <td>${r.ai.on?'<span class="ai" title="点编辑查看具体规则"><span class="t">已开启</span></span>':'<span class="ok">未开启</span>'}</td>
+   <td>${isOn(r.ai)?`<span class="ai" title="${Object.keys(NAMES).filter(k=>r.ai[k].on).map(k=>NAMES[k]).join('、')}（点编辑查看具体规则）"><span class="t">已开启</span></span>`:'<span class="ok">未开启</span>'}</td>
    <td>${esc(r.note)}</td><td>平台:platform_admin(${r.t})</td>
    <td style="white-space:nowrap"><button class="link" data-e="${r.id}">编辑</button><button class="link">商户用户查询</button></td></tr>`).join('');
   $('#batchBtn').disabled=!sel.size;
   $('#batchBtn').firstChild.textContent=sel.size?`⚙ 批量设置AI审单(${sel.size})`:'⚙ 批量设置AI审单';
 }
 function open(r){
-  batch=!r;edit=r;tmp=JSON.parse(JSON.stringify(r?r.ai:{on:true,mode:'fix',amts:[],rgs:[]}));
+  batch=!r;edit=r;tmp=JSON.parse(JSON.stringify(r?r.ai:AI0()));
   $('#dTitle').textContent=r?'标签管理':`批量设置AI审单（已选 ${sel.size} 个标签）`;
   $('#baseBox').style.display=r?'':'none';
   if(r){$('#eName').value=r.n;$('#eGroup').innerHTML=`<option>${esc(r.g)}</option>`;$('#eLv').innerHTML=`<option>${r.lv}</option>`;$('#eNote').value=r.note}
   $('#eErr').textContent='';draw();$('#mask').classList.add('on');
 }
 function draw(){
-  $('#eOn').classList.toggle('on',tmp.on);$('#cfg').classList.toggle('dis',!tmp.on);
-  $$('[name=mode]').forEach(c=>c.checked=c.value===tmp.mode);
-  $('#boxFix').style.display=tmp.mode==='fix'?'':'none';$('#boxRange').style.display=tmp.mode==='range'?'':'none';
-  $('#chips').innerHTML=tmp.amts.length?tmp.amts.map((a,i)=>`<span class="chip">${a}<b data-del="${i}">×</b></span>`).join(''):'<span class="ok">暂无</span>';
-  if(tmp.mode==='range'&&!tmp.rgs.length)tmp.rgs.push([TH,null]);
-  $('#ranges').innerHTML=tmp.rgs.map((g,i)=>`<div class="rg"><input class="inp" type="number" data-r="${i}" data-k="0" value="${g[0]??''}" style="width:110px" placeholder="下限"> ~ <input class="inp" type="number" data-r="${i}" data-k="1" value="${g[1]??''}" style="width:110px" placeholder="不封顶"><button class="link" data-rd="${i}">删除</button></div>`).join('');
+  for(const k in NAMES){$(`#r_${k}`).classList.toggle('on',tmp[k].on);$(`[data-sw=${k}]`).classList.toggle('on',tmp[k].on);$(`#r_${k} .rb`).style.display=tmp[k].on?'':'none'}
+  $$('[data-v]').forEach(i=>{const[k,f]=i.dataset.v.split('.');i.value=tmp[k][f]??''});
+  const A=tmp.amt;
+  $$('[name=mode]').forEach(c=>c.checked=c.value===A.mode);
+  $('#boxFix').style.display=A.mode==='fix'?'':'none';$('#boxRange').style.display=A.mode==='range'?'':'none';
+  $('#chips').innerHTML=A.amts.length?A.amts.map((a,i)=>`<span class="chip">${a}<b data-del="${i}">×</b></span>`).join(''):'<span class="ok">暂无</span>';
+  if(A.mode==='range'&&!A.rgs.length)A.rgs.push([TH,null]);
+  $('#ranges').innerHTML=A.rgs.map((g,i)=>`<div class="rg"><input class="inp" type="number" data-r="${i}" data-k="0" value="${g[0]??''}" style="width:110px" placeholder="下限"> ~ <input class="inp" type="number" data-r="${i}" data-k="1" value="${g[1]??''}" style="width:110px" placeholder="不封顶"><button class="link" data-rd="${i}">删除</button></div>`).join('');
 }
-function addAmt(){const v=Number($('#newAmt').value);if(v>0&&!tmp.amts.includes(v)){tmp.amts.push(v);tmp.amts.sort((a,b)=>a-b)}$('#newAmt').value='';draw()}
+function addAmt(){const A=tmp.amt,v=Number($('#newAmt').value);if(v>0&&!A.amts.includes(v)){A.amts.push(v);A.amts.sort((a,b)=>a-b)}$('#newAmt').value='';draw()}
 function check(){
-  if(!tmp.on)return '';
-  if(tmp.mode==='fix'&&!tmp.amts.length)return '请至少添加一个指定金额';
-  if(tmp.mode==='fix'&&tmp.amts.some(a=>a<TH))return `指定金额低于租户AI审阈值 ${TH}，这类订单本就不走AI审，无需配置`;
-  if(tmp.mode==='range'){for(const g of tmp.rgs){if(g[0]==null||isNaN(g[0]))return '区间下限必填';if(g[1]!=null&&g[1]<g[0])return '区间上限不能小于下限'}}
+  const A=tmp.amt,H=tmp.hist,F=tmp.fail;
+  if(A.on){
+    if(A.mode==='fix'&&!A.amts.length)return '金额转人工：请至少添加一个指定金额';
+    if(A.mode==='fix'&&A.amts.some(a=>a<TH))return `金额转人工：指定金额低于租户AI审阈值 ${TH}，这类订单本就不走AI审，无需配置`;
+    if(A.mode==='range'){for(const g of A.rgs){if(g[0]==null||isNaN(g[0]))return '金额转人工：区间下限必填';if(g[1]!=null&&g[1]<g[0])return '金额转人工：区间上限不能小于下限'}}
+  }
+  if(H.on&&!(H.days>0&&H.cnt>0))return '历史数据不足：天数和条数需为大于0的整数';
+  if(F.on&&!(F.days>0))return '撮合失败/供应商处理中：天数需为大于0的整数';
   return '';
 }
 function save(){
@@ -191,16 +215,17 @@ document.addEventListener('click',e=>{
   const t=e.target;
   if(t.dataset.e)open(D.find(r=>r.id==t.dataset.e));
   if(t.dataset.c){t.checked?sel.add(+t.dataset.c):sel.delete(+t.dataset.c);render()}
-  if(t.dataset.del!=null){tmp.amts.splice(+t.dataset.del,1);draw()}
-  if(t.dataset.rd!=null){tmp.rgs.splice(+t.dataset.rd,1);draw()}
+  if(t.dataset.sw){tmp[t.dataset.sw].on=!tmp[t.dataset.sw].on;draw()}
+  if(t.dataset.del!=null){tmp.amt.amts.splice(+t.dataset.del,1);draw()}
+  if(t.dataset.rd!=null){tmp.amt.rgs.splice(+t.dataset.rd,1);draw()}
 });
 $('#all').onchange=e=>{D.forEach(r=>e.target.checked?sel.add(r.id):sel.delete(r.id));render()};
 $('#batchBtn').onclick=()=>open(null);
-$('#eOn').onclick=()=>{tmp.on=!tmp.on;draw()};
-$$('[name=mode]').forEach(c=>c.onchange=()=>{tmp.mode=c.value;draw()});
+$$('[data-v]').forEach(i=>i.oninput=()=>{const[k,f]=i.dataset.v.split('.');tmp[k][f]=i.value===''?null:Number(i.value)});
+$$('[name=mode]').forEach(c=>c.onchange=()=>{tmp.amt.mode=c.value;draw()});
 $('#addAmt').onclick=addAmt;$('#newAmt').onkeydown=e=>{if(e.key==='Enter')addAmt()};
-$('#addRg').onclick=()=>{tmp.rgs.push([TH,null]);draw()};
-$('#ranges').oninput=e=>{const i=e.target.dataset.r,k=e.target.dataset.k;if(i!=null){const v=e.target.value;tmp.rgs[i][k]=v===''?null:Number(v)}};
+$('#addRg').onclick=()=>{tmp.amt.rgs.push([TH,null]);draw()};
+$('#ranges').oninput=e=>{const i=e.target.dataset.r,k=e.target.dataset.k;if(i!=null){const v=e.target.value;tmp.amt.rgs[i][k]=v===''?null:Number(v)}};
 $('#save').onclick=save;$('#cancel').onclick=$('#x').onclick=()=>$('#mask').classList.remove('on');
 $('#search').onclick=render;$('#reset').onclick=()=>{$('#q').value='';$('#fAi').value='';render()};
 render();
