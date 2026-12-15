@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>任务中心原型 v6</title>
+<meta name="claude:search" content="活跃度任务第六版可交互原型和需求说明：手机端优惠页的任务标签按每日、每周展示活跃值奖励档位和任务列表；后台活动管理下的活跃度任务页统一保存，活跃度记录页有今日到上月的时间快捷按钮。需求说明页完整描述业务规则、前后台界面和相关报表的数据同步。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f8,#0f141c);--ink:light-dark(#1c2533,#e6ebf2);--mute:light-dark(#7d8899,#8f9aab);--card:light-dark(#fff,#18202c);--line:light-dark(#e3e8ef,#2a3442);--blue:#1e7bff;--blue2:light-dark(#e8f2ff,#16263d);--green:#12b76a;--org:#f59f00;--red:#f04438}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 20px}
+.top h1{font-size:18px;margin:0 12px 0 0}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:8px 16px;border-radius:8px;min-height:40px}
+.seg button.on{background:var(--blue);color:#fff;font-weight:600}
+.top small{color:var(--mute);margin-left:auto}
+.view{display:none;max-width:1360px;margin:0 auto;padding:20px 16px 60px}
+.view.on{display:block}
+</style>
+<header class="top">
+  <h1>任务中心改版 · 原型 v6</h1>
+  <div class="seg" id="viewSeg">
+    <button data-v="both" class="on">前后台联动</button>
+    <button data-v="front">前端 H5</button>
+    <button data-v="admin">后台配置</button>
+    <button data-v="notes">需求说明</button>
+  </div>
+  <small>页面数据均为示例 · v6</small>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:400px minmax(0,1fr);gap:24px;align-items:start}
+.wrap.front-only{grid-template-columns:minmax(0,1fr);justify-items:center}
+.wrap.admin-only{grid-template-columns:minmax(0,1fr)}
+.wrap.front-only #adminBox,.wrap.admin-only #phoneBox{display:none}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr);justify-items:center}.wrap>#adminBox{justify-self:stretch}}
+#phoneBox{position:sticky;top:76px}
+@media(max-width:980px){#phoneBox{position:static}}
+.cap{font-size:13px;color:var(--mute);margin:0 0 8px}
+.phone{width:375px;max-width:100%;height:760px;background:light-dark(#eaf3ff,#101a29);border:10px solid light-dark(#1c2533,#000);border-radius:36px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 20px 50px rgba(20,40,80,.18)}
+.ptabs{display:flex;align-items:center;background:var(--card);border-bottom:1px solid var(--line);padding:0 8px;height:48px;flex:none}
+.ptabs .back{border:0;background:none;color:var(--blue);font-size:20px;width:32px}
+.ptabs button.t{flex:1;border:0;background:none;height:48px;font-size:15px;color:var(--ink);position:relative}
+.ptabs button.t.on{color:var(--blue);font-weight:600}
+.ptabs button.t.on::after{content:"";position:absolute;left:30%;right:30%;bottom:6px;height:3px;border-radius:2px;background:var(--blue)}
+.pbody{flex:1;overflow-y:auto;position:relative}
+.pnav{display:flex;height:56px;background:var(--card);border-top:1px solid var(--line);flex:none}
+.pnav span{flex:1;display:grid;place-items:center;font-size:12px;color:var(--mute);padding-top:6px}
+.pnav span b{display:block;width:22px;height:22px;border-radius:7px;background:light-dark(#cfe0f7,#2a3a52);margin:0 auto 2px}
+.pnav span.on{color:var(--blue);font-weight:600}.pnav span.on b{background:var(--blue)}
+</style>
+<main class="view on" id="v-main">
+<div class="wrap" id="wrap">
+<section id="phoneBox">
+<p class="cap">前端：优惠页（顶部 4 个标签，活动页分类在左侧）</p>
+<div class="phone">
+  <div class="ptabs" id="ptabs">
+    <button class="t" data-p="act">活动</button>
+    <button class="t on" data-p="task">任务</button>
+    <button class="t" data-p="vip">VIP</button>
+    <button class="t" data-p="rebate">返水</button>
+  </div>
+  <div class="pbody" id="pbody"></div>
+  <div class="pnav"><span><b></b>首页</span><span class="on"><b></b>优惠</span><span><b></b>客服</span><span><b></b>记录</span><span><b></b>我的</span></div>
+  <div id="pmodal"></div>
+</div>
+<div class="sim" id="sim"></div>
+</section>
+
+<style>
+.act{display:grid;grid-template-columns:92px minmax(0,1fr);min-height:100%}
+.side{background:light-dark(#f4f8fe,#131d2c);padding:10px 8px;display:flex;flex-direction:column;gap:8px}
+.side button{border:1px solid light-dark(#dbe7f8,#24324a);background:var(--card);border-radius:10px;padding:10px 4px;font-size:13px;color:var(--mute);min-height:44px}
+.side button.on{background:linear-gradient(180deg,#3d92ff,#1e7bff);color:#fff;border-color:transparent;font-weight:600}
+.alist{padding:10px;display:flex;flex-direction:column;gap:10px}
+.acard{background:var(--card);border-radius:12px;overflow:hidden;border:1px solid light-dark(#dce8f8,#24324a)}
+.acard .img{height:96px;background:linear-gradient(135deg,#cfe3ff,#9cc6ff);display:grid;place-items:center;color:#1c4f9c;font-weight:700;font-size:15px;padding:0 10px;text-align:center}
+.acard .meta{padding:8px 10px;font-size:11px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.acard .st{border:1px solid currentColor;border-radius:9px;padding:0 6px}
+.acard .st.ing{color:var(--org)}
+.acard h4{margin:0;padding:0 10px 10px;font-size:14px}
+.empty{padding:50px 20px;text-align:center;color:var(--mute)}
+
+.tk{padding:10px}
+.cyc{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.cyc button.c{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 16px;min-height:38px}
+.cyc button.c.on{background:linear-gradient(180deg,#3d92ff,#1e7bff);color:#fff;border-color:transparent;font-weight:600}
+.cyc .lnk{margin-left:auto}
+.box{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.av{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--green);font-size:18px}
+.av small{font-size:12px;color:var(--mute);font-weight:400}
+.bolt{width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:12px}
+.lnk{border:0;background:none;color:var(--blue);font-size:13px;min-height:32px}
+.track{display:flex;overflow-x:auto;padding:12px 2px 4px;scroll-snap-type:x mandatory}
+.node{flex:0 0 78px;scroll-snap-align:start;text-align:center;position:relative}
+.node:not(:last-child)::after{content:"";position:absolute;top:28px;left:62px;width:32px;height:3px;background:var(--line);border-radius:2px}
+.node.ok:not(:last-child)::after{background:var(--green)}
+.chest{width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:light-dark(#f2f4f7,#222c3a)}
+.chest i{display:block;width:30px;height:22px;border-radius:4px 4px 3px 3px;background:#b8c0cc;position:relative}
+.chest i::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:rgba(0,0,0,.2)}
+.node.can .chest{border-color:var(--org);background:light-dark(#fff6e0,#3a2e10);animation:pulse 1.2s infinite}
+.node.can .chest i{background:linear-gradient(#ffc53d,#f59f00)}
+.node.got .chest{border-color:var(--green)}
+.node.got .chest i{background:linear-gradient(#8de0b5,#12b76a)}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.node .need{display:inline-flex;gap:3px;align-items:center;font-size:11px;color:var(--green);background:light-dark(#e9f8f0,#12301f);border-radius:9px;padding:0 7px;margin-top:6px}
+.node .lab{font-size:11px;color:var(--mute);margin-top:2px;min-height:16px}
+.node.can .lab{color:var(--org);font-weight:600}
+.node button{all:unset;cursor:pointer;display:block}
+.cd{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute);border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.cd b{background:var(--org);color:#fff;border-radius:4px;padding:1px 5px;font-variant-numeric:tabular-nums}
+.task{background:var(--card);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.task .t1{background:light-dark(#fff5ea,#2e2416);padding:6px 10px;font-size:13px;font-weight:600;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.task .t1 em{font-style:normal;font-weight:400;color:#6a93d6;font-size:12px}
+.tag{font-size:11px;border-radius:4px;padding:0 5px;color:#fff;font-weight:400;white-space:nowrap}
+.tag.bet{background:#1e7bff}.tag.dep{background:#12b76a}.tag.inv{background:#9b5de5}
+.task .t2{display:grid;grid-template-columns:auto minmax(0,1fr) 84px;gap:10px;align-items:center;padding:8px 10px}
+.rw{text-align:center;color:var(--green);font-size:12px;font-weight:600}
+.rw .bolt{margin:0 auto 2px}
+.bar{height:16px;border-radius:8px;background:light-dark(#d6e0ee,#2a3442);position:relative;overflow:hidden;font-size:10px}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7fb6ff,#1e7bff)}
+.bar span{position:relative;display:block;text-align:center;line-height:16px;color:light-dark(#334,#dde)}
+.go{border:0;border-radius:6px;height:36px;color:#fff;background:var(--blue);font-weight:600}
+.go.claim{background:var(--org)}.go.done{background:light-dark(#c9d2df,#3a4555);cursor:default}
+.rules{background:var(--card);border-radius:10px;padding:12px;font-size:13px;color:var(--mute);white-space:pre-wrap;margin-top:12px}
+.rules h5{margin:0 0 6px;color:var(--ink);font-size:14px}
+.mask{position:absolute;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:5;padding:20px}
+.mask.sheet{place-items:end stretch;padding:0}
+.dlg{background:var(--card);border-radius:16px;padding:20px;text-align:center;width:100%;max-width:280px}
+.dlg .big{font-size:30px;font-weight:800;color:var(--org);margin:8px 0}
+.dlg p{color:var(--mute);font-size:13px;margin:4px 0 14px}
+.dlg button{width:100%;height:42px;border:0;border-radius:21px;background:var(--blue);color:#fff;font-weight:600}
+.sh{background:var(--card);border-radius:16px 16px 0 0;height:72%;display:flex;flex-direction:column}
+.sh header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px}
+.sh header b{font-size:16px}
+.sh .x{border:0;background:none;font-size:18px;width:40px;height:40px;color:var(--mute)}
+.stabs{display:flex;gap:6px;padding:0 14px 8px;flex-wrap:wrap}
+.stabs button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:3px 12px;font-size:13px;min-height:32px}
+.stabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sl{flex:1;overflow-y:auto;padding:0 14px 14px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.li small{color:var(--mute);font-size:11px}
+.li .v{font-weight:700;color:var(--green);text-align:right}
+.li .v.m{color:var(--org)}
+.sumr{display:flex;justify-content:space-between;background:light-dark(#fff6e0,#2e2416);border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:4px}
+.curtabs{display:flex;background:var(--card);border-bottom:1px solid var(--line);padding:6px 10px;gap:8px}
+.curtabs button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:8px;height:36px;font-weight:600;color:var(--mute)}
+.curtabs button.on{border-color:var(--blue);color:var(--blue);background:var(--blue2)}
+.elig{background:light-dark(#fff1f0,#3a1a18);color:light-dark(#b42318,#ffb4ab);border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px}
+.elig .lnk{font-size:12px;min-height:24px;padding:0}
+.sim{width:375px;max-width:100%;margin-top:12px;background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.sim label{display:flex;gap:4px;align-items:center}
+.sim select{border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--card)}
+.rec td{white-space:nowrap}
+.amenu .g1{font-weight:600;padding:8px 16px}
+.amenu button{padding-left:32px}
+.utabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 16px;overflow-x:auto}
+.utabs button{border:0;background:none;padding:10px 16px;min-height:44px;color:var(--ink);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.utabs button.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.condbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--blue2);border-radius:8px;padding:6px 12px;margin-bottom:14px;font-size:13px}
+.condbar .sp{flex:1}
+.qbtn{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.qbtn button{border:1px solid var(--line);background:var(--card);border-radius:4px;min-width:72px;min-height:34px;font-size:13px}
+.qbtn button.on{border-color:#9cc6ff;background:var(--blue2);color:var(--blue)}
+.rf label{display:flex;align-items:center;gap:4px;font-size:13px}
+.rf input:not([type=datetime-local]){width:150px}
+.rf .dt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.rf .dt input{border:0!important;min-height:36px;padding:4px!important}
+.btn.org{background:#ff7a1a;border-color:#ff7a1a;color:#fff}
+.sumline{font-size:13px;margin:0 0 10px;color:var(--mute)}
+.sumline b.g{color:#0f9d58}.sumline b.b{color:#1a5fb4}
+.pager{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:12px}
+.pager button{border:1px solid var(--line);background:var(--card);border-radius:4px;min-width:34px;height:34px}
+.pager button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill-w{position:relative}
+.pill{border:1px solid #9cc6ff;background:var(--card);color:var(--blue);border-radius:16px;height:32px;padding:0 10px 0 14px;display:flex;gap:14px;align-items:center;font-size:13px}
+.pill i{font-style:normal;font-size:16px;line-height:1;margin-top:-6px}
+.pop{position:absolute;right:0;top:36px;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:4px;min-width:110px}
+.pop button{display:block;width:100%;border:0;background:none;text-align:left;padding:8px 12px;border-radius:6px;font-size:13px;min-height:36px}
+.pop button.on{color:var(--blue);background:var(--blue2)}
+.stabs{align-items:center}
+.savebar{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border-top:1px solid var(--line);margin:8px -18px -18px;padding:12px 18px;box-shadow:0 -6px 16px rgba(0,0,0,.05)}
+.savebar .sp{flex:1}
+.savebar .dot{width:8px;height:8px;border-radius:50%;background:var(--org)}
+.chg{font-size:11px;border-radius:4px;padding:0 5px;background:light-dark(#fff4e0,#3a2e10);color:#c77700;white-space:nowrap}
+.chg.new{background:light-dark(#e7f8ef,#12301f);color:#0f9d58}
+.msel-w{position:relative;max-width:520px}
+.msel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;min-height:40px;padding:4px 30px 4px 8px;cursor:pointer;position:relative;background:var(--card)}
+.msel>i{position:absolute;right:10px;top:50%;transform:translateY(-55%);font-style:normal;color:var(--mute)}
+.chip2{display:inline-flex;align-items:center;gap:4px;background:light-dark(#f2f4f7,#222c3a);border:1px solid var(--line);border-radius:4px;padding:1px 4px 1px 8px;font-size:13px}
+.chip2 button{border:0;background:none;color:var(--mute);width:22px;height:22px;padding:0}
+.pop2{position:absolute;left:0;right:0;top:44px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:260px;overflow-y:auto;padding:4px}
+.pop2 button{display:flex;justify-content:space-between;width:100%;border:0;background:none;text-align:left;padding:8px 12px;min-height:36px;border-radius:4px}
+.pop2 button.on{color:var(--blue);background:var(--blue2)}
+.ck2 label{display:flex;align-items:center;gap:6px;margin-right:18px;cursor:pointer;font-size:13px;min-height:32px}
+.fm .ck2 input,.inl.ck2 input{width:14px;height:14px;min-height:0;padding:0;margin:0;flex:none}
+.fm .inl.ck2{gap:0}
+.notes .lead{color:var(--mute)}
+.notes h4{font-size:15px;margin:18px 0 6px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.toc a{color:var(--blue);text-decoration:none;background:var(--blue2);border-radius:6px;padding:4px 10px;font-size:13px}
+.nt{font-size:14px;margin:6px 0 10px}
+.nt td{vertical-align:top}
+.nt td.k{white-space:nowrap;font-weight:600}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 14px 10px}
+.tgrid button{border:1px solid light-dark(#cfe2fb,#2a3a52);background:light-dark(#fbfdff,#18202c);border-radius:8px;height:36px;font-size:13px}
+.tgrid button.on{border-color:var(--blue);color:var(--blue)}
+.ck{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:6px 12px;min-height:38px;cursor:pointer}
+#cVip{min-width:160px}
+.toast{position:absolute;left:50%;top:40%;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:9;white-space:nowrap}
+</style>
+
+<section id="adminBox">
+<p class="cap">后台：活动管理 › <span id="crumb">活跃度任务</span>（修改后左侧前端实时联动）</p>
+<style>
+.adm{display:grid;grid-template-columns:160px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:760px;overflow:hidden}
+@media(max-width:720px){.adm{grid-template-columns:minmax(0,1fr)}.amenu{display:flex;overflow-x:auto}}
+.amenu{background:light-dark(#f7f9fc,#141b26);border-right:1px solid var(--line);padding:10px 0}
+.amenu .g{font-size:12px;color:var(--mute);padding:6px 16px}
+.amenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 20px;min-height:44px;white-space:nowrap}
+.amenu button.on{background:var(--blue2);color:var(--blue);font-weight:600;box-shadow:inset 3px 0 var(--blue)}
+.amain{padding:18px;overflow:hidden}
+.ahead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ahead h2{font-size:17px;margin:0}
+.pane{border:1px solid var(--line);border-radius:8px;margin-bottom:16px}
+.pane>header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:light-dark(#fafbfd,#151c27)}
+.pane>header h3{font-size:15px;margin:0 8px 0 0}
+.pane>header .hint{flex:1;min-width:200px}
+.pane .in{padding:12px 14px}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar2 .sp{flex:1}
+.bar2 select,.bar2 input,.fm input,.fm select,.fm textarea,.pane textarea{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 10px;min-height:38px;font-size:14px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 14px;min-height:38px}
+.btn.pri{background:#13c27a;border-color:#13c27a;color:#fff}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.sm{padding:3px 10px;min-height:32px;font-size:13px}
+.btn.txt{border:0;background:none;color:var(--blue);padding:3px 6px;min-height:30px}
+.btn.txt.del{color:var(--red)}
+.btn:disabled{opacity:.4;cursor:default}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:light-dark(#f5f8fc,#1b2431);text-align:left;font-weight:600;white-space:nowrap}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td .tag{font-size:12px;padding:1px 6px}
+.sw{appearance:none;width:38px;height:22px;border-radius:11px;background:#c9d2df;position:relative;cursor:pointer;vertical-align:middle;margin:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw:checked{background:#13c27a}.sw:checked::after{left:18px}
+.hint{font-size:12px;color:var(--mute)}
+.warn{font-size:12px;color:var(--red);margin:8px 0 0}
+.ok-msg{font-size:12px;color:var(--green);margin:8px 0 0}
+.tbl-in{width:110px;border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--card)}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.stats div{flex:1;min-width:150px;background:var(--blue2);border-radius:8px;padding:10px 14px}
+.stats small{display:block;color:var(--mute);font-size:12px}
+.stats b{font-size:22px}
+.ok-tag{color:var(--green)}
+</style>
+<div class="adm">
+  <nav class="amenu" id="amenu">
+    <div class="g1">▾ 活动管理</div>
+    <button data-a="cfg" class="on">活跃度任务</button>
+    <button data-a="rec">活跃度记录</button>
+  </nav>
+  <div class="amain" id="amain"></div>
+</div>
+</section>
+</div>
+</main>
+
+<style>
+.drw-mask{position:fixed;inset:0;background:rgba(10,20,35,.45);z-index:50;display:flex;justify-content:flex-end}
+.drw{width:760px;max-width:100%;height:100%;background:var(--card);display:flex;flex-direction:column}
+.drw header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.drw header h3{margin:0;font-size:16px}
+.drw .bd{flex:1;overflow-y:auto;padding:18px 20px}
+.drw footer{border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;justify-content:flex-end}
+.fm{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px 12px;align-items:center}
+@media(max-width:560px){.fm{grid-template-columns:minmax(0,1fr)}}
+.fm>label{text-align:right;color:var(--mute)}
+@media(max-width:560px){.fm>label{text-align:left}}
+.fm>label.req::before{content:"* ";color:var(--red)}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.radios label{border:1px solid var(--line);border-radius:6px;padding:6px 14px;cursor:pointer;min-height:38px;display:flex;align-items:center;gap:6px}
+.radios label:has(input:checked){border-color:var(--blue);color:var(--blue);background:var(--blue2)}
+.radios input{margin:0}
+.inl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inl input{width:160px}
+.sect{grid-column:1/-1;font-weight:600;border-left:3px solid var(--blue);padding-left:8px;margin-top:6px}
+.orbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:8px}
+.venue{grid-column:1/-1;display:grid;grid-template-columns:260px minmax(0,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+@media(max-width:620px){.venue{grid-template-columns:minmax(0,1fr)}}
+.venue .vh{padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600;background:light-dark(#f7f9fc,#141b26);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tree{padding:6px 8px;max-height:340px;overflow-y:auto;border-right:1px solid var(--line)}
+.tree ul{list-style:none;margin:0;padding-left:18px}
+.tree>ul{padding-left:0}
+.tree li>div{display:flex;align-items:center;gap:4px;min-height:32px}
+.tree .car{border:0;background:none;width:20px;color:var(--mute);font-size:11px}
+.tree .car.x{visibility:hidden}
+.tree label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.picked{padding:10px 12px;font-size:13px}
+.picked .chip{display:inline-block;background:var(--blue2);color:var(--blue);border-radius:4px;padding:2px 8px;margin:0 6px 6px 0}
+.preview{grid-column:1/-1;background:light-dark(#f5f8fc,#141b26);border-radius:8px;padding:10px 12px;font-size:13px}
+</style>
+
+<section class="view" id="v-notes">
+<style>
+.notes{max-width:900px;margin:0 auto;background:var(--card);border-radius:12px;padding:28px;border:1px solid var(--line)}
+.notes h2{font-size:26px;line-height:1.2;margin:0 0 6px}
+.notes h3{font-size:17px;margin:26px 0 8px}
+.notes p,.notes li{font-size:15px}
+.notes li{margin:4px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.flow span{background:var(--blue2);color:var(--blue);border-radius:8px;padding:8px 12px;font-weight:600}
+.flow b{color:var(--mute)}
+.q{border-left:3px solid var(--org);padding:6px 12px;margin:8px 0;background:light-dark(#fffaf0,#2a2312)}
+</style>
+<div class="notes">
+  <h2>活跃度任务 · 需求说明</h2>
+  <p class="lead">会员完成每日、每周任务获得活跃值，活跃值达到档位后领取彩金。每日、每周各自独立计算，到点一起重置。</p>
+  <div class="flow"><span>满足参与条件</span><b>→</b><span>完成每日 / 每周任务</span><b>→</b><span>手动领取日活跃 / 周活跃</span><b>→</b><span>活跃值达到档位，手动领取彩金</span><b>→</b><span>到点全部清零</span></div>
+  <nav class="toc"><a href="#n1">一、业务规则</a><a href="#n2">二、前端 H5</a><a href="#n3">三、后台</a><a href="#n4">四、相关系统数据同步</a></nav>
+
+  <h3 id="n1">一、业务规则</h3>
+  <h4>1. 任务类型</h4>
+  <p>每日任务和每周任务都支持以下三类，同一类型可以配置多条：</p>
+  <table class="nt">
+   <thead><tr><th>类型</th><th>完成条件</th><th>说明</th></tr></thead>
+   <tbody>
+    <tr><td class="k">投注任务</td><td>累计有效投注 ≥ X，或单笔有效投注 ≥ X</td><td>可限定场馆范围，细到“大类 › 平台 › 子游戏”（如只算 电子 › PG电子 › 麻将胡了）；不勾选表示全部场馆。有效投注沿用系统现有规则（结算后计入）。</td></tr>
+    <tr><td class="k">存款任务</td><td>累计存款 ≥ X，或单笔存款 ≥ X</td><td>以存款到账成功为准。</td></tr>
+    <tr><td class="k">邀请任务</td><td>本周期内有效邀请人数 ≥ X</td><td>被邀请人须在本周期内注册，且满足“存款金额 ≥ A”或“流水金额 ≥ B”任一项即为有效；A 或 B 填 0 表示该项不作为条件，两项都为 0 表示注册即有效。</td></tr>
+   </tbody>
+  </table>
+
+  <h4>2. 活跃值</h4>
+  <ul>
+   <li>完成每日任务获得<b>日活跃</b>，完成每周任务获得<b>周活跃</b>，两者分开计算，互不通用。</li>
+   <li>任务完成后需要会员<b>手动点击「领取」</b>才会到账，系统不自动补发。</li>
+  </ul>
+
+  <h4>3. 活跃值奖励档位（彩金）</h4>
+  <ul>
+   <li>每日、每周分别配置若干档位，每档设置：所需活跃值、彩金金额、流水倍数。</li>
+   <li>按本周期已获得的活跃值判断是否达到档位；领取彩金<b>不扣减</b>活跃值。例：本日已获得 90 日活跃，档位为 30 / 60 / 90 / 120，可领取前 3 档，第 4 档未达成。</li>
+   <li>每档每个周期限领 1 次，需要会员手动领取；彩金到账后须完成“彩金 × 流水倍数”的流水才能提现。</li>
+  </ul>
+
+  <h4>4. 重置</h4>
+  <ul>
+   <li>每日任务：每天 00:00（北京时间）重置；每周任务：每周一 00:00（北京时间）重置。</li>
+   <li>重置时任务进度、活跃值、档位领取状态全部清零；重置前未领取的活跃值和彩金作废。</li>
+  </ul>
+
+  <h4>5. 参与条件</h4>
+  <ul>
+   <li>参与等级：多选，默认“全部会员”；选择具体 VIP 等级后只有这些等级可以领取。</li>
+   <li>参与条件（可多选）：真实姓名、手机号码、绑定银行卡。</li>
+   <li>每日、每周任务共用一套参与条件。不满足的会员可以看到任务，进度照常累计，但不能领取活跃值和彩金，前端提示缺少哪些条件。</li>
+  </ul>
+
+  <h4>6. 配置生效</h4>
+  <ul><li>后台修改后点击「保存」才提交，提交后立即对进行中的周期生效，任务是否完成、档位是否达成都按最新配置判断。</li><li>会员已经手动领取的活跃值和彩金不受配置修改影响，不会退回。</li></ul>
+
+  <h3 id="n2">二、前端 H5</h3>
+  <h4>1. 优惠页结构</h4>
+  <ul>
+   <li>优惠页为一级页面，左上角不显示返回按钮。</li>
+   <li>顶部标签：活动 / 任务 / VIP / 返水。VIP、返水沿用现有页面；任务为新增页面。</li>
+   <li>活动标签：现有分类（全部优惠、热门活动、亏损金任务、弹窗活动、日常活动）改为左侧竖排切换，右侧为活动列表；不做领取记录、刷新奖励、兑换码。</li>
+  </ul>
+  <h4>2. 任务页（从上到下）</h4>
+  <ol>
+   <li>未满足参与条件时，顶部显示提示条，说明缺少的条件，带「去完善」入口。</li>
+   <li>每日任务 / 每周任务切换、刷新按钮。</li>
+   <li>活跃值区：当前日活跃（或周活跃）、「明细」入口；下方按档位从小到大展示奖励，每档显示所需活跃值和状态（未达成显示彩金金额 / 可领取 / 已领取），点击可领取的档位弹出领取成功提示；底部显示距离重置的倒计时。</li>
+   <li>任务列表：类型标签、任务标题、适用范围（投注任务显示场馆，邀请任务显示有效标准）、奖励活跃值、进度条；按钮状态为 前往 / 去存款 / 去邀请（未完成）、领取（已完成未领取）、已领取。</li>
+   <li>底部：任务规则说明（后台配置，每日、每周共用）。</li>
+  </ol>
+  <h4>3. 明细弹窗</h4>
+  <ul>
+   <li>两个标签：活跃值明细、彩金明细。</li>
+   <li>右上角时间下拉，默认「今日」，可选今日、昨日、本周、上周、本月、上月。</li>
+   <li>顶部汇总所选时间内获得的活跃值或彩金合计；列表按时间倒序。彩金明细每条显示“每日 / 每周活跃值达 X 奖励”、金额、流水倍数、到账状态。</li>
+  </ul>
+
+  <h3 id="n3">三、后台</h3>
+  <h4>1. 菜单</h4>
+  <p>一级菜单「活动管理」，下设二级页面「活跃度任务」「活跃度记录」。页面内标签位于左上角。</p>
+  <h4>2. 活跃度任务</h4>
+  <ul>
+   <li>标签：每日任务 / 每周任务 / 参与条件与规则。</li>
+   <li><b>每日任务、每周任务</b>标签：顶部显示当前参与条件摘要（可跳转修改）；下方为①任务列表（可按类型筛选、添加、编辑、删除、启用开关、排序）和②活跃值奖励档位（添加、删除、上移、启用开关，直接在表格内修改所需活跃值、彩金金额、流水倍数）。</li>
+   <li><b>添加 / 编辑任务</b>字段：任务周期、任务类型；投注 / 存款任务的统计方式（累计 / 单笔）和金额；投注任务的场馆范围（树形勾选到子游戏）；邀请任务的有效人数和有效定义（存款 ≥ A 或 流水 ≥ B）；奖励活跃值、排序、“前往”跳转位置、状态。弹窗内点「确定」回到列表。</li>
+   <li><b>参与条件与规则</b>标签：参与等级（多选标签，默认全部会员）、参与条件复选框（真实姓名、手机号码、绑定银行卡）、任务规则说明文本。</li>
+   <li><b>保存</b>：页面底部固定保存栏，所有改动点击「保存」后才提交生效，「取消修改」可撤回；未保存的行标记「新增」「已修改」。保存时校验：参与等级不能为空；启用的档位所需活跃值必须逐个递增；所需活跃值、彩金金额必须大于 0。</li>
+  </ul>
+  <h4>3. 活跃度记录</h4>
+  <ul>
+   <li>标签：彩金明细 / 活跃值明细。</li>
+   <li>时间快捷按钮：今日、昨日、本周、上周、本月、上月（默认今日，无“全部”），也可手动选择起止时间（精确到秒）。</li>
+   <li>筛选：用户名、用户ID、周期（全部 / 每日 / 每周）、每页条数；查询、重置按钮；分页。</li>
+   <li>彩金明细字段：用户名、用户ID、周期、奖励档位、所需活跃值、彩金金额、流水倍数、流水要求、状态、领取时间；列表上方汇总彩金金额、流水要求、领取笔数。</li>
+   <li>活跃值明细字段：用户名、用户ID、周期、任务内容、获得活跃值、领取时间；列表上方汇总发放活跃值（日活跃 / 周活跃）和领取笔数。</li>
+  </ul>
+
+  <h3 id="n4">四、相关系统数据同步</h3>
+  <p>以下均为系统现有界面，无需改版，只需把“活跃度彩金”作为新的礼金类型同步进去。<b>原则：系统里之前记录礼金的地方，都同步增加活跃度彩金。</b></p>
+  <table class="nt">
+   <thead><tr><th>端</th><th>位置</th><th>需要同步的内容</th></tr></thead>
+   <tbody>
+    <tr><td class="k" rowspan="2">前端 H5</td><td>交易明细</td><td>新增活跃度彩金的领取记录，归类在「礼金」下</td></tr>
+    <tr><td>礼金记录</td><td>新增「活跃度彩金」类型</td></tr>
+    <tr><td class="k" rowspan="5">后台</td><td>运营分析 › 团队业绩汇总</td><td>新增活跃度彩金</td></tr>
+    <tr><td>综合报表</td><td>「活动返金总计」中新增活跃度彩金</td></tr>
+    <tr><td>出入款管理 › 账变明细</td><td>新增活跃度彩金账变类型</td></tr>
+    <tr><td>出入款管理 › 账目汇总</td><td>新增活跃度彩金汇总项</td></tr>
+    <tr><td>会员管理 › 个人会员详情</td><td>礼金汇总中新增活跃度彩金</td></tr>
+   </tbody>
+  </table>
+  <p class="hint">活跃值本身不是资金，不进入以上报表；只有领取的彩金需要同步。</p>
+
+</div>
+</section>
+
+<div id="drawer"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const money=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const CN={day:'每日',week:'每周'},ACTN={day:'日活跃',week:'周活跃'};
+const DAY=864e5;
+const p2=n=>String(n).padStart(2,'0');
+const D0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const fmtT=ts=>{const d=new Date(ts);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
+const toInput=ts=>fmtT(ts).replace(' ','T');
+const RANGES=[['today','今日'],['yest','昨日'],['week','本周'],['lweek','上周'],['month','本月'],['lmonth','上月']];
+const clone=o=>JSON.parse(JSON.stringify(o));
+function range(k){
+  const t=D0(),dw=(t.getDay()+6)%7;let a,b;
+  if(k==='today'){a=+t;b=a+DAY}
+  else if(k==='yest'){b=+t;a=b-DAY}
+  else if(k==='week'){a=+t-dw*DAY;b=a+7*DAY}
+  else if(k==='lweek'){b=+t-dw*DAY;a=b-7*DAY}
+  else if(k==='month'){a=+new Date(t.getFullYear(),t.getMonth(),1);b=+new Date(t.getFullYear(),t.getMonth()+1,1)}
+  else if(k==='lmonth'){a=+new Date(t.getFullYear(),t.getMonth()-1,1);b=+new Date(t.getFullYear(),t.getMonth(),1)}
+  else return null;
+  return [a,b];
+}
+
+/* 场馆树：大类 > 平台 > 子游戏 */
+const TREE=[
+ {id:'cp',n:'彩票',c:[{id:'cp-sy',n:'双赢彩票',c:[{id:'cp-sy-1',n:'极速快三'},{id:'cp-sy-2',n:'时时彩'},{id:'cp-sy-3',n:'六合彩'}]}]},
+ {id:'qp',n:'棋牌游戏',c:[{id:'qp-ky',n:'开元棋牌',c:[{id:'qp-ky-1',n:'抢庄牛牛'},{id:'qp-ky-2',n:'炸金花'},{id:'qp-ky-3',n:'二八杠'}]}]},
+ {id:'zr',n:'真人游戏',c:[{id:'zr-ag',n:'AG真人',c:[{id:'zr-ag-1',n:'百家乐'},{id:'zr-ag-2',n:'龙虎'}]},{id:'zr-db',n:'DB真人',c:[{id:'zr-db-1',n:'百家乐'},{id:'zr-db-2',n:'骰宝'}]}]},
+ {id:'ty',n:'体育游戏',c:[{id:'ty-xm',n:'熊猫体育',c:[{id:'ty-xm-1',n:'足球'},{id:'ty-xm-2',n:'篮球'}]}]},
+ {id:'dz',n:'电子游戏',c:[{id:'dz-pg',n:'PG电子',c:[{id:'dz-pg-1',n:'麻将胡了'},{id:'dz-pg-2',n:'麻将胡了2'},{id:'dz-pg-3',n:'赏金船长'},{id:'dz-pg-4',n:'寻宝黄金城'}]},{id:'dz-jdb',n:'JDB电子',c:[{id:'dz-jdb-1',n:'变脸'},{id:'dz-jdb-2',n:'飞鸟派对'}]}]},
+ {id:'by',n:'捕鱼游戏',c:[{id:'by-jdb',n:'JDB捕鱼',c:[{id:'by-jdb-1',n:'龙王捕鱼'}]}]},
+ {id:'qw',n:'趣味游戏',c:[{id:'qw-sp',n:'SPRIBE',c:[{id:'qw-sp-1',n:'Aviator'}]}]},
+ {id:'qkl',n:'区块链游戏',c:[{id:'qkl-hx',n:'哈希游戏',c:[{id:'qkl-hx-1',n:'哈希牛牛'},{id:'qkl-hx-2',n:'哈希大小'}]}]}
+];
+const leaves=n=>n.c?n.c.flatMap(leaves):[n.id];
+const short=n=>n.replace('游戏','');
+function scopeText(ids){
+  const set=new Set(ids);if(!set.size)return '全部场馆';
+  const out=[];
+  for(const cat of TREE){
+    if(leaves(cat).every(x=>set.has(x))){out.push(short(cat.n));continue}
+    for(const p of cat.c){
+      if(leaves(p).every(x=>set.has(x)))out.push(short(cat.n)+':'+p.n);
+      else for(const g of p.c)if(set.has(g.id))out.push(short(cat.n)+':'+p.n+'-'+g.n);
+    }
+  }
+  return out.join('、');
+}
+
+/* 状态（示例数据） */
+const pg=leaves(TREE[4].c[0]);
+const S={
+ tasks:[
+  {id:1,cycle:'day',type:'bet',mode:'sum',amt:30000,scope:pg,pts:10,sort:1,on:true,jump:'game'},
+  {id:2,cycle:'day',type:'bet',mode:'sum',amt:50000,scope:pg,pts:20,sort:2,on:true,jump:'game'},
+  {id:3,cycle:'day',type:'bet',mode:'single',amt:1000,scope:['dz-pg-1','dz-pg-2'],pts:15,sort:3,on:true,jump:'game'},
+  {id:4,cycle:'day',type:'dep',mode:'single',amt:500,scope:[],pts:15,sort:4,on:true,jump:'dep'},
+  {id:5,cycle:'day',type:'dep',mode:'sum',amt:2000,scope:[],pts:20,sort:5,on:true,jump:'dep'},
+  {id:6,cycle:'week',type:'bet',mode:'sum',amt:300000,scope:[],pts:60,sort:1,on:true,jump:'game'},
+  {id:7,cycle:'week',type:'dep',mode:'sum',amt:10000,scope:[],pts:50,sort:2,on:true,jump:'dep'},
+  {id:8,cycle:'week',type:'inv',amt:3,invDep:100,invBet:0,scope:[],pts:80,sort:3,on:true,jump:'inv'}
+ ],
+ chests:{
+  day:[{id:1,need:30,money:2,x:1,on:true},{id:2,need:60,money:5,x:1,on:true},{id:3,need:90,money:10,x:2,on:true},{id:4,need:120,money:18,x:2,on:true}],
+  week:[{id:5,need:50,money:8,x:1,on:true},{id:6,need:100,money:18,x:2,on:true},{id:7,need:150,money:38,x:2,on:true},{id:8,need:200,money:68,x:3,on:true}]
+ },
+ cond:{vips:['all'],real:false,phone:false,bank:false},
+ rules:'1. 适用对象：满足参与条件的平台会员。\n2. 完成任务后点击「领取」获得活跃值：每日任务获得日活跃，只能领取每日奖励；每周任务获得周活跃，只能领取每周奖励。\n3. 活跃值达到奖励档位即可领取彩金，每个档位每个周期限领 1 次，彩金需完成对应倍数流水后方可提现。\n4. 重置时间：每日任务每天 00:00、每周任务每周一 00:00（北京时间）重置，任务进度、活跃值、奖励领取状态全部清零，未领取的活跃值与彩金作废。\n5. 邀请任务：被邀请好友需在本周期内注册，且存款或流水任一项达到要求即为有效邀请。\n6. 平台保留对本活动的最终解释权。',
+ nextId:9,nextChest:9
+};
+/* 模拟当前会员 demo01 */
+const U={name:'demo01',uid:'204557',vip:1,real:true,phone:true,bank:false,
+ act:{day:40,week:50},claimedT:new Set([1,3,4,7]),claimedC:new Set([1]),
+ prog:{1:30000,2:42300,3:1000,4:500,5:2000,6:186000,7:10000,8:1}};
+const USERS={demo01:'204557',lucky888:'414994',dev3001:'258458',carl1122:'318820'};
+const at=(d,h,m)=>+D0()-d*DAY+h*36e5+m*6e4;
+const A=(d,h,m,u,cyc,txt,chg)=>({ts:at(d,h,m),u,uid:USERS[u],cyc,txt,chg});
+const C=(d,h,m,u,cyc,node,need,mo,x)=>({ts:at(d,h,m),u,uid:USERS[u],cyc,node,need,money:mo,x});
+const ACTLOG=[
+ A(0,10,42,'demo01','day','单笔存款≥500',15),A(0,9,18,'demo01','day','单笔有效投注≥1,000',15),A(0,8,5,'demo01','day','累计有效投注≥30,000',10),
+ A(0,11,2,'lucky888','day','累计有效投注≥50,000',20),A(1,21,15,'demo01','week','累计存款≥10,000',50),A(1,16,30,'dev3001','day','累计存款≥2,000',20),
+ A(4,20,10,'carl1122','week','邀请有效好友≥3人',80),A(9,13,22,'lucky888','week','累计有效投注≥300,000',60),A(12,19,48,'demo01','day','累计有效投注≥50,000',20),
+ A(20,22,5,'dev3001','day','单笔存款≥500',15),A(28,15,40,'carl1122','day','累计有效投注≥30,000',10),A(37,10,11,'lucky888','week','累计存款≥10,000',50)
+];
+const CHESTLOG=[
+ C(0,10,43,'demo01','day',1,30,2,1),C(0,11,5,'lucky888','day',2,60,5,1),C(1,23,40,'lucky888','week',1,50,8,1),
+ C(1,17,2,'dev3001','day',3,90,10,2),C(5,21,0,'carl1122','week',2,100,18,2),C(9,14,0,'lucky888','week',3,150,38,2),
+ C(12,20,1,'demo01','day',2,60,5,1),C(21,9,30,'dev3001','day',1,30,2,1),C(29,18,44,'carl1122','day',4,120,18,2),C(38,12,0,'lucky888','week',4,200,68,3)
+];
+
+const TYPE={bet:['投注','bet'],dep:['存款','dep'],inv:['邀请','inv']};
+function title(t){
+  if(t.type==='bet')return (t.mode==='sum'?'累计':'单笔')+'有效投注≥'+fmt(t.amt);
+  if(t.type==='dep')return (t.mode==='sum'?'累计':'单笔')+'存款≥'+fmt(t.amt);
+  return '邀请有效好友≥'+t.amt+'人';
+}
+function invDesc(t){
+  const a=[];if(t.invDep>0)a.push('存款≥'+fmt(t.invDep));if(t.invBet>0)a.push('流水≥'+fmt(t.invBet));
+  return a.length?a.join(' 或 '):'注册即有效';
+}
+const chestsOf=c=>S.chests[c].filter(x=>x.on).sort((a,b)=>a.need-b.need);
+const nodeNo=(c,id)=>S.chests[c].slice().sort((a,b)=>a.need-b.need).findIndex(x=>x.id===id)+1;
+const vipText=v=>v.includes('all')||!v.length?'全部会员':v.slice().sort((a,b)=>a-b).map(x=>'VIP'+x).join('、');
+function unmet(){
+  const r=[],c=S.cond;
+  if(!c.vips.includes('all')&&!c.vips.includes(U.vip))r.push(`等级为 ${vipText(c.vips)}`);
+  if(c.real&&!U.real)r.push('填写真实姓名');
+  if(c.phone&&!U.phone)r.push('绑定手机号码');
+  if(c.bank&&!U.bank)r.push('绑定银行卡');
+  return r;
+}
+function condText(c=S.cond){
+  const a=[vipText(c.vips)];
+  if(c.real)a.push('真实姓名');if(c.phone)a.push('手机号码');if(c.bank)a.push('绑定银行卡');
+  return a.length>1?a.join('、'):a[0]+'，无其他限制';
+}
+
+/* ---------- 前端 ---------- */
+let page='task',cyc='day',actCat=0,sheetTab='act',sheetRange='today',sheetDd=false;
+const CATS=['全部优惠','热门活动','亏损金任务','弹窗活动','日常活动'];
+const ACTS=[
+ {c:1,n:'LBCP-4386未达标',d:'2026/11/19 ~ 2026/11/30',ing:false},
+ {c:1,n:'Brady投注活动',d:'2026/11/23 ~ 2026/11/23',ing:false},
+ {c:2,n:'亏损救援金 每日返还',d:'2026/11/04 ~ 2030/12/13',ing:true},
+ {c:4,n:'每日签到 好礼相伴',d:'2026/12/01 ~ 2027/12/31',ing:true},
+ {c:3,n:'新人首充弹窗礼',d:'2026/12/01 ~ 2027/01/31',ing:true},
+ {c:1,n:'跨年狂欢 元旦钜惠',d:'2026/12/25 ~ 2027/01/03',ing:true}
+];
+function renderAct(){
+  const list=ACTS.filter(a=>actCat===0||a.c===actCat);
+  return `<div class="act"><nav class="side">${CATS.map((c,i)=>`<button data-cat="${i}" class="${i===actCat?'on':''}">${c}</button>`).join('')}</nav>
+  <div class="alist">${list.length?list.map(a=>`<article class="acard"><div class="img">${esc(a.n)}</div><div class="meta"><span class="st ${a.ing?'ing':''}">${a.ing?'进行中':'已结束'}</span>${a.d}</div><h4>${esc(a.n)}</h4></article>`).join(''):'<div class="empty">暂无活动</div>'}</div></div>`;
+}
+function chestState(c){return U.claimedC.has(c.id)?'got':U.act[cyc]>=c.need?'can':'no'}
+function renderTask(){
+  const chests=chestsOf(cyc),act=U.act[cyc],miss=unmet();
+  const tasks=S.tasks.filter(t=>t.on&&t.cycle===cyc).sort((a,b)=>a.sort-b.sort);
+  return `<div class="tk">
+  ${miss.length?`<div class="elig">⚠ 领取条件未满足：需${miss.join('、')}。任务进度照常累计，满足后即可领取。<button class="lnk" data-act="fix">去完善 ›</button></div>`:''}
+  <div class="cyc"><button class="c ${cyc==='day'?'on':''}" data-cyc="day">每日任务</button><button class="c ${cyc==='week'?'on':''}" data-cyc="week">每周任务</button><button class="lnk" data-act="refresh">⟳ 刷新</button></div>
+  <div class="box"><div class="hd"><div class="av"><span class="bolt">⚡</span>${fmt(act)}<small>${cyc==='day'?'今日活跃值':'本周活跃值'}</small></div><button class="lnk" data-act="detail">明细 ›</button></div>
+   <div class="track">${chests.map((c,i)=>{const st=chestState(c);return `<div class="node ${st} ${act>=c.need?'ok':''}"><button data-chest="${c.id}" aria-label="第${i+1}档奖励"><div class="chest"><i></i></div></button><span class="need">⚡${fmt(c.need)}</span><div class="lab">${st==='got'?'已领取':st==='can'?'可领取':money(c.money)}</div></div>`}).join('')||'<div class="hint" style="padding:10px">暂未配置奖励</div>'}</div>
+   <div class="cd">⏱ <span id="cdv"></span> 后重置（活跃值、奖励、任务一起清零）</div>
+  </div>
+  ${tasks.length?tasks.map(t=>{
+    const p=Math.min(U.prog[t.id]||0,t.amt),done=p>=t.amt,got=U.claimedT.has(t.id);
+    const sc=t.type==='bet'?`<em>仅限：${esc(scopeText(t.scope))}</em>`:t.type==='inv'?`<em>有效：${invDesc(t)}</em>`:'';
+    return `<div class="task"><div class="t1"><span class="tag ${TYPE[t.type][1]}">${TYPE[t.type][0]}</span>${title(t)}${sc}</div>
+    <div class="t2"><div class="rw"><span class="bolt">⚡</span>+${t.pts}</div><div class="bar"><i style="width:${p/t.amt*100}%"></i><span>${fmt(p)}/${fmt(t.amt)}</span></div>
+    <button class="go ${got?'done':done?'claim':''}" data-task="${t.id}">${got?'已领取':done?'领取':t.type==='dep'?'去存款':t.type==='inv'?'去邀请':'前往'}</button></div></div>`}).join(''):'<div class="empty">暂无任务</div>'}
+  <div class="rules"><h5>任务规则</h5>${esc(S.rules)}</div></div>`;
+}
+function renderSheet(){
+  const r=range(sheetRange);
+  const f=x=>x.u===U.name&&(!r||(x.ts>=r[0]&&x.ts<r[1]));
+  const mine=(sheetTab==='act'?ACTLOG.filter(f):CHESTLOG.filter(f)).sort((a,b)=>b.ts-a.ts);
+  const tot=sheetTab==='act'?mine.reduce((s,x)=>s+x.chg,0):mine.reduce((s,x)=>s+x.money,0);
+  const lbl=RANGES.find(x=>x[0]===sheetRange)[1];
+  $('#pmodal').innerHTML=`<div class="mask sheet" data-close><div class="sh" role="dialog" aria-label="明细"><header><b>明细</b><button class="x" data-close aria-label="关闭">✕</button></header>
+  <div class="stabs"><button data-st="act" class="${sheetTab==='act'?'on':''}">活跃值明细</button><button data-st="chest" class="${sheetTab==='chest'?'on':''}">彩金明细</button>
+   <span style="flex:1"></span><div class="pill-w"><button class="pill" data-dd aria-expanded="${sheetDd}">${lbl}<i>⌄</i></button>
+   ${sheetDd?`<div class="pop">${RANGES.map(([k,n])=>`<button data-sr="${k}" class="${k===sheetRange?'on':''}">${n}</button>`).join('')}</div>`:''}</div></div>
+  <div class="sl"><div class="sumr"><span>${lbl}${sheetTab==='act'?'获得活跃值':'领取彩金'}</span><b>${sheetTab==='act'?'⚡'+fmt(tot):money(tot)}</b></div>
+  ${mine.length?mine.map(x=>sheetTab==='act'
+    ?`<div class="li"><span>${esc(x.txt)}</span><span class="v">+${x.chg} ${ACTN[x.cyc]}</span><small>${CN[x.cyc]}任务 · ${fmtT(x.ts)}</small></div>`
+    :`<div class="li"><span>${CN[x.cyc]}活跃值达 ${fmt(x.need)} 奖励</span><span class="v m">+${money(x.money)}</span><small>${fmtT(x.ts)} · ${x.x} 倍流水 · 已到账</small></div>`).join(''):'<div class="empty">暂无记录</div>'}
+  </div></div></div>`;
+}
+function renderPhone(){
+  document.querySelectorAll('#ptabs .t').forEach(b=>b.classList.toggle('on',b.dataset.p===page));
+  $('#pbody').innerHTML=page==='act'?renderAct():page==='task'?renderTask():`<div class="empty">${page==='vip'?'VIP':'返水'}：沿用现有页面，不改动</div>`;
+  tick();
+}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;$('.phone').appendChild(d);setTimeout(()=>d.remove(),1600)}
+function tick(){
+  const el=$('#cdv');if(!el)return;
+  const n=new Date(),end=new Date(n);end.setHours(24,0,0,0);
+  if(cyc==='week'){const dw=(n.getDay()+6)%7;end.setDate(end.getDate()+(6-dw))}
+  let s=Math.floor((end-n)/1000);const d=Math.floor(s/86400);s%=86400;
+  el.innerHTML=(d?`<b>${d}</b>天 `:'')+`<b>${p2(Math.floor(s/3600))}</b>:<b>${p2(Math.floor(s%3600/60))}</b>:<b>${p2(s%60)}</b>`;
+}
+setInterval(tick,1000);
+
+function renderSim(){
+  $('#sim').innerHTML=`<b>模拟当前会员 demo01：</b>
+  <label>VIP <select id="sVip">${Array.from({length:11},(_,i)=>`<option value="${i}" ${U.vip===i?'selected':''}>VIP${i}</option>`).join('')}</select></label>
+  <label><input type="checkbox" id="sReal" ${U.real?'checked':''}>已实名</label>
+  <label><input type="checkbox" id="sPhone" ${U.phone?'checked':''}>已绑手机</label>
+  <label><input type="checkbox" id="sBank" ${U.bank?'checked':''}>已绑银行卡</label>`;
+}
+$('#sim').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='sVip')U.vip=+t.value;else if(t.id==='sReal')U.real=t.checked;else if(t.id==='sPhone')U.phone=t.checked;else if(t.id==='sBank')U.bank=t.checked;
+  renderPhone();
+});
+
+$('#ptabs').addEventListener('click',e=>{const t=e.target.closest('.t');if(t){page=t.dataset.p;renderPhone()}});
+$('#pmodal').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(e.target.hasAttribute('data-close')||b?.hasAttribute('data-close')){$('#pmodal').innerHTML='';return}
+  if(!b)return;
+  if(b.dataset.st){sheetTab=b.dataset.st;sheetDd=false;renderSheet()}
+  else if(b.hasAttribute('data-dd')){sheetDd=!sheetDd;renderSheet()}
+  else if(b.dataset.sr){sheetRange=b.dataset.sr;sheetDd=false;renderSheet()}
+  else if(b.id==='dlgOk'){$('#pmodal').innerHTML='';renderPhone()}
+});
+$('#pbody').addEventListener('click',e=>{
+  const x=e.target.closest('button');if(!x)return;
+  if(x.dataset.cat){actCat=+x.dataset.cat;renderPhone()}
+  else if(x.dataset.cyc){cyc=x.dataset.cyc;renderPhone()}
+  else if(x.dataset.act==='refresh'){toast('已刷新')}
+  else if(x.dataset.act==='fix'){toast('跳转个人资料 / 安全中心')}
+  else if(x.dataset.act==='detail'){sheetTab='act';sheetRange='today';sheetDd=false;renderSheet()}
+  else if(x.dataset.task){
+    const t=S.tasks.find(k=>k.id==x.dataset.task),p=U.prog[t.id]||0;
+    if(U.claimedT.has(t.id))return;
+    if(p<t.amt)return toast(t.type==='dep'?'跳转存款页':t.type==='inv'?'跳转邀请好友页':'跳转对应游戏');
+    const m=unmet();if(m.length)return toast('未满足领取条件：需'+m.join('、'));
+    U.claimedT.add(t.id);U.act[t.cycle]+=t.pts;ACTLOG.unshift({ts:Date.now(),u:U.name,uid:U.uid,cyc:t.cycle,txt:title(t),chg:t.pts});toast(ACTN[t.cycle]+' +'+t.pts);renderPhone();renderAdmin();
+  }else if(x.dataset.chest){
+    const c=S.chests[cyc].find(k=>k.id==x.dataset.chest),st=chestState(c);
+    if(st==='got')return toast('该档奖励本'+(cyc==='day'?'日':'周')+'已领取');
+    if(st==='no')return toast(`还差 ${fmt(c.need-U.act[cyc])} ${ACTN[cyc]}`);
+    const m=unmet();if(m.length)return toast('未满足领取条件：需'+m.join('、'));
+    U.claimedC.add(c.id);
+    CHESTLOG.unshift({ts:Date.now(),u:U.name,uid:U.uid,cyc,node:nodeNo(cyc,c.id),need:c.need,money:c.money,x:c.x});
+    $('#pmodal').innerHTML=`<div class="mask"><div class="dlg"><div>恭喜获得彩金</div><div class="big">${money(c.money)}</div><p>彩金已到账，需完成 ${c.x} 倍流水方可提现</p><button id="dlgOk">收下</button></div></div>`;
+    renderAdmin();
+  }
+});
+
+/* ---------- 后台 ---------- */
+let atab='cfg',ctab='day',fType='',saveMsg='',saveErr='',vipDd=false;
+let D=null;
+const snap=()=>({tasks:S.tasks,chests:S.chests,cond:S.cond,rules:S.rules});
+const resetDraft=()=>{D=clone(snap())};
+resetDraft();
+const dirty=()=>JSON.stringify(D)!==JSON.stringify(snap());
+const R={tab:'chest',range:'today',from:null,to:null,user:'',uid:'',cyc:'',size:10,page:1};
+function setRange(k){R.range=k;const r=range(k);R.from=r[0];R.to=r[1]-1000;R.page=1}
+setRange('today');
+
+function draftErr(){
+  if(!D.cond.vips.length)return '参与条件：请选择参与等级';
+  for(const c of ['day','week']){
+    const a=D.chests[c].filter(x=>x.on).map(x=>x.need);
+    for(let i=1;i<a.length;i++)if(a[i]<=a[i-1])return `${CN[c]}奖励档位：启用的档位所需活跃值必须逐个递增（可用“上移”调整顺序）`;
+    if(D.chests[c].some(x=>!(x.need>0)||!(x.money>0)))return `${CN[c]}奖励档位：所需活跃值和彩金金额必须大于 0`;
+  }
+  return '';
+}
+function rowTag(list,item){
+  const o=list.find(k=>k.id===item.id);
+  if(!o)return '<span class="chg new">新增</span>';
+  return JSON.stringify(o)!==JSON.stringify(item)?'<span class="chg">已修改</span>':'';
+}
+function barHTML(){
+  const d=dirty();
+  return `${d?'<span class="dot"></span><b>有未保存的修改</b><span class="hint">保存前前端不会变化</span>':`<span class="hint">所有修改已保存</span>${saveMsg?`<span class="ok-tag">${saveMsg}</span>`:''}`}
+  ${saveErr?`<span class="warn" style="margin:0">${saveErr}</span>`:''}<span class="sp"></span>
+  <button class="btn" data-cancel ${d?'':'disabled'}>取消修改</button><button class="btn blue" data-saveall ${d?'':'disabled'}>保 存</button>`;
+}
+const paintBar=()=>{const b=$('#savebar');if(b)b.innerHTML=barHTML()};
+
+function renderCommon(){
+  const c=D.cond,all=c.vips.includes('all');
+  const chips=c.vips.length?(all?['all']:c.vips.slice().sort((a,b)=>a-b)).map(v=>`<span class="chip2">${v==='all'?'全部会员':'VIP'+v}<button data-vx="${v}" aria-label="移除">×</button></span>`).join(''):'<span class="hint">请选择</span>';
+  const opts=[['all','全部会员'],...Array.from({length:11},(_,i)=>[i,'VIP'+i])];
+  return `<div class="pane"><header><h3>参与条件</h3><span class="hint">每日、每周任务通用；不满足的会员能看到任务、进度照常累计，但不能领取活跃值和彩金</span></header>
+  <div class="in"><div class="fm">
+   <label class="req">参与等级：</label><div class="msel-w"><div class="msel" data-vdd role="button" tabindex="0" aria-expanded="${vipDd}">${chips}<i>⌄</i></div>
+    ${vipDd?`<div class="pop2">${opts.map(([v,n])=>{const on=all?v==='all':c.vips.includes(v);return `<button data-vo="${v}" class="${on?'on':''}">${n}${on?'<b>✓</b>':''}</button>`}).join('')}</div>`:''}</div>
+   <label>参与条件：</label><div class="inl ck2"><label><input type="checkbox" id="cReal" ${c.real?'checked':''}>真实姓名</label><label><input type="checkbox" id="cPhone" ${c.phone?'checked':''}>手机号码</label><label><input type="checkbox" id="cBank" ${c.bank?'checked':''}>绑定银行卡</label></div>
+  </div></div></div>
+  <div class="pane"><header><h3>任务规则说明</h3><span class="hint">每日、每周任务共用一份，显示在前端任务列表底部</span></header>
+  <div class="in"><textarea id="ruleTx" rows="10" style="width:100%" aria-label="规则说明">${esc(D.rules)}</textarea></div></div>`;
+}
+function renderCycCfg(c){
+  const rows=D.tasks.filter(t=>t.cycle===c&&(!fType||t.type===fType)).sort((a,b)=>a.sort-b.sort);
+  return `<div class="condbar">参与条件：<b>${condText(D.cond)}</b><button class="btn txt" data-ct="common">修改 ›</button></div>
+
+  <div class="pane"><header><h3>① ${CN[c]}任务</h3><span class="hint">完成后会员手动领取${ACTN[c]}；同类型可配多条</span>
+   <select id="fType" aria-label="任务类型"><option value="">全部类型</option>${Object.entries(TYPE).map(([k,v])=>`<option value="${k}" ${fType===k?'selected':''}>${v[0]}任务</option>`).join('')}</select>
+   <button class="btn pri" data-add>+ 添加任务</button></header>
+  <div class="scroll"><table><thead><tr><th>ID</th><th>类型</th><th>任务内容（前端标题）</th><th>适用范围 / 条件</th><th>奖励</th><th>排序</th><th>状态</th><th>操作</th></tr></thead><tbody>
+  ${rows.map(t=>`<tr><td>${t.id}</td><td><span class="tag ${TYPE[t.type][1]}">${TYPE[t.type][0]}</span></td><td>${title(t)} ${rowTag(S.tasks,t)}</td>
+  <td style="max-width:240px">${t.type==='bet'?esc(scopeText(t.scope)):t.type==='inv'?'有效：'+invDesc(t):'全部存款渠道'}</td>
+  <td style="white-space:nowrap">⚡${t.pts}</td><td>${t.sort}</td><td><input type="checkbox" class="sw" data-sw="${t.id}" ${t.on?'checked':''} aria-label="启用"></td>
+  <td style="white-space:nowrap"><button class="btn txt" data-edit="${t.id}">编辑</button><button class="btn txt del" data-del="${t.id}">删除</button></td></tr>`).join('')||'<tr><td colspan="8" class="hint" style="text-align:center;padding:30px">暂无数据</td></tr>'}
+  </tbody></table></div></div>
+
+  <div class="pane"><header><h3>② ${CN[c]}活跃值奖励档位</h3><span class="hint">按本${c==='day'?'日':'周'}${ACTN[c]}判断，不扣活跃值；每档每${c==='day'?'天':'周'}限领 1 次，${c==='day'?'每天 00:00':'每周一 00:00'}重置</span><button class="btn pri" data-addc>+ 添加档位</button></header>
+  <div class="scroll"><table><thead><tr><th>档位</th><th>所需${ACTN[c]}</th><th>彩金金额</th><th>流水倍数</th><th>状态</th><th>操作</th></tr></thead><tbody>
+  ${D.chests[c].map((x,i)=>`<tr><td style="white-space:nowrap">第 ${i+1} 档 ${rowTag(S.chests[c],x)}</td><td><input class="tbl-in" type="number" min="1" data-cf="need" data-cid="${x.id}" value="${x.need}" aria-label="所需活跃值"></td><td><input class="tbl-in" type="number" min="0" step="0.01" data-cf="money" data-cid="${x.id}" value="${x.money}" aria-label="彩金"></td><td><input class="tbl-in" style="width:70px" type="number" min="0" data-cf="x" data-cid="${x.id}" value="${x.x}" aria-label="流水倍数"> 倍</td>
+  <td><input type="checkbox" class="sw" data-csw="${x.id}" ${x.on?'checked':''} aria-label="启用"></td><td style="white-space:nowrap"><button class="btn txt" data-up="${x.id}" ${i?'':'disabled'}>上移</button><button class="btn txt del" data-delc="${x.id}">删除</button></td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+const utabs=(list,cur,attr)=>`<nav class="utabs">${list.map(([k,n])=>`<button ${attr}="${k}" class="${k===cur?'on':''}">${n}</button>`).join('')}</nav>`;
+function renderCfg(){
+  return utabs([['day','每日任务'],['week','每周任务'],['common','参与条件与规则']],ctab,'data-ct')+(ctab==='common'?renderCommon():renderCycCfg(ctab))
+   +`<div class="savebar" id="savebar">${barHTML()}</div>`;
+}
+function renderRec(){
+  const m=x=>x.ts>=R.from&&x.ts<=R.to&&(!R.user||x.u.includes(R.user))&&(!R.uid||x.uid.includes(R.uid))&&(!R.cyc||x.cyc===R.cyc);
+  const isC=R.tab==='chest';
+  const rows=(isC?CHESTLOG:ACTLOG).filter(m).sort((a,b)=>b.ts-a.ts);
+  const pages=Math.max(1,Math.ceil(rows.length/R.size));if(R.page>pages)R.page=pages;
+  const view=rows.slice((R.page-1)*R.size,R.page*R.size);
+  const sum=isC?`彩金金额：<b class="g">${money(rows.reduce((s,x)=>s+x.money,0))}</b>，流水要求：<b class="b">${money(rows.reduce((s,x)=>s+x.money*x.x,0))}</b>，领取笔数：<b class="b">${rows.length}</b>`
+    :`发放活跃值：<b class="g">${fmt(rows.reduce((s,x)=>s+x.chg,0))}</b>（日活跃 ${fmt(rows.filter(x=>x.cyc==='day').reduce((s,x)=>s+x.chg,0))} / 周活跃 ${fmt(rows.filter(x=>x.cyc==='week').reduce((s,x)=>s+x.chg,0))}），领取笔数：<b class="b">${rows.length}</b>`;
+  const tbl=isC
+   ?`<table><thead><tr><th>用户名</th><th>用户ID</th><th>周期</th><th>奖励档位</th><th>所需活跃值</th><th>彩金金额</th><th>流水倍数</th><th>流水要求</th><th>状态</th><th>领取时间</th></tr></thead><tbody>
+     ${view.map(x=>`<tr><td>${esc(x.u)}</td><td>${x.uid}</td><td>${CN[x.cyc]}</td><td>第 ${x.node} 档</td><td>${fmt(x.need)}</td><td><b>${money(x.money)}</b></td><td>${x.x} 倍</td><td>${money(x.money*x.x)}</td><td class="ok-tag">已到账</td><td>${fmtT(x.ts)}</td></tr>`).join('')||'<tr><td colspan="10" class="hint" style="text-align:center;padding:30px">暂无数据</td></tr>'}</tbody></table>`
+   :`<table><thead><tr><th>用户名</th><th>用户ID</th><th>周期</th><th>任务内容</th><th>获得活跃值</th><th>领取时间</th></tr></thead><tbody>
+     ${view.map(x=>`<tr><td>${esc(x.u)}</td><td>${x.uid}</td><td>${CN[x.cyc]}</td><td>${esc(x.txt)}</td><td>+${x.chg} ${ACTN[x.cyc]}</td><td>${fmtT(x.ts)}</td></tr>`).join('')||'<tr><td colspan="6" class="hint" style="text-align:center;padding:30px">暂无数据</td></tr>'}</tbody></table>`;
+  return utabs([['chest','彩金明细'],['act','活跃值明细']],R.tab,'data-rt')+`
+  <div class="qbtn">${RANGES.map(([k,n])=>`<button data-rg="${k}" class="${R.range===k?'on':''}">${n}</button>`).join('')}</div>
+  <div class="bar2 rf">
+   <label><b>领取时间：</b></label><span class="dt"><input type="datetime-local" step="1" id="rFrom" value="${toInput(R.from)}" aria-label="开始时间"> ~ <input type="datetime-local" step="1" id="rTo" value="${toInput(R.to)}" aria-label="结束时间"></span>
+   <label><b>用户名：</b><input id="rUser" placeholder="请输入用户名" value="${esc(R.user)}"></label>
+   <label><b>用户ID：</b><input id="rUid" placeholder="请输入用户ID" value="${esc(R.uid)}"></label>
+   <label><b>周期：</b><select id="rCyc"><option value="">全部</option><option value="day" ${R.cyc==='day'?'selected':''}>每日</option><option value="week" ${R.cyc==='week'?'selected':''}>每周</option></select></label>
+   <label><b>每页条数：</b><select id="rSize">${[10,20,50].map(n=>`<option ${R.size===n?'selected':''}>${n}</option>`).join('')}</select></label>
+   <button class="btn blue" data-q>查 询</button><button class="btn org" data-reset>重 置</button></div>
+  <p class="sumline">${sum}</p>
+  <div class="scroll rec">${tbl}</div>
+  <div class="pager"><span class="hint">共 ${rows.length} 条</span>${Array.from({length:pages},(_,i)=>`<button data-pg="${i+1}" class="${R.page===i+1?'on':''}">${i+1}</button>`).join('')}</div>`;
+}
+function renderAdmin(){
+  document.querySelectorAll('#amenu button').forEach(b=>b.classList.toggle('on',b.dataset.a===atab));
+  $('#crumb').textContent=atab==='cfg'?'活跃度任务':'活跃度记录';
+  $('#amain').innerHTML=atab==='cfg'?renderCfg():renderRec();
+}
+function readFilters(){
+  const f=$('#rFrom').value,t=$('#rTo').value;
+  const nf=f?+new Date(f):R.from,nt=t?+new Date(t):R.to;
+  if(nf!==R.from||nt!==R.to)R.range='custom';
+  R.from=nf;R.to=nt;R.user=$('#rUser').value.trim();R.uid=$('#rUid').value.trim();R.cyc=$('#rCyc').value;R.size=+$('#rSize').value;R.page=1;
+}
+const touched=()=>{saveMsg='';saveErr=''};
+$('#amenu').addEventListener('click',e=>{const b=e.target.closest('button');if(b){atab=b.dataset.a;vipDd=false;renderAdmin()}});
+$('#amain').addEventListener('input',e=>{if(e.target.id==='ruleTx'){D.rules=e.target.value;touched();paintBar()}});
+$('#amain').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='fType'){fType=t.value;renderAdmin()}
+  else if(['cReal','cPhone','cBank'].includes(t.id)){D.cond.real=$('#cReal').checked;D.cond.phone=$('#cPhone').checked;D.cond.bank=$('#cBank').checked;touched();paintBar()}
+  else if(t.dataset.sw){D.tasks.find(k=>k.id==t.dataset.sw).on=t.checked;touched();renderAdmin()}
+  else if(t.dataset.csw){D.chests[ctab].find(k=>k.id==t.dataset.csw).on=t.checked;touched();renderAdmin()}
+  else if(t.dataset.cf){D.chests[ctab].find(k=>k.id==t.dataset.cid)[t.dataset.cf]=+t.value;touched();renderAdmin()}
+});
+$('#amain').addEventListener('click',e=>{
+  const vx=e.target.closest('[data-vx]');
+  if(vx){const v=vx.dataset.vx;D.cond.vips=D.cond.vips.filter(x=>String(x)!==v);touched();renderAdmin();return}
+  if(e.target.closest('[data-vdd]')){vipDd=!vipDd;renderAdmin();return}
+  const b=e.target.closest('button');
+  if(!b){if(vipDd){vipDd=false;renderAdmin()}return}
+  if(b.dataset.vo!==undefined){
+    const v=b.dataset.vo;
+    if(v==='all')D.cond.vips=['all'];
+    else{const n=+v,a=D.cond.vips.filter(x=>x!=='all');D.cond.vips=a.includes(n)?a.filter(x=>x!==n):[...a,n]}
+    touched();renderAdmin();
+  }
+  else if(b.dataset.ct){ctab=b.dataset.ct;vipDd=false;if(ctab!=='common'){cyc=ctab;renderPhone()}renderAdmin()}
+  else if(b.dataset.rt){R.tab=b.dataset.rt;R.page=1;renderAdmin()}
+  else if(b.dataset.rg){setRange(b.dataset.rg);renderAdmin()}
+  else if(b.dataset.pg){R.page=+b.dataset.pg;renderAdmin()}
+  else if(b.hasAttribute('data-q')){readFilters();renderAdmin()}
+  else if(b.hasAttribute('data-reset')){Object.assign(R,{user:'',uid:'',cyc:'',size:10});setRange('today');renderAdmin()}
+  else if(b.hasAttribute('data-add'))openDrawer();
+  else if(b.dataset.edit)openDrawer(D.tasks.find(k=>k.id==b.dataset.edit));
+  else if(b.dataset.del){if(b.dataset.c==='1'){D.tasks=D.tasks.filter(k=>k.id!=b.dataset.del);touched();renderAdmin()}else{b.dataset.c='1';b.textContent='确认删除？'}}
+  else if(b.hasAttribute('data-addc')){const a=D.chests[ctab],last=Math.max(0,...a.map(c=>c.need));a.push({id:S.nextChest++,need:last+(ctab==='day'?30:50),money:20,x:1,on:true});touched();renderAdmin()}
+  else if(b.dataset.delc){D.chests[ctab]=D.chests[ctab].filter(c=>c.id!=b.dataset.delc);touched();renderAdmin()}
+  else if(b.dataset.up){const a=D.chests[ctab],i=a.findIndex(c=>c.id==b.dataset.up);[a[i-1],a[i]]=[a[i],a[i-1]];touched();renderAdmin()}
+  else if(b.hasAttribute('data-cancel')){resetDraft();saveMsg='';saveErr='';vipDd=false;renderAdmin()}
+  else if(b.hasAttribute('data-saveall')){
+    const err=draftErr();
+    if(err){saveErr=err;paintBar();return}
+    for(const t of D.tasks)if(!(t.id in U.prog))U.prog[t.id]=0;
+    S.tasks=clone(D.tasks);S.chests=clone(D.chests);S.cond=clone(D.cond);S.rules=D.rules;
+    resetDraft();saveErr='';saveMsg='保存成功，前端已生效';vipDd=false;renderAdmin();renderPhone();
+  }
+});
+
+/* ---------- 添加/编辑任务抽屉 ---------- */
+let F=null;const open=new Set(['dz','dz-pg']);
+function treeHTML(nodes){
+  return '<ul>'+nodes.map(n=>{
+    const L=leaves(n),k=L.filter(x=>F.scope.has(x)).length,has=!!n.c;
+    return `<li><div><button type="button" class="car ${has?'':'x'}" data-tog="${n.id}" aria-label="展开">${open.has(n.id)?'▼':'▶'}</button><label><input type="checkbox" data-node="${n.id}" ${k===L.length?'checked':''} data-ind="${k>0&&k<L.length?1:''}">${esc(n.n)}</label></div>${has&&open.has(n.id)?treeHTML(n.c):''}</li>`}).join('')+'</ul>';
+}
+const findNode=(id,ns=TREE)=>{for(const n of ns){if(n.id===id)return n;if(n.c){const r=findNode(id,n.c);if(r)return r}}};
+function drawerBody(){
+  const t=F;
+  const modeLbl=t.type==='bet'?['累计有效投注','单笔有效投注']:['累计存款','单笔存款'];
+  let cond='';
+  if(t.type==='bet'||t.type==='dep')cond=`
+   <label class="req">统计方式</label><div class="radios"><label><input type="radio" name="mode" value="sum" ${t.mode==='sum'?'checked':''}>${modeLbl[0]}</label><label><input type="radio" name="mode" value="single" ${t.mode==='single'?'checked':''}>${modeLbl[1]}</label></div>
+   <label class="req">${t.mode==='sum'?'累计':'单笔'}${t.type==='bet'?'有效投注':'存款'} ≥</label><div class="inl"><input type="number" min="1" id="fAmt" value="${t.amt}">${t.type==='bet'?' <span class="hint">有效投注按系统现有规则（结算后）计算</span>':''}</div>`;
+  else cond=`
+   <label class="req">有效邀请人数 ≥</label><div class="inl"><input type="number" min="1" id="fAmt" value="${t.amt}"> <span class="hint">人（被邀请人须在本${t.cycle==='day'?'日':'周'}内注册）</span></div>
+   <label class="req">有效人数定义</label><div class="orbox">
+     <div class="inl">被邀请人存款金额 ≥ <input type="number" min="0" id="fInvDep" value="${t.invDep??0}" style="width:120px"></div>
+     <div class="hint">— 或 —</div>
+     <div class="inl">被邀请人流水金额 ≥ <input type="number" min="0" id="fInvBet" value="${t.invBet??0}" style="width:120px"></div>
+     <div class="hint">满足任一项即算有效；填 0 表示该项不作为条件；两项都为 0 表示注册即有效。当前：<b>${invDesc(t)}</b></div></div>`;
+  const venue=t.type==='bet'?`
+   <div class="sect">场馆及条件设置</div>
+   <div class="venue"><div><div class="vh">选择游戏平台<span class="hint">不勾选 = 全部</span></div><div class="tree">${treeHTML(TREE)}</div></div>
+   <div><div class="vh">已选范围<button type="button" class="btn sm" data-clr>清空</button></div><div class="picked">${F.scope.size?scopeText([...F.scope]).split('、').map(s=>`<span class="chip">${esc(s)}</span>`).join(''):'<span class="hint">全部场馆的有效投注都计入</span>'}</div></div></div>`:'';
+  return `<div class="fm">
+   <div class="sect">基础信息</div>
+   <label class="req">任务周期</label><div class="radios"><label><input type="radio" name="cycle" value="day" ${t.cycle==='day'?'checked':''}>每日任务</label><label><input type="radio" name="cycle" value="week" ${t.cycle==='week'?'checked':''}>每周任务</label></div>
+   <label class="req">任务类型</label><div class="radios">${Object.entries(TYPE).map(([k,v])=>`<label><input type="radio" name="type" value="${k}" ${t.type===k?'checked':''}>${v[0]}任务</label>`).join('')}</div>
+   <div class="sect">完成条件</div>${cond}${venue}
+   <div class="sect">奖励与展示</div>
+   <label class="req">奖励${ACTN[t.cycle]}</label><div class="inl"><input type="number" min="1" id="fPts" value="${t.pts}"><span class="hint">会员完成后手动领取</span></div>
+   <label>排序</label><div class="inl"><input type="number" id="fSort" value="${t.sort}"><span class="hint">数字小的排前面</span></div>
+   <label>“前往”跳转</label><div class="inl"><select id="fJump"><option value="game" ${t.jump==='game'?'selected':''}>对应游戏 / 场馆</option><option value="dep" ${t.jump==='dep'?'selected':''}>存款页</option><option value="inv" ${t.jump==='inv'?'selected':''}>邀请好友页</option></select></div>
+   <label>状态</label><div><input type="checkbox" class="sw" id="fOn" ${t.on?'checked':''} aria-label="启用"></div>
+   <div class="preview"><b>前端预览：</b>${title(t)}${t.type==='bet'?'　仅限：'+esc(scopeText([...F.scope])):t.type==='inv'?'　有效：'+invDesc(t):''}　奖励 ⚡${t.pts}<br><span class="hint">点「确定」后回到列表，还需点页面底部的「保存」才会提交生效</span></div>
+  </div><p class="warn" id="fErr"></p>`;
+}
+function readForm(){
+  const d=$('#drawer');const v=n=>d.querySelector(`input[name=${n}]:checked`)?.value;
+  const prevType=F.type;
+  F.cycle=v('cycle');F.type=v('type');if(v('mode'))F.mode=v('mode');
+  if(F.type!==prevType){F.mode=F.mode||'sum';F.amt=F.type==='inv'?3:F.type==='dep'?1000:10000;F.jump=F.type==='bet'?'game':F.type;return}
+  const n=id=>{const e=$('#'+id);return e?+e.value:undefined};
+  F.amt=n('fAmt');F.pts=n('fPts');F.sort=n('fSort');F.jump=$('#fJump').value;F.on=$('#fOn').checked;
+  if(F.type==='inv'){F.invDep=n('fInvDep')||0;F.invBet=n('fInvBet')||0}
+}
+function paintDrawer(){
+  const bd=$('#drawer .bd'),y=bd.scrollTop;bd.innerHTML=drawerBody();bd.scrollTop=y;
+  bd.querySelectorAll('[data-ind="1"]').forEach(c=>c.indeterminate=true);
+}
+function openDrawer(t){
+  const c0=ctab==='common'?'day':ctab;
+  F=t?{...t,scope:new Set(t.scope)}:{id:null,cycle:c0,type:'bet',mode:'sum',amt:10000,scope:new Set(),pts:10,sort:D.tasks.filter(k=>k.cycle===c0).length+1,on:true,jump:'game',invDep:100,invBet:0};
+  $('#drawer').innerHTML=`<div class="drw-mask"><div class="drw" role="dialog" aria-label="任务配置"><header><h3>${t?'编辑任务 #'+t.id:'添加任务'}</h3><button class="btn txt" data-x>✕ 关闭</button></header><div class="bd"></div><footer><button class="btn" data-x>取消</button><button class="btn blue" data-save>确定</button></footer></div></div>`;
+  paintDrawer();
+}
+$('#drawer').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.node){const L=leaves(findNode(t.dataset.node));const all=L.every(x=>F.scope.has(x));L.forEach(x=>all?F.scope.delete(x):F.scope.add(x));readForm();paintDrawer()}
+  else if(t.name||t.id){readForm();paintDrawer()}
+});
+$('#drawer').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(e.target.classList.contains('drw-mask')||b?.hasAttribute('data-x')){$('#drawer').innerHTML='';return}
+  if(!b)return;
+  if(b.dataset.tog){open.has(b.dataset.tog)?open.delete(b.dataset.tog):open.add(b.dataset.tog);paintDrawer()}
+  else if(b.hasAttribute('data-clr')){F.scope.clear();paintDrawer()}
+  else if(b.hasAttribute('data-save')){
+    readForm();
+    const err=!(F.amt>0)?'请填写完成条件数值':!(F.pts>0)?'请填写奖励活跃值':(F.invDep<0||F.invBet<0)?'有效人数条件不能为负数':'';
+    if(err){$('#fErr').textContent=err;return}
+    const rec={...F,scope:F.type==='bet'?[...F.scope]:[]};
+    if(F.id){D.tasks[D.tasks.findIndex(k=>k.id===F.id)]=rec}else{rec.id=S.nextId++;D.tasks.push(rec)}
+    $('#drawer').innerHTML='';ctab=rec.cycle;touched();renderAdmin();
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#drawer').innerHTML='';$('#pmodal').innerHTML=''}});
+
+$('#viewSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#viewSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  const v=b.dataset.v;
+  $('#v-main').classList.toggle('on',v!=='notes');$('#v-notes').classList.toggle('on',v==='notes');
+  $('#wrap').className='wrap'+(v==='front'?' front-only':v==='admin'?' admin-only':'');
+});
+
+renderSim();renderPhone();renderAdmin();
+}
+</script>
+</body>
+</html>
