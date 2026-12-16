@@ -53,7 +53,7 @@ td.l{text-align:left;max-width:460px;overflow:hidden;text-overflow:ellipsis}
 .tg{display:inline-block;padding:0 6px;border-radius:3px;font-size:12px;line-height:20px;border:1px solid var(--line)}
 .tg.优质{color:#2f9e5b;border-color:#bfe5cd}.tg.正常{color:var(--blue);border-color:#c6d9f5}.tg.次正常{color:#7a6bd1;border-color:#d9d3f5}.tg.观察{color:#d48806;border-color:#f3dca8}.tg.限制{color:#d03050;border-color:#f3c0ca}
 .st{display:inline-block;padding:0 8px;border-radius:10px;font-size:12px;line-height:20px}
-.st.待审核{background:var(--newbg);color:var(--new)}.st.已转入{background:var(--samebg);color:var(--same)}.st.不转入{background:var(--head);color:var(--sub)}
+.st.可处理{background:var(--newbg);color:var(--new)}.st.无需处理{background:var(--head);color:var(--sub)}
 .ms{position:relative;display:flex;align-items:center;gap:8px}
 .msb{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:180px;cursor:pointer;text-align:left}
 #msv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
@@ -87,7 +87,7 @@ td.l{text-align:left;max-width:460px;overflow:hidden;text-overflow:ellipsis}
     <div class="card f">
       <label>商户名称 <input class="in" id="fa-m" placeholder="请输入商户名称"></label>
       <label>商户用户信息 <input class="in" id="fa-u" placeholder="请输入用户ID/姓名"></label>
-      <label>处理状态 <select class="in" id="fa-s"><option value="">全部</option><option>待审核</option><option>已转入</option><option>不转入</option></select></label>
+      <label>处理状态<span class="q" tabindex="0" data-tip="本用户和关联用户的交易标签不一致为“可处理”；全部一致为“无需处理”。转入后标签全部一致，自动变为无需处理">?</span> <select class="in" id="fa-s"><option value="">全部</option><option>可处理</option><option>无需处理</option></select></label>
       <label>识别范围<span class="q" tabindex="0" data-tip="同租户跨商户：关联用户与本用户在同一租户的不同商户；跨租户：关联用户在其他租户。一条记录两种都有时，两个选项都能筛到">?</span> <select class="in" id="fa-sc"><option value="">全部</option><option>同租户跨商户</option><option>跨租户</option></select></label>
       <div class="ms" id="ms"><span class="mslab">相同维度<span class="q" tabindex="0" data-tip="可多选，筛选同时满足所选维度都与关联用户相同的记录，方便优先处理提款账号、IP 相同的">?</span></span>
         <button class="in msb" id="msb" aria-haspopup="true" aria-expanded="false"><span id="msv">全部</span><span aria-hidden="true">▾</span></button>
@@ -95,7 +95,7 @@ td.l{text-align:left;max-width:460px;overflow:hidden;text-overflow:ellipsis}
       <span style="margin-left:auto;display:flex;gap:8px"><button class="btn" id="fa-r">重置</button><button class="btn p" id="fa-q">查询</button></span>
     </div>
     <div class="card"><div class="tw"><table>
-      <thead><tr><th>序号</th><th>租户信息</th><th>商户名称</th><th>商户用户信息</th><th>当前交易标签</th><th>关联最高标签<span class="q" tabindex="0" data-tip="关联用户中最高的交易标签，审核时默认作为转入标签">?</span></th><th>相同维度<span class="q" tabindex="0" data-tip="与任一关联用户相同的维度；姓名为前提，始终相同">?</span></th><th>首次识别时间</th><th>处理状态</th><th>操作</th></tr></thead>
+      <thead><tr><th>序号</th><th>租户信息</th><th>商户名称</th><th>商户用户信息</th><th>当前交易标签</th><th>关联账号数<span class="q" tabindex="0" data-tip="姓名相同、且双方都不在骗单登记列表中的其他商户用户数量">?</span></th><th>关联最高标签<span class="q" tabindex="0" data-tip="关联用户中最高的交易标签，审核时默认作为转入标签">?</span></th><th>相同维度<span class="q" tabindex="0" data-tip="与任一关联用户相同的维度；姓名为前提，始终相同">?</span></th><th>首次识别时间</th><th>处理状态<span class="q" tabindex="0" data-tip="交易标签不一致为可处理，一致为无需处理">?</span></th><th>操作</th></tr></thead>
       <tbody id="tb-assoc"></tbody></table></div>
       <div class="pg" id="pg-a"></div>
       <p class="note">示例数据为虚构。</p>
@@ -139,7 +139,7 @@ td.l{text-align:left;max-width:460px;overflow:hidden;text-overflow:ellipsis}
         <div class="dim"><div><h4>浏览器</h4><p>比较使用的浏览器是否一致</p></div><span></span></div>
       </div>
       <div class="bar"><span class="note" style="margin:0 auto 0 0">规则版本 <b id="ver">v3</b><span class="q" tabindex="0" data-tip="每次保存生成新版本，关联记录会记下识别时的规则版本">?</span> · 修改后对新识别的关联生效</span>
-        <span style="display:inline-flex;align-items:center"><span class="q" tabindex="0" data-tip="按当前规则重新识别全部关联账号。只识别、不改动任何标签；新识别出的记录状态为待审核，已处理的记录保持原状态">?</span></span><button class="btn" id="recalc">按新规则重新识别</button><button class="btn p" id="save">保存</button></div>
+        <span style="display:inline-flex;align-items:center"><span class="q" tabindex="0" data-tip="按当前规则重新识别全部关联账号。只识别、不改动任何标签；处理状态按标签是否一致自动计算">?</span></span><button class="btn" id="recalc">按新规则重新识别</button><button class="btn p" id="save">保存</button></div>
     </div>
   </div>
 </section>
@@ -159,7 +159,7 @@ td.l{text-align:left;max-width:460px;overflow:hidden;text-overflow:ellipsis}
     <thead><tr><th>序号</th><th>商户名称</th><th>商户用户信息</th><th>支付方式</th><th>原标签</th><th>升降级类型</th><th>升降级时间</th><th>转入标签</th><th>升降级计算结果<span class="new">新增同步说明</span></th><th>操作人</th><th>审核状态</th><th>审核类型</th><th>风险原因</th></tr></thead>
     <tbody id="tb-rec"></tbody></table></div>
     <div class="pg" id="pg-r"></div>
-    <p class="note">只在"升降级类型"新增「关联同步升级」；参照用户、相同/不同维度写在"升降级计算结果"里，操作人记录审核人。示例数据为虚构。</p>
+    <p class="note">只在"升降级类型"新增「关联同步升级」；参照用户、相同/不同维度写在"升降级计算结果"里，操作人记录处理人。示例数据为虚构。</p>
   </div>
 </section>
 
@@ -197,21 +197,21 @@ td.l{text-align:left;max-width:460px;overflow:hidden;text-overflow:ellipsis}
 <ul><li>同租户跨商户、跨租户都会识别，规则页不设开关；在关联账号列表用“识别范围”筛选查看。</li></ul>
 
 <h2>3. 人工审核转入标签 <a class="go" href="#assoc">查看原型 ›</a></h2>
-<ol><li>系统识别出新关联后，该记录处理状态为<b>待审核</b>。</li>
-<li>审核人在关联账号列表点击“审核”，打开审核抽屉：第一行为本用户，下面每行一个关联用户，各维度显示值并标注<b>相同 / 不同 / 无数据</b>，行尾显示相同项数。</li>
-<li>审核人选择<b>转入标签</b>（默认为关联最高标签，可改为任一关联用户持有的标签），勾选要转入的用户（可包括本用户），填写备注。</li>
-<li>点击“确认转入”：勾选用户的标签改为转入标签，每人写一条升降记录；记录状态变为<b>已转入</b>。</li>
-<li>点击“不转入”：不改标签，状态变为<b>不转入</b>，备注必填。</li>
-<li>已处理的记录如后续又识别出新的关联用户，状态重新变为待审核。</li></ol>
+<ol><li>处理状态由系统按交易标签自动计算：本用户与关联用户的标签<b>不一致</b>为<b>可处理</b>；<b>全部一致</b>为<b>无需处理</b>，不需要处理。</li>
+<li>处理人在关联账号列表点击“处理”，打开处理抽屉：第一行为本用户，下面每行一个关联用户，各维度显示值并标注<b>相同 / 不同 / 无数据</b>，行尾显示相同项数。</li>
+<li>处理人选择<b>转入标签</b>（默认为关联最高标签，可改为任一关联用户持有的标签），勾选要转入的用户（可包括本用户），备注选填。</li>
+<li>点击“确认转入”：勾选用户的标签改为转入标签，每人写一条升降记录。转入后标签全部一致时，状态自动变为无需处理；仍有不一致时保持可处理。</li>
+<li>判断不需要转入时直接关闭抽屉，不做记录，状态保持可处理。</li>
+<li>之后任一方标签变化（规则升降级、人工调整）或识别出新的关联用户，状态按标签是否一致重新计算。</li></ol>
 <ul><li>勾选用户当前标签已高于转入标签时，预览显示“将降级”提醒，仍可提交。</li><li>人工降级、调整后不会被系统自动改回。</li><li>审核抽屉底部显示该记录的处理历史（时间、操作人、结果、备注）。</li></ul>
 
 <h2>4. 页面改动</h2>
 <h3>识别规则页签 <a class="go" href="#rules">›</a></h3>
 <ul><li>识别条件：姓名一致、不在骗单登记，两项锁定开启，无其他选项。</li><li>对比维度：充值IP（带近 N 天时间窗口）、提款账号、设备端、浏览器，只做说明，无开关。</li><li>不设识别范围开关（改为关联账号列表的筛选条件）。</li><li>去掉命中阈值 X 和自动同步升级相关配置。</li><li>底部：规则版本、按新规则重新识别（只识别不改标签）、保存。</li></ul>
 <h3>关联账号页签 <a class="go" href="#assoc">›</a></h3>
-<ul><li>筛选：新增处理状态、识别范围（全部 / 同租户跨商户 / 跨租户）、相同维度（多选，所选维度都相同才列出）。</li><li>列表：当前交易标签、关联最高标签、相同维度、首次识别时间、处理状态、操作（审核 / 查看）。</li><li>列表不显示关联账号数，审核抽屉顶部保留。</li><li>审核抽屉：对比表 + 转入表单 + 处理历史。</li></ul>
+<ul><li>筛选：新增处理状态（可处理 / 无需处理）、识别范围（全部 / 同租户跨商户 / 跨租户）、相同维度（多选，所选维度都相同才列出）。</li><li>列表：当前交易标签、关联账号数、关联最高标签、相同维度、首次识别时间、处理状态、操作（处理 / 查看）。</li><li>处理抽屉：对比表 + 转入表单 + 处理历史；无需处理的记录只能查看。</li></ul>
 <h3>升降记录查询（撮合规则下）<a class="go" href="#records">›</a></h3>
-<ul><li>不新增筛选项和列；“升降级类型”新增「关联同步升级」。审核类型记为“人工审核”，操作人记为审核人，审核状态记为已通过。</li>
+<ul><li>不新增筛选项和列；“升降级类型”新增「关联同步升级」。审核类型记为“人工审核”，操作人记为处理人，审核状态记为已通过。</li>
 <li>升降级计算结果：<code>关联同步（人工）：参照[租户 / 商户 / 用户]，相同[姓名、提款账号、设备端]，不同[充值IP、浏览器]，备注[...]</code></li></ul>
 
 <h2>5. 数据采集与规则版本</h2>
@@ -262,18 +262,18 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 每组：本用户 me + 关联用户 links；维度值 null = 无数据 */
 const groups=[
- {id:1,time:'2026-12-06 00:21:18',status:'待审核',hist:[],
+ {id:1,time:'2026-12-06 00:21:18',hist:[],
   me:{tn:'国王支付/T0001',m:'5JYCKR/zivoraa',u:'c00823/张伟',lb:[2,'正常'],v:{充值IP:'117.25.13.88',提款账号:'6222 **** 8812',设备端:'Android',浏览器:'Chrome'}},
   links:[{tn:'国王支付/T0001',m:'FLWCWZ/极光测试商户',u:'jgtest001/张伟',lb:[1,'次正常'],v:{充值IP:'117.25.13.88',提款账号:'6222 **** 8812',设备端:'Android',浏览器:'Chrome'}},
    {tn:'国王支付/T0001',m:'PO2HDO/国王支付代收',u:'10012/张伟',lb:[1,'正常'],v:{充值IP:'36.110.4.21',提款账号:'6222 **** 8812',设备端:'Android',浏览器:'Safari'}},
    {tn:'国王支付/T0001',m:'6ZYLI9/测试支付户',u:'u_Nico002/张伟',lb:[1,'观察'],v:{充值IP:'223.104.9.7',提款账号:'6217 **** 0031',设备端:'iOS',浏览器:'Safari'}}]},
- {id:2,time:'2026-12-05 21:00:37',status:'待审核',hist:[],
+ {id:2,time:'2026-12-05 21:00:37',hist:[],
   me:{tn:'国王支付/T0001',m:'PO2HDO/国王支付代收',u:'10012/谢星星',lb:[4,'优质'],v:{充值IP:'58.62.33.140',提款账号:'alipay: xie***@163.com',设备端:'iOS',浏览器:'Safari'}},
   links:[{tn:'国王支付/T0001',m:'TEST001/TEST001',u:'adu0001/谢星星',lb:[1,'正常'],v:{充值IP:'58.62.33.140',提款账号:'alipay: xie***@163.com',设备端:'iOS',浏览器:null}}]},
- {id:3,time:'2026-12-04 14:36:47',status:'不转入',hist:[{t:'2026-12-05 10:12:03',op:'risk_lily',r:'不转入',n:'仅姓名相同，其余维度均不同，判断非同一人'}],
+ {id:3,time:'2026-12-04 14:36:47',hist:[],
   me:{tn:'国王支付/T0001',m:'6ZYLI9/测试支付户',u:'u_Nico002/李娜',lb:[0,''],v:{充值IP:'112.97.50.3',提款账号:'6228 **** 7765',设备端:'Android',浏览器:'Chrome'}},
   links:[{tn:'国王支付/T0001',m:'05VA2H/kart001',u:'pp113621/李娜',lb:[2,'次正常'],v:{充值IP:'183.14.2.90',提款账号:'6230 **** 1180',设备端:'iOS',浏览器:'Safari'}}]},
- {id:4,time:'2026-12-01 14:14:47',status:'已转入',hist:[{t:'2026-12-02 16:40:11',op:'risk_lily',r:'已转入 5级正常（3人）',n:'提款账号、IP 均一致'}],
+ {id:4,time:'2026-12-01 14:14:47',hist:[{t:'2026-12-02 16:40:11',op:'risk_lily',r:'已转入 5级正常（3人）',n:'提款账号、IP 均一致'}],
   me:{tn:'国王支付/T0001',m:'05VA2H/kart001',u:'pp1112222333/王芳',lb:[5,'正常'],v:{充值IP:'27.38.66.12',提款账号:'6214 **** 5521',设备端:'Android',浏览器:'Chrome'}},
   links:[{tn:'国王支付/T0001',m:'SUDGSB/进财测试',u:'QDCZ2125252991/王芳',lb:[5,'正常'],v:{充值IP:'27.38.66.12',提款账号:'6214 **** 5521',设备端:'Android',浏览器:'Chrome'}},
    {tn:'国富支付/T0002',m:'HF88TX/国富收银',u:'gf20391/王芳',lb:[5,'正常'],v:{充值IP:'27.38.66.12',提款账号:'6214 **** 5521',设备端:'Android',浏览器:'UC'}}]}
@@ -286,14 +286,15 @@ const recs=[
 ];
 const cmp=(a,b)=>a==null||b==null?'n':a===b?'s':'d';
 const sameDims=g=>DIMS.filter(d=>g.links.some(l=>cmp(g.me.v[d],l.v[d])==='s'));
+const stOf=g=>new Set([g.me,...g.links].map(x=>rank(x.lb))).size>1?'可处理':'无需处理';
 const best=g=>[g.me,...g.links].reduce((x,y)=>rank(y.lb)>rank(x.lb)?y:x);
 
 /* 关联账号列表 */
 const drawA=()=>{
  const m=$('#fa-m').value.trim(),u=$('#fa-u').value.trim(),s=$('#fa-s').value,sc=$('#fa-sc').value;
  const ds=[...document.querySelectorAll('#msp input:checked')].map(c=>c.value);
- const rows=groups.filter(g=>(!m||g.me.m.includes(m))&&(!u||g.me.u.includes(u))&&(!s||g.status===s)&&(!sc||g.links.some(l=>(l.tn===g.me.tn)===(sc==='同租户跨商户')))&&ds.every(d=>sameDims(g).includes(d)));
- $('#tb-assoc').innerHTML=rows.map((g,i)=>{const sd=sameDims(g),b=best(g);return `<tr><td>${i+1}</td><td>${g.me.tn}</td><td>${g.me.m}</td><td>${g.me.u}</td><td>${tag(...g.me.lb)}</td><td>${tag(...b.lb)}</td><td>${['姓名',...sd].map(x=>`<span class="chip">${x}</span>`).join('')}</td><td>${g.time}</td><td><span class="st ${g.status}">${g.status}</span></td><td><a class="lk" data-id="${g.id}">${g.status==='待审核'?'审核':'查看'}</a></td></tr>`}).join('')||'<tr><td colspan="10" style="color:var(--sub);padding:30px">暂无数据</td></tr>';
+ const rows=groups.filter(g=>(!m||g.me.m.includes(m))&&(!u||g.me.u.includes(u))&&(!s||stOf(g)===s)&&(!sc||g.links.some(l=>(l.tn===g.me.tn)===(sc==='同租户跨商户')))&&ds.every(d=>sameDims(g).includes(d)));
+ $('#tb-assoc').innerHTML=rows.map((g,i)=>{const sd=sameDims(g),b=best(g);return `<tr><td>${i+1}</td><td>${g.me.tn}</td><td>${g.me.m}</td><td>${g.me.u}</td><td>${tag(...g.me.lb)}</td><td>${g.links.length}</td><td>${tag(...b.lb)}</td><td>${['姓名',...sd].map(x=>`<span class="chip">${x}</span>`).join('')}</td><td>${g.time}</td><td><span class="st ${stOf(g)}">${stOf(g)}</span></td><td><a class="lk" data-id="${g.id}">${stOf(g)==='可处理'?'处理':'查看'}</a></td></tr>`}).join('')||'<tr><td colspan="11" style="color:var(--sub);padding:30px">暂无数据</td></tr>';
  $('#pg-a').textContent=`共 ${rows.length} 条　20条/页`;
 };
 $('#tb-assoc').addEventListener('click',e=>{const a=e.target.closest('a[data-id]');if(a)openReview(groups.find(g=>g.id==a.dataset.id));});
@@ -308,20 +309,20 @@ $('#fa-q').onclick=drawA;$('#fa-r').onclick=()=>{['#fa-m','#fa-u','#fa-s','#fa-s
 const cell=(me,v,isMe)=>{if(isMe)return `<div class="v"><b style="font-weight:400">${v==null?'无数据':esc(v)}</b><small style="background:var(--head);color:var(--sub)">基准</small></div>`;
  const c=cmp(me,v);return `<div class="v ${c}"><span>${v==null?'无数据':esc(v)}</span><small>${{s:'相同',d:'不同',n:'无数据'}[c]}</small></div>`;};
 const openReview=g=>{
- const all=[g.me,...g.links];const b=best(g);const ro=g.status!=='待审核';
+ const all=[g.me,...g.links];const b=best(g);const ro=stOf(g)!=='可处理';
  const opts=[...new Map(all.map(x=>[tname(x.lb),x.lb])).values()].sort((x,y)=>rank(y)-rank(x));
  const row=(x,i)=>{const isMe=i===0;const n=isMe?'':DIMS.filter(d=>cmp(g.me.v[d],x.v[d])==='s').length;
   return `<tr class="${isMe?'me':''}"><td>${ro?'':`<input type="checkbox" class="pick" data-i="${i}" aria-label="选择 ${esc(x.u)}">`}</td><td style="text-align:left">${isMe?'<b>本用户</b><br>':''}${esc(x.tn)}<br>${esc(x.m)}<br>${esc(x.u)}</td><td>${tag(...x.lb)}</td><td><div class="v ${isMe?'':'s'}"><span>${esc(x.u.split('/')[1])}</span><small ${isMe?'style="background:var(--head);color:var(--sub)"':''}>${isMe?'前提':'相同'}</small></div></td>${DIMS.map(d=>`<td>${cell(g.me.v[d],x.v[d],isMe)}</td>`).join('')}<td>${isMe?'—':`<span class="cnt ${n>=2?'hi':''}">${n} / 4</span>`}</td><td class="pvc" data-i="${i}"></td></tr>`;};
  const nm=g.me.u.split('/')[1];
- $('#ov').innerHTML=`<div class="mask" id="mk"></div><div class="drawer" role="dialog" aria-label="关联账号审核"><div class="dh">关联账号审核 <span class="st ${g.status}" style="margin-left:8px">${g.status}</span><span style="flex:1"></span><button class="x" id="cx" aria-label="关闭">×</button></div><div class="db">
+ $('#ov').innerHTML=`<div class="mask" id="mk"></div><div class="drawer" role="dialog" aria-label="关联账号处理"><div class="dh">关联账号处理 <span class="st ${stOf(g)}" style="margin-left:8px">${stOf(g)}</span><span style="flex:1"></span><button class="x" id="cx" aria-label="关闭">×</button></div><div class="db">
  <div class="kv"><span>姓名：<b>${esc(nm)}</b></span><span>关联账号数：<b>${g.links.length}</b></span><span>关联最高标签：${tag(...b.lb)}</span><span>已排除骗单登记用户：<b>1</b></span><span>规则版本：<b>v3</b></span></div>
  <div class="tw"><table class="cmp"><thead><tr><th></th><th>租户 / 商户 / 用户</th><th>当前交易标签</th><th>姓名</th><th>充值IP（近7天）</th><th>提款账号</th><th>设备端</th><th>浏览器</th><th>相同项数<span class="q" tabindex="0" data-tip="除姓名外，与本用户相同的维度数量">?</span></th><th>转入预览</th></tr></thead><tbody>
  ${all.map(row).join('')}</tbody></table></div>
  ${ro?'':`<div class="form"><label for="toTag">转入标签</label><select class="in" id="toTag" style="max-width:260px">${opts.map((o,i)=>`<option value="${i}">${o[0]?o[0]+'级交易标签-'+o[1]:'默认标签'}${i===0?'（关联最高）':''}</option>`).join('')}</select>
  <span>转入用户</span><span class="pv">勾选上表中要转入的用户（可包括本用户），当前已勾选 <b id="pc">0</b> 人</span>
- <label for="memo">备注</label><textarea id="memo" placeholder="审核依据，选择“不转入”时必填"></textarea></div>`}
+ <label for="memo">备注</label><textarea id="memo" placeholder="处理依据（选填）"></textarea></div>`}
  <div class="hist"><p class="sec" style="margin-top:14px">处理历史</p>${g.hist.length?'<ul>'+g.hist.map(h=>`<li>${h.t}　${esc(h.op)}　${esc(h.r)}　${esc(h.n)}</li>`).join('')+'</ul>':'<p class="note">暂无</p>'}</div>
- </div>${ro?'':'<div class="df"><span class="note" id="err" style="margin:0 auto 0 0;color:var(--diff)"></span><button class="btn" id="rej">不转入</button><button class="btn p" id="ok" disabled>确认转入</button></div>'}</div>`;
+ </div>${ro?'':'<div class="df"><span class="note" style="margin:0 auto 0 0">不需要转入时直接关闭即可</span><button class="btn" id="cx2">取消</button><button class="btn p" id="ok" disabled>确认转入</button></div>'}</div>`;
  $('#mk').onclick=$('#cx').onclick=()=>$('#ov').innerHTML='';
  if(ro)return;
  const pv=()=>{const to=opts[$('#toTag').value];const picks=[...document.querySelectorAll('.pick:checked')].map(c=>+c.dataset.i);
@@ -331,15 +332,14 @@ const openReview=g=>{
   $('#pc').textContent=picks.length;$('#ok').disabled=!picks.some(i=>rank(to)!==rank(all[i].lb));return {to,picks};};
  document.querySelectorAll('.pick').forEach(c=>c.onchange=pv);$('#toTag').onchange=pv;pv();
  const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;};
- $('#rej').onclick=()=>{const memo=$('#memo').value.trim();if(!memo){$('#err').textContent='选择“不转入”时请填写备注';$('#memo').focus();return;}
-  g.status='不转入';g.hist.unshift({t:now(),op:'当前账号',r:'不转入',n:memo});$('#ov').innerHTML='';drawA();toast('已标记为不转入');};
+ $('#cx2').onclick=()=>$('#ov').innerHTML='';
  $('#ok').onclick=()=>{const {to,picks}=pv();const memo=$('#memo').value.trim();const t=now();let c=0;
   picks.forEach(i=>{const x=all[i];if(rank(to)===rank(x.lb))return;
    const ref=all.find(y=>rank(y.lb)===rank(to)&&y!==x)||g.me;
    const s=DIMS.filter(d=>cmp(ref.v[d],x.v[d])==='s'),df=DIMS.filter(d=>cmp(ref.v[d],x.v[d])==='d');
    recs.unshift({m:x.m,u:x.u,p:'支付宝',o:x.lb,ty:'关联同步升级',time:t,n:to,calc:`关联同步（人工）：参照[${ref.tn.split('/').reverse().join('')} / ${ref.m.split('/')[0]} / ${ref.u.split('/')[0]}]，相同[${['姓名',...s].join('、')}]${df.length?`，不同[${df.join('、')}]`:''}${memo?`，备注[${memo}]`:''}`,op:'当前账号',a:'人工审核'});
    x.lb=to;c++;});
-  g.status='已转入';g.hist.unshift({t,op:'当前账号',r:`已转入 ${tname(to)}（${c}人）`,n:memo||'—'});$('#ov').innerHTML='';drawA();toast(`已转入 ${c} 人，记录见升降记录查询`);};
+  g.hist.unshift({t,op:'当前账号',r:`已转入 ${tname(to)}（${c}人）`,n:memo||'—'});$('#ov').innerHTML='';drawA();toast(`已转入 ${c} 人，记录见升降记录查询`+(stOf(g)==='无需处理'?'；标签已全部一致，状态变为无需处理':''));};
 };
 
 /* 识别规则 */
@@ -349,7 +349,7 @@ let ver=3;
 const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400);};
 $('#save').onclick=()=>{ver++;$('#ver').textContent='v'+ver;toast('保存成功，规则版本已更新为 v'+ver);};
 $('#recalc').onclick=()=>{
- $('#ov').innerHTML=`<div class="mask" id="mk"></div><div class="modal" role="dialog"><p class="sec">按新规则重新识别？</p><p class="desc" style="margin:8px 0 18px">将按当前规则重新识别全部关联账号。只识别、不改动任何标签；新识别出的记录状态为待审核，已处理的记录保持原状态。</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="cx">取消</button><button class="btn p" id="ok">确定</button></div></div>`;
+ $('#ov').innerHTML=`<div class="mask" id="mk"></div><div class="modal" role="dialog"><p class="sec">按新规则重新识别？</p><p class="desc" style="margin:8px 0 18px">将按当前规则重新识别全部关联账号。只识别、不改动任何标签；处理状态按标签是否一致自动计算。</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="cx">取消</button><button class="btn p" id="ok">确定</button></div></div>`;
  $('#mk').onclick=$('#cx').onclick=()=>$('#ov').innerHTML='';
  $('#ok').onclick=()=>{$('#ov').innerHTML='';toast('已提交重新识别任务');};
 };
@@ -365,20 +365,21 @@ $('#fr-q').onclick=drawR;$('#fr-r').onclick=()=>{['#fr-m','#fr-u','#fr-t','#fr-a
 
 /* 验收用例 */
 const cases=[
- ["商户1、商户2下用户同名，双方都不在骗单登记","系统识别","列入关联账号，状态为待审核"],
+ ["商户1、商户2下用户同名，双方都不在骗单登记","系统识别","列入关联账号；双方标签不一致为可处理，一致为无需处理"],
  ["同名，其中一方在购买骗单登记或提款骗单登记中","系统识别","不列入关联账号"],
  ["同提款账号、同IP，但姓名不同","系统识别","不列入关联账号"],
  ["同名用户，提款账号相同、IP不同、一方无浏览器数据","打开审核抽屉","提款账号标“相同”，IP标“不同”，浏览器标“无数据”，相同项数正确"],
  ["充值IP时间窗口 N=7","两用户相同IP的充值成功订单相隔 10 天","充值IP标为“不同”"],
  ["本用户 2级正常，关联用户 1级优质","打开审核","转入标签默认为 2级正常（关联最高）"],
- ["同上","勾选关联用户，确认转入","关联用户变为 2级正常；升降记录新增一条「关联同步升级」，审核类型人工审核，操作人为审核人"],
+ ["同上","勾选关联用户，确认转入","关联用户变为 2级正常；升降记录新增一条「关联同步升级」，审核类型人工审核，操作人为处理人"],
  ["转入标签选 2级正常，勾选一个 3级观察的用户","查看转入预览","显示“将降级”提醒，仍可提交"],
- ["待审核记录","点击不转入、备注为空","提示必须填写备注，不能提交"],
- ["待审核记录","填写备注后点击不转入","状态变为不转入，标签不变，处理历史新增一条"],
+ ["可处理记录，勾选全部关联用户","确认转入关联最高标签","标签全部一致，状态自动变为无需处理"],
+ ["可处理记录，只勾选部分用户","确认转入","仍有标签不一致，状态保持可处理"],
+ ["可处理记录","不勾选、直接关闭抽屉","不改标签、不写记录，状态保持可处理"],
  ["T0001 与 T0002 下有同名用户","系统识别","列入关联账号，对比表显示各自租户"],
  ["同上","识别范围筛选“同租户跨商户”","只有跨租户关联的记录不显示；筛选“跨租户”时显示"],
  ["关联账号列表","相同维度多选“提款账号”“充值IP”","只列出这两个维度都与关联用户相同的记录"],
- ["已转入的记录","后续识别出新的同名关联用户","状态重新变为待审核"],
+ ["无需处理的记录","其中一方因规则升级标签变化","状态重新变为可处理"],
  ["任意规则修改","点击按新规则重新识别","只新增 / 更新关联记录，不改任何标签"],
  ["升降记录查询","筛选升降级类型「关联同步升级」","能查到转入记录，计算结果含参照用户、相同 / 不同维度、备注"]];
 $('#cases').innerHTML=cases.map((c,i)=>`<tr><td>${i+1}</td><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td></tr>`).join('');
