@@ -259,10 +259,10 @@ const $=id=>document.getElementById(id);
 // seed orders
 [['D1D2S1','admin','成功',[['已提交','t-gray'],['撮合成功','t-green'],['成功','t-green']]],
  ['D1D2S1','caiwu01','成功',[['已提交','t-gray'],['撮合超时','t-orange'],['走渠道','t-orange'],['成功','t-green']]],
- [S.merchants[6].id,'admin','渠道处理中',[['已提交','t-gray'],['撮合超时','t-orange'],['走渠道','t-orange']]],
+ [S.merchants[6].id,'admin','处理中',[]],
  [S.merchants[6].id,'kefu02','失败',[['已提交','t-gray'],['撮合超时','t-orange'],['走渠道','t-orange'],['失败','t-red']]]
-].forEach((s,k)=>S.orders.push({mid:s[0],no:'P20261217'+(83021+k*137),mno:'M'+(77100+k*29),amt:[300,1500,800,2000][k],way:'BKASH',acct:'0140****5583',nm:'张学',
-  op:s[1],time:`2026-12-17 0${8+k}:1${k}:2${k}`,ip:'103.21.8.'+(20+k),remark:'',status:s[2],flow:s[3],done:s[2]==='渠道处理中'?'':`2026-12-17 0${8+k}:2${k}:0${k}`}));
+].forEach((s,k)=>S.orders.push({mid:s[0],no:'P20261217'+(83021+k*137),mno:'SHTK'+(2026121700+k*29),amt:[300,1500,800,2000][k],way:S.merchants.find(m=>m.id===s[0]).outCh[k%2]||S.merchants.find(m=>m.id===s[0]).outCh[0],bank:['BKASH','Nagad','BRAC Bank','Dutch-Bangla Bank'][k],acct:'0140****5583',nm:'张学',
+  op:s[1],time:`2026-12-17 0${8+k}:1${k}:2${k}`,ip:'103.21.8.'+(20+k),remark:'',status:s[2],done:s[2]==='处理中'?'':`2026-12-17 0${8+k}:2${k}:0${k}`}));
 
 document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>{
   document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));n.classList.add('active');
@@ -394,19 +394,18 @@ function closeOpen(i){const m=S.merchants[i];
 function closeDo(i){if(!gOk('clG'))return;const m=S.merchants[i];m.pay={state:'off'};closeM();renderList();toast('已关闭','info');pushMsg(`【商户人工代付 · 已关闭】\n商户：${m.name}（${m.id}）\n操作人：平台:${S.admin}`)}
 
 /* ---------- 人工代付列表（三端共用） ---------- */
-const stCls={'撮合中':'t-blue','渠道处理中':'t-orange','成功':'t-green','失败':'t-red'};
+const stCls={'处理中':'t-orange','成功':'t-green','失败':'t-red'};
 const mName=id=>(S.merchants.find(m=>m.id===id)||{}).name;
 function orderTable(list,mode){
   const showM=mode!=='merchant',showT=mode==='platform';
-  const cols=(showT?1:0)+(showM?1:0)+10;
-  return `<table><thead><tr><th>序号</th>${showT?'<th>租户</th>':''}${showM?'<th>商户</th>':''}<th>订单号</th><th>代付金额</th><th>收款信息</th><th>提交人</th><th>提交时间</th><th>提交IP</th><th>处理流程</th><th>订单状态</th><th>完成时间</th>${mode==='merchant'?'':'<th>操作</th>'}</tr></thead><tbody>
+  const cols=(showT?1:0)+(showM?1:0)+9;
+  return `<table><thead><tr><th>序号</th>${showT?'<th>租户</th>':''}${showM?'<th>商户</th>':''}<th>订单号</th><th>代付金额</th><th>收款信息</th><th>提交人</th><th>提交时间</th><th>提交IP</th><th>订单状态</th><th>完成时间</th>${mode==='merchant'?'':'<th>操作</th>'}</tr></thead><tbody>
   ${list.length?list.map((o,k)=>`<tr><td>${list.length-k}</td>
     ${showT?'<td>国王支付/T0001</td>':''}${showM?`<td class="kv"><div>${mName(o.mid)}</div><div class="muted">${o.mid}</div></td>`:''}
     <td class="kv"><div><span>平台</span>${o.no}</div><div><span>商户</span>${o.mno}</div></td>
     <td><b>¥${o.amt.toFixed(2)}</b></td>
-    <td class="kv"><div><span>方式</span>${o.way}</div><div><span>账号</span>${o.acct}</div><div><span>姓名</span>${o.nm}</div></td>
+    <td class="kv"><div><span>方式</span>${o.way}</div><div><span>银行</span>${o.bank}</div><div><span>账号</span>${o.acct}</div><div><span>姓名</span>${o.nm}</div></td>
     <td>${o.op}</td><td>${o.time}</td><td>${o.ip}</td>
-    <td><div class="flow">${o.flow.map((f,j)=>`${j?'<i>›</i>':''}<span class="tag ${f[1]}">${f[0]}</span>`).join('')}</div></td>
     <td><span class="tag ${stCls[o.status]}">${o.status}</span></td><td>${o.done||'—'}</td>
     ${mode==='merchant'?'':`<td><a onclick="viewOrder('${o.no}')">查看代付订单</a></td>`}</tr>`).join('')
   :`<tr><td colspan="${cols}" class="empty">暂无数据</td></tr>`}</tbody></table>`;
@@ -428,7 +427,7 @@ function ofFilters(el,withMerchant){const f=ofGet(el),sel=(v,a)=>v===a?'selected
    ${withMerchant?`<div class="f"><div class="fl">商户信息</div><select id="${el}_m"><option value="">全部商户</option>${[...new Set(S.orders.map(o=>o.mid))].map(id=>`<option value="${id}" ${sel(f.m,id)}>${mName(id)}（${id}）</option>`).join('')}</select></div>`:''}
    <div class="f"><div class="fl">订单号</div><input id="${el}_no" value="${f.no}" placeholder="平台/商户订单号"></div>
    <div class="f"><div class="fl">提交人</div><input id="${el}_op" value="${f.op}" placeholder="请输入提交人"></div>
-   <div class="f"><div class="fl">订单状态</div><select id="${el}_st"><option value="">全部</option>${['撮合中','渠道处理中','成功','失败'].map(x=>`<option ${sel(f.st,x)}>${x}</option>`).join('')}</select></div>
+   <div class="f"><div class="fl">订单状态</div><select id="${el}_st"><option value="">全部</option>${['处理中','成功','失败'].map(x=>`<option ${sel(f.st,x)}>${x}</option>`).join('')}</select></div>
   </div>
   <div class="row" style="margin-top:14px"><button class="btn primary" onclick="ofSearch('${el}')">搜索</button><button class="btn" onclick="ofReset('${el}')">重置</button><button class="btn" onclick="ofExport()">导出</button></div>`}
 function viewOrder(no){
@@ -437,8 +436,7 @@ function viewOrder(no){
   openM('代付订单详情',
     r('平台订单号',o.no)+r('商户订单号',o.mno)+r('租户','国王支付/T0001')+r('商户',`${m.name}（${m.id}）`)+
     r('订单来源','<span class="tag t-orange">商户后台人工提交</span>')+r('代付金额',`<b>¥${o.amt.toFixed(2)}</b>`)+
-    r('收款信息',`${o.way}　${o.acct}　${o.nm}`)+r('提交人',`${o.op}（商户后台）`)+r('提交时间',o.time)+r('提交IP',o.ip)+
-    r('处理流程',`<div class="flow" style="justify-content:flex-start">${o.flow.map((f,j)=>`${j?'<i>›</i>':''}<span class="tag ${f[1]}">${f[0]}</span>`).join('')}</div>`)+
+    r('收款方式',o.way)+r('银行名称',o.bank)+r('收款账号',o.acct)+r('收款人姓名',o.nm)+r('提交人',`${o.op}（商户后台）`)+r('提交时间',o.time)+r('提交IP',o.ip)+
     r('订单状态',`<span class="tag ${stCls[o.status]}">${o.status}</span>`)+r('完成时间',o.done||'—')+r('备注',o.remark||'—'),
     `<button class="btn" onclick="closeM()">关闭</button><button class="btn primary" onclick="closeM();toast('跳转至 代付订单 列表，并按订单号 ${o.no} 筛选','info')">前往代付订单列表</button>`,560);
 }
@@ -475,35 +473,30 @@ function renderMB(){
 function submitOpen(){
   const m=curM();
   openM('提交代付',
-   `<div class="infobox">可用余额：<b>¥${m.bal.toFixed(2)}</b>　提交后进入撮合，超时自动走渠道。</div>
-    <div class="fi"><label class="req">收款方式</label><div class="ctl"><select id="sW"><option>BKASH</option><option>NAGAD</option><option>银行卡</option></select></div></div>
+   `<div class="infobox">可用余额：<b>¥${m.bal.toFixed(2)}</b></div>
+    <div class="fi"><label class="req">收款方式</label><div class="ctl"><select id="sW"><option value="">请选择收款方式</option>${m.outCh.map(c=>`<option>${c}</option>`).join('')}</select><div class="muted" style="margin-top:4px">仅可选择该商户已开启配置的代付通道</div></div></div>
+    <div class="fi"><label class="req">银行名称</label><div class="ctl"><input id="sB" placeholder="请输入银行名称" value="BKASH"></div></div>
     <div class="fi"><label class="req">收款账号</label><div class="ctl"><input id="sA" placeholder="请输入收款账号" value="01405835583"></div></div>
     <div class="fi"><label class="req">收款人姓名</label><div class="ctl"><input id="sN" placeholder="请输入收款人姓名" value="张学"></div></div>
     <div class="fi"><label class="req">代付金额</label><div class="ctl"><input id="sM" placeholder="请输入金额" value="300"></div></div>
-    <div class="fi"><label>商户订单号</label><div class="ctl"><input id="sO" placeholder="不填则自动生成"></div></div>
+    <div class="fi"><label>商户订单号</label><div class="ctl"><div style="display:flex"><span style="border:1px solid #dcdfe6;border-right:0;background:#f5f7fa;color:#666;padding:0 10px;line-height:28px;border-radius:3px 0 0 3px">SHTK</span><input id="sO" placeholder="不填则自动生成" style="flex:1;border-radius:0 3px 3px 0"></div></div></div>
     <div class="fi"><label>备注</label><div class="ctl"><input id="sR" placeholder="选填" maxlength="100"></div></div>
     <div class="fi"><label class="req">谷歌验证码</label><div class="ctl"><input id="sG" maxlength="6" placeholder="请输入谷歌验证码"></div></div>`,
    `<button class="btn" onclick="closeM()">取消</button><button class="btn primary" onclick="submitDo()">确定提交</button>`);
 }
 function submitDo(){
   const m=curM(),amt=parseFloat($('sM').value);
-  if(!$('sA').value.trim()||!$('sN').value.trim())return toast('请填写收款信息','error');
+  if(!$('sW').value)return toast('请选择收款方式','error');if(!$('sB').value.trim())return toast('请输入银行名称','error');if(!$('sA').value.trim()||!$('sN').value.trim())return toast('请填写收款信息','error');
   if(!(amt>0))return toast('请输入正确金额','error');
   if(!gOk('sG'))return;
   if(m.dayOut){closeM();return toast('系统日切，请联系客服处理','error')}
   if(amt>m.bal)return toast('可用余额不足','error');
   m.bal-=amt;const ts=Date.now().toString();
-  const o={mid:m.id,no:'P'+ts.slice(-13),mno:$('sO').value.trim()||'M'+ts.slice(-10),amt,way:$('sW').value,acct:$('sA').value.replace(/^(\d{4})\d+(\d{4})$/,'$1****$2'),nm:$('sN').value,
+  const o={mid:m.id,no:'P'+ts.slice(-13),mno:'SHTK'+($('sO').value.trim()||ts.slice(-10)),amt,way:$('sW').value,bank:$('sB').value.trim(),acct:$('sA').value.replace(/^(\d{4})\d+(\d{4})$/,'$1****$2'),nm:$('sN').value,
     op:$('curOperator').value,time:now(),ip:'103.'+(Math.random()*255|0)+'.'+(Math.random()*255|0)+'.'+(Math.random()*255|0),remark:$('sR').value,
-    status:'撮合中',flow:[['已提交','t-gray'],['撮合中','t-blue']]};
-  S.orders.unshift(o);closeM();renderAll();toast('提交成功，订单已进入撮合');
-  const matched=Math.random()<.5;
-  setTimeout(()=>{
-    if(matched){o.flow[1]=['撮合成功','t-green'];o.status='成功';o.flow.push(['成功','t-green']);o.done=now()}
-    else{o.flow[1]=['撮合超时','t-orange'];o.flow.push(['走渠道','t-orange']);o.status='渠道处理中';
-      setTimeout(()=>{o.status='成功';o.flow.push(['成功','t-green']);o.done=now();renderAll()},3500)}
-    renderAll();
-  },3500);
+    status:'处理中'};
+  S.orders.unshift(o);closeM();renderAll();toast('提交成功');
+  setTimeout(()=>{o.status='成功';o.done=now();renderAll()},6000); // 后台按 API 代付流程处理（撮合/超时走渠道），列表只展示结果
 }
 renderAll();
 </script>
