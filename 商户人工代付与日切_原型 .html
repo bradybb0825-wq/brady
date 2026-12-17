@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>商户日切 / 商户人工代付 — 原型 v2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;color:#333;background:#f0f2f5}
+a{color:#1d5fbf;cursor:pointer;text-decoration:none}
+.topbar{background:#1f2d3d;color:#fff;display:flex;align-items:center;padding:0 16px;height:48px;gap:4px}
+.topbar .logo{font-weight:600;margin-right:16px}
+.topbar .nav{padding:0 14px;height:48px;line-height:48px;cursor:pointer;color:#bfcbd9;white-space:nowrap}
+.topbar .nav.active{color:#fff;background:#1d5fbf}
+.topbar .right{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px}
+.topbar select{height:28px;border-radius:3px;border:0;padding:0 6px}
+.page{display:none;padding:12px}
+.page.active{display:block}
+.card{background:#fff;border-radius:4px;padding:14px 16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.label{color:#666}
+input,select,textarea{border:1px solid #dcdfe6;border-radius:3px;height:30px;padding:0 8px;font-size:13px;color:#333;outline:none;background:#fff}
+input[type=checkbox],input[type=radio]{height:auto;cursor:pointer}
+textarea{height:80px;padding:6px 8px;width:100%;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:#1d5fbf}
+input[readonly]{background:#f5f7fa;color:#888}
+.btn{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 14px;border-radius:3px;border:1px solid #dcdfe6;background:#fff;cursor:pointer;font-size:12px;color:#333;white-space:nowrap}
+.btn.primary{background:#1d5fbf;border-color:#1d5fbf;color:#fff}
+.btn.blue{background:#2f80ed;border-color:#2f80ed;color:#fff}
+.btn.green{background:#13b07c;border-color:#13b07c;color:#fff}
+.btn.danger{background:#f56c6c;border-color:#f56c6c;color:#fff}
+.btn.warn{background:#fff;border-color:#f56c6c;color:#f56c6c}
+.btn.sm{height:24px;padding:0 8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{background:#f5f7fa;font-weight:600;padding:10px 8px;border-bottom:1px solid #ebeef5;text-align:center;font-size:12px;white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid #ebeef5;text-align:center;font-size:12px;vertical-align:middle}
+tr.sel td{background:#f3f8ff}
+.kv{text-align:left;line-height:20px;white-space:nowrap}.kv span{color:#999;display:inline-block;width:52px;text-align:right;margin-right:6px}
+.tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;line-height:18px;border:1px solid;margin:2px;white-space:nowrap}
+.t-blue{color:#1d5fbf;background:#ecf3fd;border-color:#c6dcf7}
+.t-green{color:#13a36f;background:#e9f9f1;border-color:#b5ead2}
+.t-orange{color:#e6a23c;background:#fdf6ec;border-color:#f5dab1}
+.t-red{color:#f56c6c;background:#fef0f0;border-color:#fbc4c4}
+.t-gray{color:#909399;background:#f4f4f5;border-color:#e0e0e3}
+.sw{position:relative;display:inline-block;width:36px;height:18px;border-radius:9px;background:#dcdfe6;cursor:pointer;transition:.2s;vertical-align:middle}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:#1d5fbf}.sw.on::after{left:20px}
+.sw.pending{background:#f5c26b}.sw.pending::after{left:11px}
+/* filters */
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px 16px}
+.filters .f .fl{color:#555;margin-bottom:6px;font-size:12px;display:flex;align-items:center;gap:6px}
+.filters .f input,.filters .f select{width:100%}
+.filters .f.new input,.filters .f.new select{border-color:#f5a3a3;background:#fffafa}
+.newb{font-size:10px;background:#f56c6c;color:#fff;border-radius:3px;padding:0 4px;line-height:15px}
+.newcol{background:#fff7e6!important}
+.toolbar{display:flex;align-items:center;gap:10px;padding:10px 0;flex-wrap:wrap}
+.daycut{display:flex;align-items:center;gap:10px;border:2px dashed #f56c6c;border-radius:4px;padding:4px 12px;margin-left:24px;background:#fffafa}
+.daycut .sel{font-size:12px;color:#666}
+.daycut .sel b{color:#1d5fbf}
+.stat{font-size:12px;color:#666;margin-left:8px}
+.stat a{margin:0 2px}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:12px 4px 0;font-size:12px;color:#666}
+.pager span.p{display:inline-block;min-width:26px;height:26px;line-height:26px;text-align:center;border-radius:3px;background:#f4f4f5;cursor:pointer}
+.pager span.p.on{background:#1d5fbf;color:#fff}
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;z-index:100;padding-top:6vh}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:4px;width:520px;max-width:94vw;max-height:88vh;display:flex;flex-direction:column}
+.modal .hd{padding:14px 18px;font-size:15px;display:flex;justify-content:space-between}
+.modal .hd .x{cursor:pointer;color:#999}
+.modal .bd{padding:6px 24px 4px;overflow:auto}
+.modal .ft{padding:12px 18px 16px;display:flex;gap:8px;justify-content:flex-end}
+.fi{display:flex;margin-bottom:14px}
+.fi>label{width:100px;text-align:right;padding-right:10px;line-height:30px;color:#555;flex-shrink:0}
+.fi>label.req::before{content:"* ";color:#f56c6c}
+.fi .ctl{flex:1;min-width:0}
+.fi .ctl>input,.fi .ctl>select{width:100%}
+.radios{display:flex;gap:18px;line-height:30px}
+.radios label{cursor:pointer;display:flex;align-items:center;gap:5px}
+.hint{color:#e6a23c;font-size:12px;margin-top:4px}
+.infobox{background:#f5f7fa;border-radius:3px;padding:8px 12px;margin-bottom:14px;line-height:22px;font-size:12px}
+.mlist{border:1px solid #ebeef5;border-radius:3px;max-height:220px;overflow:auto}
+.mlist table th,.mlist table td{padding:6px 8px}
+.sum{margin-top:6px;font-size:12px;color:#666}
+.sum b{color:#1d5fbf}
+#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{padding:9px 18px;border-radius:4px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.1);border:1px solid}
+.toast.success{background:#f0f9eb;color:#67c23a;border-color:#e1f3d8}
+.toast.warning{background:#fdf6ec;color:#e6a23c;border-color:#faecd8}
+.toast.error{background:#fef0f0;color:#f56c6c;border-color:#fde2e2}
+.toast.info{background:#edf2fc;color:#606266;border-color:#ebeef5}
+.tgbtn{position:fixed;right:18px;bottom:18px;z-index:50;background:#2aabee;color:#fff;border-radius:22px;padding:10px 16px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.tgbtn b{background:#f56c6c;border-radius:9px;padding:0 6px;margin-left:6px;font-weight:400;font-size:11px}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:380px;background:#e7ebf0;z-index:120;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column;box-shadow:-2px 0 12px rgba(0,0,0,.15)}
+.drawer.show{transform:none}
+.drawer .dh{background:#2aabee;color:#fff;padding:12px 16px;display:flex;justify-content:space-between}
+.drawer .msgs{flex:1;overflow:auto;padding:12px}
+.msg{background:#fff;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px;line-height:20px;white-space:pre-wrap}
+.msg .from{color:#2aabee;font-weight:600}
+.msg .tm{color:#aaa;text-align:right;font-size:11px}
+.mhead{background:#fff;border-radius:4px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.mhead .t{font-size:16px;font-weight:600}
+.flow{display:flex;align-items:center;flex-wrap:nowrap;gap:1px;justify-content:center}
+.flow i{font-style:normal;color:#ccc}
+.empty{padding:40px;text-align:center;color:#999}
+.spec h3{margin:16px 0 8px;font-size:15px;color:#1d5fbf}
+.spec h3:first-child{margin-top:0}
+.spec li{margin:4px 0 4px 20px;line-height:22px}
+.fc{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0}
+.fc .n{border:1px solid #c6dcf7;background:#ecf3fd;color:#1d5fbf;border-radius:4px;padding:6px 10px;font-size:12px}
+.fc .n.r{border-color:#fbc4c4;background:#fef0f0;color:#c45656}
+.fc .n.g{border-color:#b5ead2;background:#e9f9f1;color:#13a36f}
+.fc .a{color:#999}
+.muted{color:#999;font-size:12px}
+.sbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">原型 v2</div>
+  <div class="nav active" data-p="p1">总后台 · 商户列表</div>
+  <div class="nav" data-p="p2">总后台 · 人工代付列表</div>
+  <div class="nav" data-p="p3">租户后台 · 人工代付列表</div>
+  <div class="nav" data-p="p4">商户后台 · 人工代付</div>
+  <div class="nav" data-p="p5">需求说明</div>
+  <div class="right"><span>当前登录（演示审批用）：</span><select id="curAdmin"></select></div>
+</div>
+
+<!-- ============ 总后台 商户列表 ============ -->
+<div class="page active" id="p1">
+  <div class="card row"><span class="label">租户信息：</span><select style="width:190px"><option>T0001 / 国王支付</option></select></div>
+  <div class="card">
+    <div class="filters">
+      <div class="f"><div class="fl">创建时间</div><input placeholder="开始日期 - 结束日期"></div>
+      <div class="f"><div class="fl">商户信息</div><select><option>请选择商户信息</option></select></div>
+      <div class="f"><div class="fl">商户账号</div><input placeholder="请输入商户账号"></div>
+      <div class="f"><div class="fl">商户启用充值通道</div><select><option>请选择商户启用充值通道</option></select></div>
+      <div class="f"><div class="fl">商户启用提款通道</div><select><option>请选择商户启用提款通道</option></select></div>
+      <div class="f"><div class="fl">购买规则</div><select><option>请选择购买规则</option></select></div>
+      <div class="f"><div class="fl">出售规则</div><select><option>请选择出售规则</option></select></div>
+      <div class="f"><div class="fl">升降规则</div><select><option>请选择升降规则</option></select></div>
+      <div class="f"><div class="fl">商户分组</div><select><option>请选择商户分组</option></select></div>
+      <div class="f new"><div class="fl">商户人工代付 <span class="newb">NEW</span></div>
+        <select id="fPay"><option value="">全部</option><option value="on">已开启</option><option value="pending">审批中</option><option value="off">未开启</option></select></div>
+      <div class="f new"><div class="fl">代收日切 <span class="newb">NEW</span></div>
+        <select id="fIn"><option value="">全部</option><option value="1">日切中</option><option value="0">正常</option></select></div>
+      <div class="f new"><div class="fl">代付日切 <span class="newb">NEW</span></div>
+        <select id="fOut"><option value="">全部</option><option value="1">日切中</option><option value="0">正常</option></select></div>
+    </div>
+    <div class="row" style="margin-top:16px"><button class="btn primary" onclick="S.page=1;renderList()">搜索</button><button class="btn" onclick="resetF()">重置</button><button class="btn">＋ 新增</button><button class="btn">预设费率</button></div>
+  </div>
+
+  <div class="card" style="padding-top:4px">
+    <div class="toolbar">
+      <button class="btn blue">批量配置充值通道</button>
+      <button class="btn green">批量配置提款通道</button>
+      <div class="daycut">
+        <span class="sel">已选 <b id="selCnt">0</b> 个商户</span>
+        <button class="btn warn" id="bIn" disabled onclick="dayOpen('in')">代收日切</button>
+        <button class="btn warn" id="bOut" disabled onclick="dayOpen('out')">代付日切</button>
+      </div>
+      <span class="stat" id="dayStat"></span>
+    </div>
+    <div style="overflow:auto">
+    <table>
+      <thead><tr>
+        <th><input type="checkbox" id="chkAll"></th><th>序号</th><th>商户信息</th><th>商户启用充值通道</th><th>商户启用提款通道</th>
+        <th>商户状态</th><th class="newcol">日切状态 <span class="newb">NEW</span></th><th class="newcol">商户人工代付 <span class="newb">NEW</span></th><th>创建信息</th><th>商户余额</th><th>操作</th>
+      </tr></thead>
+      <tbody id="mBody"></tbody>
+    </table>
+    </div>
+    <div class="pager" id="pager"></div>
+  </div>
+</div>
+
+<!-- ============ 总后台 人工代付列表 ============ -->
+<div class="page" id="p2"><div id="p2c"></div></div>
+<!-- ============ 租户后台 人工代付列表 ============ -->
+<div class="page" id="p3"><div id="p3c"></div></div>
+
+<!-- ============ 商户后台 ============ -->
+<div class="page" id="p4">
+  <div class="card row" style="background:#fffbe6">
+    <span class="muted">演示切换 →</span>
+    <span class="label">登录商户：</span><select id="curMerchant" style="width:220px"></select>
+    <span class="label">操作员：</span><select id="curOperator" style="width:120px"><option>admin</option><option>caiwu01</option><option>kefu02</option></select>
+  </div>
+  <div id="p4c"></div>
+</div>
+
+<!-- ============ 需求说明 ============ -->
+<div class="page" id="p5">
+  <div class="card spec">
+    <h3>1. 商户列表 · 日切（批量操作）</h3>
+    <ul>
+      <li>日切按<b>商户维度</b>控制，新增列「日切状态」：显示 <span class="tag t-red">代收日切中</span><span class="tag t-red">代付日切中</span>，都没开显示 <span class="tag t-green">正常</span>。</li>
+      <li>工具栏（原红框位置）放「代收日切」「代付日切」两个按钮，<b>未勾选商户时置灰</b>。</li>
+      <li>点击后弹窗：列出已勾选商户及其当前状态，选择「开启日切 / 关闭日切」，弹窗实时统计“将变更 N 个，已是该状态跳过 M 个”，输入谷歌密钥确认。</li>
+      <li>工具栏右侧显示统计“代收日切中 X 户 / 代付日切中 Y 户”，点击直接筛选出这批商户，便于批量关闭。</li>
+      <li>筛选条件新增「代收日切」「代付日切」，支持按状态筛选后全选批量操作（100 个商户场景）。</li>
+      <li>开启后该商户对应类型不能进单：API 下单和商户后台人工代付都返回「系统日切，请联系客服处理」；在途订单不受影响。</li>
+      <li>每次操作推送商户群消息，并记录操作人、时间、商户清单。</li>
+    </ul>
+    <h3>2. 商户列表 ·「商户人工代付」开关（双人审批）</h3>
+    <ul>
+      <li>新增列「商户人工代付」及同名筛选条件：已开启 / 审批中 / 未开启。</li>
+      <li>开启：弹框填 备注、审批人（本租户其他超管，排除自己）、谷歌密钥 → 状态「审批中」，推送商户群：谁申请、需要谁审核。</li>
+      <li>审批中，非审批人点击提示：<i>当前商户已提交审批，请等待指定审批人处理</i>；审批人可通过 / 驳回；申请人可撤回。</li>
+      <li>关闭：二次确认 + 谷歌密钥，立即生效。</li>
+    </ul>
+    <h3>3. 人工代付列表（三端）</h3>
+    <ul>
+      <li><b>商户后台</b>：不展示其他菜单，只显示「人工代付」页面，含提交代付和列表（仅看本商户）。</li>
+      <li><b>租户后台</b>：新增菜单「人工代付列表」，查看本租户下所有商户提交记录，可按商户筛选。</li>
+      <li><b>总后台</b>：新增菜单「人工代付列表」，可按租户 / 商户筛选。</li>
+      <li>字段：商户、订单号、金额、收款信息、提交人、提交时间、提交IP、处理流程、订单状态、完成时间、备注。</li>
+    </ul>
+    <h3>4. 订单流程（与 API 下单一致）</h3>
+    <div class="fc">
+      <span class="n">商户后台提交</span><span class="a">→</span>
+      <span class="n r">校验：人工代付开关 / 代付日切 / 余额 / 谷歌码 / 限额</span><span class="a">→</span>
+      <span class="n">创建代付订单（来源=商户后台）</span><span class="a">→</span>
+      <span class="n">进入撮合</span><span class="a">→</span><span class="n">撮合超时</span><span class="a">→</span><span class="n">走渠道</span><span class="a">→</span>
+      <span class="n g">成功 / 失败 + 回调</span>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="mask"><div class="modal">
+  <div class="hd"><span id="mTitle"></span><span class="x" onclick="closeM()">✕</span></div>
+  <div class="bd" id="mBd"></div>
+  <div class="ft" id="mFt"></div>
+</div></div>
+<div id="toast"></div>
+<div class="tgbtn" onclick="toggleTg()">✈ 商户群消息<b id="tgCnt">0</b></div>
+<div class="drawer" id="drawer">
+  <div class="dh"><span>国王支付 · 商户运营群（Telegram）</span><span style="cursor:pointer" onclick="toggleTg()">✕</span></div>
+  <div class="msgs" id="msgs"><div class="muted" style="text-align:center">暂无消息</div></div>
+</div>
+
+<script>
+const admins=['brady123','abu','book','book11','ceshi9988','edison2','jhon','kart','kevin'];
+const names=['孟加拉测试商户','新增阿','进财测试','鑫源科技','北辰游戏','星河娱乐','金鼎商贸','蓝鲸网络','天成数码','宏运商行','极光互娱','顺丰达','盛世电竞','云帆科技','百川汇','聚宝阁','万象传媒','龙腾体育','锦程商务','华夏优选','乐享生活','速达科技','东方明珠','易购商城','大唐网络'];
+const inChs=[['孟加拉bkash','孟加拉Nagad'],['支付宝扫码','支付宝转账','fpay'],['支付宝扫码','银行卡转账'],['abpay']];
+const outChs=[['abpay','孟加拉Nagad'],['支付宝转账'],['内部用户专用测试'],['孟加拉bkash']];
+function rid(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+const S={admin:'brady123',page:1,size:10,sel:new Set(),merchants:[],orders:[],msgs:[],unread:0};
+names.forEach((n,i)=>{
+  const id=i===0?'D1D2S1':i===1?'ORM4KM':i===2?'SUDG5B':rid();
+  S.merchants.push({id,name:n,acc:i===1?'qweqwe1':i===2?'jincaitest':'m'+(1000+i),grp:i%3?'kart03':'—',
+    inCh:inChs[i%4],outCh:outChs[i%4],status:i%5!==1,created:`2026/1${i%2+1}/${String(10+i%18).padStart(2,'0')} 16:59:05`,creator:admins[i%admins.length],
+    bal:Math.round(Math.random()*120000*100)/100,dayIn:[3,7,11].includes(i),dayOut:[3,5,8,11,14].includes(i),
+    pay:i===0||i===6?{state:'on',applicant:'edison2',approver:'kart'}:i===9?{state:'pending',applicant:'edison2',approver:'abu',applyTime:'2026-12-17 09:12:40',remark:'商户需后台手动出款'}:{state:'off'}});
+});
+const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `2026-12-17 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`};
+const $=id=>document.getElementById(id);
+// seed orders
+[['D1D2S1','admin','成功',[['已提交','t-gray'],['撮合成功','t-green'],['成功','t-green']]],
+ ['D1D2S1','caiwu01','成功',[['已提交','t-gray'],['撮合超时','t-orange'],['走渠道','t-orange'],['成功','t-green']]],
+ [S.merchants[6].id,'admin','处理中',[]],
+ [S.merchants[6].id,'kefu02','失败',[['已提交','t-gray'],['撮合超时','t-orange'],['走渠道','t-orange'],['失败','t-red']]]
+].forEach((s,k)=>S.orders.push({mid:s[0],no:'P20261217'+(83021+k*137),mno:'SHTK'+(2026121700+k*29),amt:[300,1500,800,2000][k],way:S.merchants.find(m=>m.id===s[0]).outCh[k%2]||S.merchants.find(m=>m.id===s[0]).outCh[0],bank:['BKASH','Nagad','BRAC Bank','Dutch-Bangla Bank'][k],acct:'0140****5583',nm:'张学',
+  op:s[1],time:`2026-12-17 0${8+k}:1${k}:2${k}`,ip:'103.21.8.'+(20+k),remark:'',status:s[2],done:s[2]==='处理中'?'':`2026-12-17 0${8+k}:2${k}:0${k}`}));
+
+document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>{
+  document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));n.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(n.dataset.p).classList.add('active');
+  renderAll();
+});
+$('curAdmin').innerHTML=admins.map(a=>`<option>${a}</option>`).join('');
+$('curAdmin').onchange=e=>{S.admin=e.target.value;toast(`已切换为 ${S.admin}`,'info');renderList()};
+function toast(t,type='success'){const d=document.createElement('div');d.className='toast '+type;d.textContent=t;$('toast').appendChild(d);setTimeout(()=>d.remove(),2800)}
+function openM(title,bd,ft,w){$('mTitle').textContent=title;$('mBd').innerHTML=bd;$('mFt').innerHTML=ft;document.querySelector('.modal').style.width=(w||520)+'px';$('mask').classList.add('show')}
+function closeM(){$('mask').classList.remove('show')}
+function pushMsg(text){S.msgs.push({text,time:now()});S.unread++;$('tgCnt').textContent=S.unread;
+  $('msgs').innerHTML=S.msgs.map(m=>`<div class="msg"><div class="from">国王支付机器人</div>${m.text}<div class="tm">${m.time}</div></div>`).join('');$('msgs').scrollTop=1e6}
+function toggleTg(){$('drawer').classList.toggle('show');S.unread=0;$('tgCnt').textContent=0}
+function gOk(id){if(!/^\d{6}$/.test($(id).value.trim())){toast('请输入6位谷歌密钥','error');return false}return true}
+function renderAll(){renderList();renderOrderList('p2c','platform');renderOrderList('p3c','tenant');renderMB()}
+
+/* ---------- 商户列表 ---------- */
+function filtered(){
+  const fp=$('fPay').value,fi=$('fIn').value,fo=$('fOut').value;
+  return S.merchants.filter(m=>(!fp||m.pay.state===fp)&&(fi===''||+m.dayIn==fi)&&(fo===''||+m.dayOut==fo));
+}
+function resetF(){$('fPay').value=$('fIn').value=$('fOut').value='';S.page=1;renderList()}
+function dayTags(m){const t=[];if(m.dayIn)t.push('<span class="tag t-red">代收日切中</span>');if(m.dayOut)t.push('<span class="tag t-red">代付日切中</span>');return t.length?t.join('<br>'):'<span class="tag t-green">正常</span>'}
+function payCell(m){
+  const p=m.pay,i=S.merchants.indexOf(m);
+  if(p.state==='on')return `<span class="sw on" onclick="payClick(${i})"></span><div><span class="tag t-green">已开启</span></div><div class="muted" style="line-height:16px">申请:${p.applicant} / 审批:${p.approver}</div>`;
+  if(p.state==='pending')return `<span class="sw pending" onclick="payClick(${i})"></span><div><span class="tag t-orange">审批中</span></div><div class="muted" style="line-height:16px">申请:${p.applicant}<br>待审:<b style="color:#e6a23c">${p.approver}</b></div>`;
+  return `<span class="sw" onclick="payClick(${i})"></span><div><span class="tag t-gray">未开启</span></div>${p.rejectBy?`<div class="muted" style="color:#f56c6c">已被${p.rejectBy}驳回</div>`:''}`;
+}
+function renderList(){
+  const list=filtered(),pages=Math.max(1,Math.ceil(list.length/S.size));if(S.page>pages)S.page=pages;
+  const rows=list.slice((S.page-1)*S.size,S.page*S.size);
+  $('mBody').innerHTML=rows.length?rows.map((m,k)=>{const i=S.merchants.indexOf(m);return `<tr class="${S.sel.has(m.id)?'sel':''}">
+    <td><input type="checkbox" ${S.sel.has(m.id)?'checked':''} onchange="tog('${m.id}',this.checked)"></td><td>${(S.page-1)*S.size+k+1}</td>
+    <td class="kv"><div><span>商户名称</span><b>${m.name}</b></div><div><span>商户账号</span>${m.acc}</div><div><span>商户ID</span><a>${m.id}</a></div><div><span>商户分组</span>${m.grp}</div></td>
+    <td>${m.inCh.map(c=>`<span class="tag t-blue">${c}</span>`).join('')}</td>
+    <td>${m.outCh.map(c=>`<span class="tag t-gray">${c}</span>`).join('')}</td>
+    <td><span class="sw ${m.status?'on':''}"></span></td>
+    <td style="background:#fffcf5">${dayTags(m)}</td>
+    <td style="background:#fffcf5">${payCell(m)}</td>
+    <td>${m.created}<br>平台:${m.creator}</td>
+    <td>${m.bal.toLocaleString('en',{minimumFractionDigits:2})}</td>
+    <td>${m.pay.state==='pending'&&m.pay.approver===S.admin?`<button class="btn sm danger" onclick="approveOpen(${i})">审批</button><br><br>`:''}
+        ${m.pay.state==='pending'&&m.pay.applicant===S.admin?`<a onclick="withdraw(${i})">撤回申请</a><br><br>`:''}
+        <button class="btn sm primary">操作 ▾</button></td></tr>`}).join(''):`<tr><td colspan="11" class="empty">暂无数据</td></tr>`;
+  $('chkAll').checked=rows.length&&rows.every(m=>S.sel.has(m.id));
+  $('pager').innerHTML=`共 ${list.length} 条 ${Array.from({length:pages},(_,k)=>`<span class="p ${k+1===S.page?'on':''}" onclick="S.page=${k+1};renderList()">${k+1}</span>`).join('')} <select style="height:26px"><option>10条/页</option></select>`;
+  $('selCnt').textContent=S.sel.size;$('bIn').disabled=$('bOut').disabled=!S.sel.size;
+  const ni=S.merchants.filter(m=>m.dayIn).length,no=S.merchants.filter(m=>m.dayOut).length;
+  $('dayStat').innerHTML=`日切中：代收 <a onclick="quick('fIn')">${ni}</a> 户 / 代付 <a onclick="quick('fOut')">${no}</a> 户　<span class="muted">（点击数字筛选）</span>`;
+}
+function quick(f){resetF();$(f).value='1';S.page=1;renderList()}
+function tog(id,c){c?S.sel.add(id):S.sel.delete(id);renderList()}
+$('chkAll').onchange=e=>{const list=filtered().slice((S.page-1)*S.size,S.page*S.size);list.forEach(m=>e.target.checked?S.sel.add(m.id):S.sel.delete(m.id));renderList()};
+
+/* ---------- 日切弹窗 ---------- */
+function dayOpen(t){
+  const lb=t==='in'?'代收':'代付',key=t==='in'?'dayIn':'dayOut';
+  const ms=S.merchants.filter(m=>S.sel.has(m.id));
+  openM(`${lb}日切设置`,
+   `<div class="fi"><label>已选商户</label><div class="ctl"><div class="mlist"><table><thead><tr><th>商户名称</th><th>商户ID</th><th>当前${lb}状态</th></tr></thead><tbody>
+      ${ms.map(m=>`<tr><td>${m.name}</td><td>${m.id}</td><td>${m[key]?'<span class="tag t-red">日切中</span>':'<span class="tag t-green">正常</span>'}</td></tr>`).join('')}</tbody></table></div></div></div>
+    <div class="fi"><label class="req">操作</label><div class="ctl"><div class="radios">
+      <label><input type="radio" name="dact" value="1" checked onchange="daySum('${key}')"> 开启日切</label>
+      <label><input type="radio" name="dact" value="0" onchange="daySum('${key}')"> 关闭日切</label></div>
+      <div class="sum" id="daySum"></div></div></div>
+    <div class="fi"><label class="req">谷歌密钥</label><div class="ctl"><input id="dcG" maxlength="6" placeholder="请输入谷歌密钥"></div></div>
+    <div class="infobox" style="margin-bottom:6px">开启后，以上商户<b>${lb}</b>不能进单，下单返回「系统日切，请联系客服处理」，在途订单不受影响。</div>`,
+   `<button class="btn" onclick="closeM()">取消</button><button class="btn primary" onclick="dayDo('${key}','${lb}')">确定</button>`,600);
+  daySum(key);
+}
+function daySum(key){
+  const on=document.querySelector('input[name=dact]:checked').value==='1';
+  const ms=S.merchants.filter(m=>S.sel.has(m.id)),chg=ms.filter(m=>m[key]!==on).length;
+  $('daySum').innerHTML=`将${on?'开启':'关闭'} <b>${chg}</b> 个商户，${ms.length-chg} 个已是${on?'日切中':'正常'}状态将跳过`;
+}
+function dayDo(key,lb){
+  if(!gOk('dcG'))return;const on=document.querySelector('input[name=dact]:checked').value==='1';
+  const ms=S.merchants.filter(m=>S.sel.has(m.id)&&m[key]!==on);
+  if(!ms.length)return toast('所选商户均已是该状态，无需变更','warning');
+  ms.forEach(m=>m[key]=on);S.sel.clear();closeM();renderList();
+  toast(`已${on?'开启':'关闭'} ${ms.length} 个商户的${lb}日切`);
+  pushMsg(`【${lb}日切${on?'开启':'关闭'}】\n操作人：平台:${S.admin}\n商户（${ms.length}）：${ms.map(m=>m.name).join('、')}\n${on?`以上商户${lb}暂停进单`:`以上商户${lb}恢复进单`}`);
+}
+
+/* ---------- 人工代付开关审批 ---------- */
+function payClick(i){
+  const m=S.merchants[i],p=m.pay;
+  if(p.state==='pending'){if(p.approver===S.admin)return approveOpen(i);return toast(`当前商户已提交审批，请等待指定审批人 ${p.approver} 处理`,'warning')}
+  if(p.state==='on')return closeOpen(i);
+  const opts=admins.filter(a=>a!==S.admin).map(a=>`<option value="${a}">${a}（总后台）</option>`).join('');
+  openM('开启商户人工代付',
+   `<div class="infobox">商户：<b>${m.name}</b>（${m.id}）<br>开启后该商户后台可提交人工代付，流程与 API 代付一致，需另一名超管审核通过后生效。</div>
+    <div class="fi"><label class="req">申请备注</label><div class="ctl"><textarea id="apR" maxlength="200" placeholder="请输入申请备注"></textarea></div></div>
+    <div class="fi"><label>申请人</label><div class="ctl"><input readonly value="平台:${S.admin}"></div></div>
+    <div class="fi"><label class="req">审批人</label><div class="ctl"><select id="apA"><option value="">请选择审批人</option>${opts}</select><div class="hint">提示：审批人不能为本人，审批通过后开关才会生效。</div></div></div>
+    <div class="fi"><label class="req">谷歌密钥</label><div class="ctl"><input id="apG" maxlength="6" placeholder="请输入谷歌密钥"></div></div>`,
+   `<button class="btn" onclick="closeM()">取消</button><button class="btn primary" onclick="applySubmit(${i})">确定</button>`);
+}
+function applySubmit(i){
+  const r=$('apR').value.trim(),a=$('apA').value;
+  if(!r)return toast('请输入申请备注','error');if(!a)return toast('请选择审批人','error');if(!gOk('apG'))return;
+  const m=S.merchants[i];m.pay={state:'pending',applicant:S.admin,approver:a,applyTime:now(),remark:r};
+  closeM();renderList();toast('已提交审批，等待 '+a+' 处理');
+  pushMsg(`【商户人工代付 · 开启申请】\n商户：${m.name}（${m.id}）\n申请人：平台:${S.admin}\n审批人：@${a} 请审核\n备注：${r}\n状态：审批中`);
+}
+function approveOpen(i){
+  const m=S.merchants[i],p=m.pay;
+  openM('审批 · 开启商户人工代付',
+   `<div class="fi"><label>商户</label><div class="ctl"><input readonly value="${m.name}（${m.id}）"></div></div>
+    <div class="fi"><label>申请备注</label><div class="ctl"><textarea readonly style="background:#f5f7fa;height:60px">${p.remark}</textarea></div></div>
+    <div class="fi"><label>申请人</label><div class="ctl"><input readonly value="平台:${p.applicant}"></div></div>
+    <div class="fi"><label>申请时间</label><div class="ctl"><input readonly value="${p.applyTime}"></div></div>
+    <div class="fi"><label class="req">审批谷歌密钥</label><div class="ctl"><input id="avG" maxlength="6" placeholder="请输入审批谷歌密钥"></div></div>`,
+   `<button class="btn" onclick="closeM()">取消</button><button class="btn danger" onclick="approveDo(${i},false)">驳回</button><button class="btn primary" onclick="approveDo(${i},true)">审批通过</button>`);
+}
+function approveDo(i,ok){
+  if(!gOk('avG'))return;const m=S.merchants[i],p=m.pay;
+  if(ok){p.state='on'}else{m.pay={state:'off',rejectBy:S.admin}}
+  closeM();renderList();toast(ok?'审批通过，商户人工代付已开启':'已驳回',ok?'success':'warning');
+  pushMsg(`【商户人工代付 · ${ok?'审批通过':'审批驳回'}】\n商户：${m.name}（${m.id}）\n申请人：平台:${p.applicant}\n审批人：平台:${S.admin}`);
+}
+function withdraw(i){const m=S.merchants[i];m.pay={state:'off'};renderList();toast('已撤回申请','info');pushMsg(`【商户人工代付 · 申请撤回】\n商户：${m.name}（${m.id}）\n操作人：平台:${S.admin}`)}
+function closeOpen(i){const m=S.merchants[i];
+  openM('关闭商户人工代付',`<div class="infobox">关闭后 <b>${m.name}</b> 不能再提交人工代付，已提交订单继续按原流程处理。</div>
+   <div class="fi"><label class="req">谷歌密钥</label><div class="ctl"><input id="clG" maxlength="6" placeholder="请输入谷歌密钥"></div></div>`,
+   `<button class="btn" onclick="closeM()">取消</button><button class="btn danger" onclick="closeDo(${i})">确定关闭</button>`)}
+function closeDo(i){if(!gOk('clG'))return;const m=S.merchants[i];m.pay={state:'off'};closeM();renderList();toast('已关闭','info');pushMsg(`【商户人工代付 · 已关闭】\n商户：${m.name}（${m.id}）\n操作人：平台:${S.admin}`)}
+
+/* ---------- 人工代付列表（三端共用） ---------- */
+const stCls={'处理中':'t-orange','成功':'t-green','失败':'t-red'};
+const mName=id=>(S.merchants.find(m=>m.id===id)||{}).name;
+function orderTable(list,mode){
+  const showM=mode!=='merchant',showT=mode==='platform';
+  const cols=(showT?1:0)+(showM?1:0)+9;
+  return `<table><thead><tr><th>序号</th>${showT?'<th>租户</th>':''}${showM?'<th>商户</th>':''}<th>订单号</th><th>代付金额</th><th>收款信息</th><th>提交人</th><th>提交时间</th><th>提交IP</th><th>订单状态</th><th>完成时间</th>${mode==='merchant'?'':'<th>操作</th>'}</tr></thead><tbody>
+  ${list.length?list.map((o,k)=>`<tr><td>${list.length-k}</td>
+    ${showT?'<td>国王支付/T0001</td>':''}${showM?`<td class="kv"><div>${mName(o.mid)}</div><div class="muted">${o.mid}</div></td>`:''}
+    <td class="kv"><div><span>平台</span>${o.no}</div><div><span>商户</span>${o.mno}</div></td>
+    <td><b>¥${o.amt.toFixed(2)}</b></td>
+    <td class="kv"><div><span>方式</span>${o.way}</div><div><span>银行</span>${o.bank}</div><div><span>账号</span>${o.acct}</div><div><span>姓名</span>${o.nm}</div></td>
+    <td>${o.op}</td><td>${o.time}</td><td>${o.ip}</td>
+    <td><span class="tag ${stCls[o.status]}">${o.status}</span></td><td>${o.done||'—'}</td>
+    ${mode==='merchant'?'':`<td><a onclick="viewOrder('${o.no}')">查看代付订单</a></td>`}</tr>`).join('')
+  :`<tr><td colspan="${cols}" class="empty">暂无数据</td></tr>`}</tbody></table>`;
+}
+function statBar(list){return `<div class="sbar"><span class="tag t-blue">提交笔数：${list.length}</span><span class="tag t-orange">处理中：${list.filter(o=>!['成功','失败'].includes(o.status)).length}</span><span class="tag t-green">成功：${list.filter(o=>o.status==='成功').length}</span><span class="tag t-red">失败：${list.filter(o=>o.status==='失败').length}</span><span class="tag t-blue">提交总额：¥${list.reduce((s,o)=>s+o.amt,0).toFixed(2)}</span></div>`}
+S.of={};
+function ofGet(el){return S.of[el]||(S.of[el]={d1:'',d2:'',m:'',no:'',op:'',st:''})}
+function applyOF(el,list){const f=ofGet(el);return list.filter(o=>
+  (!f.d1||o.time.slice(0,10)>=f.d1)&&(!f.d2||o.time.slice(0,10)<=f.d2)&&(!f.m||o.mid===f.m)&&
+  (!f.no||o.no.includes(f.no)||o.mno.includes(f.no))&&(!f.op||o.op.includes(f.op))&&(!f.st||o.status===f.st))}
+function ofSearch(el){const f=ofGet(el),g=k=>{const x=$(el+'_'+k);return x?x.value.trim():''};
+  Object.assign(f,{d1:g('d1'),d2:g('d2'),m:g('m'),no:g('no'),op:g('op'),st:g('st')});rerenderOF(el);toast('查询完成','info')}
+function ofReset(el){S.of[el]={d1:'',d2:'',m:'',no:'',op:'',st:''};rerenderOF(el)}
+function rerenderOF(el){el==='p4c'?renderMB():renderOrderList(el,el==='p2c'?'platform':'tenant')}
+function ofExport(){toast('导出任务已创建，可在下载中心查看','success')}
+function ofFilters(el,withMerchant){const f=ofGet(el),sel=(v,a)=>v===a?'selected':'';
+  return `<div class="filters">
+   <div class="f"><div class="fl">提交时间</div><div class="row" style="gap:4px;flex-wrap:nowrap"><input type="date" id="${el}_d1" value="${f.d1}" style="width:50%"><input type="date" id="${el}_d2" value="${f.d2}" style="width:50%"></div></div>
+   ${withMerchant?`<div class="f"><div class="fl">商户信息</div><select id="${el}_m"><option value="">全部商户</option>${[...new Set(S.orders.map(o=>o.mid))].map(id=>`<option value="${id}" ${sel(f.m,id)}>${mName(id)}（${id}）</option>`).join('')}</select></div>`:''}
+   <div class="f"><div class="fl">订单号</div><input id="${el}_no" value="${f.no}" placeholder="平台/商户订单号"></div>
+   <div class="f"><div class="fl">提交人</div><input id="${el}_op" value="${f.op}" placeholder="请输入提交人"></div>
+   <div class="f"><div class="fl">订单状态</div><select id="${el}_st"><option value="">全部</option>${['处理中','成功','失败'].map(x=>`<option ${sel(f.st,x)}>${x}</option>`).join('')}</select></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn primary" onclick="ofSearch('${el}')">搜索</button><button class="btn" onclick="ofReset('${el}')">重置</button><button class="btn" onclick="ofExport()">导出</button></div>`}
+function viewOrder(no){
+  const o=S.orders.find(x=>x.no===no),m=S.merchants.find(x=>x.id===o.mid);
+  const r=(k,v)=>`<div class="fi" style="margin-bottom:8px"><label>${k}</label><div class="ctl" style="line-height:30px">${v}</div></div>`;
+  openM('代付订单详情',
+    r('平台订单号',o.no)+r('商户订单号',o.mno)+r('租户','国王支付/T0001')+r('商户',`${m.name}（${m.id}）`)+
+    r('订单来源','<span class="tag t-orange">商户后台人工提交</span>')+r('代付金额',`<b>¥${o.amt.toFixed(2)}</b>`)+
+    r('收款方式',o.way)+r('银行名称',o.bank)+r('收款账号',o.acct)+r('收款人姓名',o.nm)+r('提交人',`${o.op}（商户后台）`)+r('提交时间',o.time)+r('提交IP',o.ip)+
+    r('订单状态',`<span class="tag ${stCls[o.status]}">${o.status}</span>`)+r('完成时间',o.done||'—')+r('备注',o.remark||'—'),
+    `<button class="btn" onclick="closeM()">关闭</button><button class="btn primary" onclick="closeM();toast('跳转至 代付订单 列表，并按订单号 ${o.no} 筛选','info')">前往代付订单列表</button>`,560);
+}
+function renderOrderList(el,mode){
+  const list=applyOF(el,S.orders);
+  $(el).innerHTML=`
+   ${mode==='platform'?'<div class="card row"><span class="label">租户信息：</span><select style="width:190px"><option>T0001 / 国王支付</option></select></div>':''}
+   <div class="card">
+     <div style="font-size:15px;font-weight:600;margin-bottom:12px">人工代付列表 <span class="newb">NEW</span> <span class="muted" style="font-weight:400">· ${mode==='platform'?'总后台':'租户后台'}查看商户后台提交的代付记录</span></div>
+     ${ofFilters(el,true)}
+     ${statBar(list)}
+   </div>
+   <div class="card" style="padding:0;overflow:auto">${orderTable(list,mode)}</div>`;
+}
+
+/* ---------- 商户后台（仅人工代付页） ---------- */
+const curM=()=>S.merchants[$('curMerchant').value];
+function fillMerchantSel(){const v=$('curMerchant').value;$('curMerchant').innerHTML=S.merchants.map((m,i)=>`<option value="${i}">${m.name}（${m.id}）${m.pay.state==='on'?'':' - 未开启'}</option>`).join('');if(v)$('curMerchant').value=v}
+$('curMerchant').onchange=renderMB;
+function renderMB(){
+  fillMerchantSel();const m=curM(),on=m.pay.state==='on';
+  if(!on){$('p4c').innerHTML=`<div class="card empty">该商户未开启「商户人工代付」${m.pay.state==='pending'?'（总后台审批中）':''}，商户后台不显示此页面</div>`;return}
+  const list=applyOF('p4c',S.orders.filter(o=>o.mid===m.id));
+  $('p4c').innerHTML=`
+   <div class="mhead"><span class="t">人工代付</span><span class="muted">${m.name}（${m.id}）</span>
+     <span style="margin-left:auto" class="muted">可用余额：<b style="color:#333">¥${m.bal.toLocaleString('en',{minimumFractionDigits:2})}</b></span>
+     <button class="btn danger" onclick="submitOpen()">＋ 提交代付</button></div>
+   <div class="card">
+     ${ofFilters('p4c',false)}
+     ${statBar(list)}
+   </div>
+   <div class="card" style="padding:0;overflow:auto">${orderTable(list,'merchant')}</div>`;
+}
+function submitOpen(){
+  const m=curM();
+  openM('提交代付',
+   `<div class="infobox">可用余额：<b>¥${m.bal.toFixed(2)}</b></div>
+    <div class="fi"><label class="req">收款方式</label><div class="ctl"><select id="sW"><option value="">请选择收款方式</option>${m.outCh.map(c=>`<option>${c}</option>`).join('')}</select><div class="muted" style="margin-top:4px">仅可选择该商户已开启配置的代付通道</div></div></div>
+    <div class="fi"><label class="req">银行名称</label><div class="ctl"><input id="sB" placeholder="请输入银行名称" value="BKASH"></div></div>
+    <div class="fi"><label class="req">收款账号</label><div class="ctl"><input id="sA" placeholder="请输入收款账号" value="01405835583"></div></div>
+    <div class="fi"><label class="req">收款人姓名</label><div class="ctl"><input id="sN" placeholder="请输入收款人姓名" value="张学"></div></div>
+    <div class="fi"><label class="req">代付金额</label><div class="ctl"><input id="sM" placeholder="请输入金额" value="300"></div></div>
+    <div class="fi"><label>商户订单号</label><div class="ctl"><div style="display:flex"><span style="border:1px solid #dcdfe6;border-right:0;background:#f5f7fa;color:#666;padding:0 10px;line-height:28px;border-radius:3px 0 0 3px">SHTK</span><input id="sO" placeholder="不填则自动生成" style="flex:1;border-radius:0 3px 3px 0"></div></div></div>
+    <div class="fi"><label>备注</label><div class="ctl"><input id="sR" placeholder="选填" maxlength="100"></div></div>
+    <div class="fi"><label class="req">谷歌验证码</label><div class="ctl"><input id="sG" maxlength="6" placeholder="请输入谷歌验证码"></div></div>`,
+   `<button class="btn" onclick="closeM()">取消</button><button class="btn primary" onclick="submitDo()">确定提交</button>`);
+}
+function submitDo(){
+  const m=curM(),amt=parseFloat($('sM').value);
+  if(!$('sW').value)return toast('请选择收款方式','error');if(!$('sB').value.trim())return toast('请输入银行名称','error');if(!$('sA').value.trim()||!$('sN').value.trim())return toast('请填写收款信息','error');
+  if(!(amt>0))return toast('请输入正确金额','error');
+  if(!gOk('sG'))return;
+  if(m.dayOut){closeM();return toast('系统日切，请联系客服处理','error')}
+  if(amt>m.bal)return toast('可用余额不足','error');
+  m.bal-=amt;const ts=Date.now().toString();
+  const o={mid:m.id,no:'P'+ts.slice(-13),mno:'SHTK'+($('sO').value.trim()||ts.slice(-10)),amt,way:$('sW').value,bank:$('sB').value.trim(),acct:$('sA').value.replace(/^(\d{4})\d+(\d{4})$/,'$1****$2'),nm:$('sN').value,
+    op:$('curOperator').value,time:now(),ip:'103.'+(Math.random()*255|0)+'.'+(Math.random()*255|0)+'.'+(Math.random()*255|0),remark:$('sR').value,
+    status:'处理中'};
+  S.orders.unshift(o);closeM();renderAll();toast('提交成功');
+  setTimeout(()=>{o.status='成功';o.done=now();renderAll()},6000); // 后台按 API 代付流程处理（撮合/超时走渠道），列表只展示结果
+}
+renderAll();
+</script>
+</body>
+</html>
