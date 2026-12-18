@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>任务中心原型 v8</title>
-<meta name="claude:search" content="活跃度任务第八版可交互原型和需求说明：手机端任务页按每日、每周展示活跃值奖励档位和任务列表，投注任务的适用游戏以大类摘要显示并可查看完整清单；后台任务状态在编辑弹窗中修改，删除需确认，投注任务必须选择游戏；需求说明包含多货币数据同步。">
+<title>任务中心原型 v10</title>
+<meta name="claude:search" content="活跃度任务第十版可交互原型和需求说明：任务除活跃值外可选配彩金奖励，存款任务可限定存款方式和支付渠道；手机端任务页用进度条展示活跃值档位奖励，彩金明细区分任务奖励和档位奖励；后台配置任务、档位、参与条件并查询记录。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef2f8,#0f141c);--ink:light-dark(#1c2533,#e6ebf2);--mute:light-dark(#7d8899,#8f9aab);--card:light-dark(#fff,#18202c);--line:light-dark(#e3e8ef,#2a3442);--blue:#1e7bff;--blue2:light-dark(#e8f2ff,#16263d);--green:#12b76a;--org:#f59f00;--red:#f04438}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -29,14 +29,14 @@ button{cursor:pointer}
 .view.on{display:block}
 </style>
 <header class="top">
-  <h1>任务中心改版 · 原型 v8</h1>
+  <h1>任务中心改版 · 原型 v10</h1>
   <div class="seg" id="viewSeg">
     <button data-v="both" class="on">前后台联动</button>
     <button data-v="front">前端 H5</button>
     <button data-v="admin">后台配置</button>
     <button data-v="notes">需求说明</button>
   </div>
-  <small>页面数据均为示例 · v8</small>
+  <small>页面数据均为示例 · v10</small>
 </header>
 
 <style>
@@ -216,6 +216,40 @@ button{cursor:pointer}
 .sp2 b{font-weight:500;color:var(--mute)}
 .picked .sg h5{margin-top:4px}
 .picked{max-height:340px;overflow-y:auto}
+.abox{background:var(--card);border-radius:12px;padding:10px 12px 12px;margin-bottom:10px}
+.ahd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ahd b{font-size:14px}
+.cd2{font-size:11px;color:var(--mute);display:flex;align-items:center;gap:2px;margin-left:auto}
+.cd2 b{background:var(--org);color:#fff;border-radius:3px;padding:0 3px;font-size:11px;font-variant-numeric:tabular-nums}
+.arow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center}
+.medal{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fd0ff,#1e7bff 70%);border:3px solid light-dark(#dbe9ff,#2a3a52);box-shadow:0 0 0 2px #1e7bff33;display:grid;place-items:center;color:#fff;position:relative}
+.medal i{font-style:normal;font-size:18px;line-height:1;margin-top:-10px}
+.medal b{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);background:#1c2533;color:#ffd666;border-radius:9px;padding:0 8px;font-size:13px;min-width:34px;text-align:center}
+.pscroll{overflow-x:auto;padding-bottom:2px}
+.pin{position:relative;padding:10px 24px 0 4px}
+.rw2{position:relative;height:56px}
+.rcard{position:absolute;bottom:4px;transform:translateX(-50%);width:44px;height:48px;border-radius:7px;border:1px solid light-dark(#d6e4f7,#2a3a52);background:light-dark(linear-gradient(#f4f8ff,#e3eeff),linear-gradient(#1f2d44,#18233a));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;gap:1px}
+.rcard .coin{width:20px;height:20px;border-radius:50%;background:linear-gradient(#ffd666,#f59f00);color:#7a4a00;font-size:11px;font-weight:800;display:grid;place-items:center}
+.rcard .amt{font-size:10px;font-weight:700;color:light-dark(#3a4a63,#cfd8e6)}
+.rcard.can{border-color:var(--org);background:light-dark(linear-gradient(#fff8e6,#ffe7b0),linear-gradient(#3a2e10,#2e2410));animation:glow 1.2s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 2px #f59f0066,0 0 12px #f59f00aa}}
+.rcard.got{opacity:.55}
+.rcard .ck{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;color:var(--green);font-weight:800;background:rgba(255,255,255,.35);border-radius:7px}
+.rcard .get{position:absolute;top:-8px;right:-6px;background:var(--red);color:#fff;font-size:9px;border-radius:8px;padding:0 4px;line-height:14px}
+.pbar2{position:relative;height:6px;border-radius:3px;background:light-dark(#d6e0ee,#2a3442);margin:4px 0}
+.pbar2 i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:linear-gradient(90deg,#7fb6ff,#1e7bff)}
+.dm{position:absolute;top:50%;width:9px;height:9px;background:#3a4555;transform:translate(-50%,-50%) rotate(45deg);border:1px solid #fff}
+.dm.on{background:#1e7bff}
+.nums{position:relative;height:18px}
+.nums span{position:absolute;transform:translateX(-50%);font-size:11px;background:light-dark(#3a4555,#2a3442);color:#fff;border-radius:8px;padding:0 6px;line-height:16px}
+.nums span.on{background:#1e7bff}
+.rws{display:flex;gap:10px;align-items:center}
+.rw.m{color:var(--org)}
+.coin2{width:20px;height:20px;border-radius:50%;background:linear-gradient(#ffd666,#f59f00);color:#7a4a00;font-size:11px;font-weight:800;display:grid;place-items:center;margin:0 auto 2px}
+.mtag{font-size:12px;color:#c77700}
+.fm input.sw{width:38px;height:22px;min-height:0;padding:0;border:0;border-radius:11px;flex:none}
+.src{font-size:12px;border-radius:4px;padding:1px 6px;background:var(--blue2);color:var(--blue);white-space:nowrap}
+.src.t{background:light-dark(#fff4e0,#3a2e10);color:#c77700}
 .lnk.vw{font-size:12px;min-height:20px;padding:0;margin-left:2px}
 .savebar .dot{width:8px;height:8px;border-radius:50%;background:var(--org)}
 .chg{font-size:11px;border-radius:4px;padding:0 5px;background:light-dark(#fff4e0,#3a2e10);color:#c77700;white-space:nowrap}
@@ -363,18 +397,20 @@ td .tag{font-size:12px;padding:1px 6px}
    <thead><tr><th>类型</th><th>完成条件</th><th>说明</th></tr></thead>
    <tbody>
     <tr><td>投注任务</td><td>累计有效投注 ≥ X，或单笔有效投注 ≥ X</td><td>必须选择场馆范围（不选不能提交），可细到“大类 › 平台 › 子游戏”（如只算 电子 › PG电子 › 麻将胡了）。游戏数量多，列表和前端只显示大类摘要（如“电子、棋牌（部分游戏）”），点「查看」弹窗显示完整游戏清单。有效投注沿用系统现有规则（结算后计入）。</td></tr>
-    <tr><td>存款任务</td><td>累计存款 ≥ X，或单笔存款 ≥ X</td><td>以存款到账成功为准。</td></tr>
+    <tr><td class="k">存款任务</td><td>累计存款 ≥ X，或单笔存款 ≥ X</td><td>以存款到账成功为准。可限定存款方式和支付渠道（多选，默认“不限”），只有用指定方式 / 渠道的存款才计入。</td></tr>
     <tr><td>邀请任务</td><td>本周期内有效邀请人数 ≥ X</td><td>被邀请人须在本周期内注册，且满足“存款金额 ≥ A”或“流水金额 ≥ B”任一项即为有效；A 或 B 填 0 表示该项不作为条件，两项都为 0 表示注册即有效。</td></tr>
    </tbody>
   </table>
 
-  <h4>2. 活跃值</h4>
+  <h4>2. 任务奖励（活跃值 + 可选彩金）</h4>
   <ul>
+   <li>每个任务必须设置奖励活跃值，另外可以选配<b>彩金奖励</b>（金额 + 流水倍数）：配置了就发，填 0 或不填就不发。</li>
+   <li>会员点「领取」时，活跃值和彩金一起到账；彩金需完成“彩金 × 流水倍数”的流水才能提现。</li>
    <li>完成每日任务获得<b>日活跃</b>，完成每周任务获得<b>周活跃</b>，两者分开计算，互不通用。</li>
    <li>任务完成后需要会员<b>手动点击「领取」</b>才会到账，系统不自动补发。</li>
   </ul>
 
-  <h4>3. 活跃值奖励档位（彩金）</h4>
+  <h4>3. 活跃值奖励档位（档位彩金）</h4>
   <ul>
    <li>每日、每周分别配置若干档位，每档设置：所需活跃值、彩金金额、流水倍数。</li>
    <li>按本周期已获得的活跃值判断是否达到档位；领取彩金<b>不扣减</b>活跃值。例：本日已获得 90 日活跃，档位为 30 / 60 / 90 / 120，可领取前 3 档，第 4 档未达成。</li>
@@ -408,15 +444,15 @@ td .tag{font-size:12px;padding:1px 6px}
   <ol>
    <li>未满足参与条件时，顶部显示提示条，说明缺少的条件，带「去完善」入口。</li>
    <li>每日任务 / 每周任务切换、刷新按钮。</li>
-   <li>活跃值区：当前日活跃（或周活跃）、「明细」入口；下方按档位从小到大展示奖励，每档显示所需活跃值和状态（未达成显示彩金金额 / 可领取 / 已领取），点击可领取的档位弹出领取成功提示；底部显示距离重置的倒计时。</li>
-   <li>任务列表：类型标签、任务标题、适用范围（投注任务显示大类摘要和「查看」入口，点开为底部弹窗列出全部适用游戏；邀请任务显示有效标准）、奖励活跃值、进度条；按钮状态为 前往 / 去存款 / 去邀请（未完成）、领取（已完成未领取）、已领取。</li>
+   <li>活跃值区（进度条形式）：标题“今日活跃 / 本周活跃”、距离重置的倒计时、「明细」入口。左侧圆形徽章显示当前活跃值；右侧一条横向进度条，各档位等距排列：进度条上方是每档的彩金奖励卡片（显示金额），下方菱形节点和数字标出所需活跃值，已达到的节点变蓝。奖励卡片三种状态：未达成（普通）、可领取（高亮发光并带“领取”角标，点击领取）、已领取（变灰打勾）。档位较多时可左右滑动。</li>
+   <li>任务列表：类型标签、任务标题、适用范围（投注任务显示大类摘要和「查看」入口，点开为底部弹窗列出全部适用游戏；存款任务有限制时显示指定的存款方式 / 支付渠道；邀请任务显示有效标准）、奖励（配置了彩金时先显示彩金金额，再显示活跃值）、已领取。</li>
    <li>底部：任务规则说明（后台配置，每日、每周共用）。</li>
   </ol>
   <h4>3. 明细弹窗</h4>
   <ul>
    <li>两个标签：活跃值明细、彩金明细。</li>
    <li>右上角时间下拉，默认「今日」，可选今日、昨日、本周、上周、本月、上月。</li>
-   <li>顶部汇总所选时间内获得的活跃值或彩金合计；列表按时间倒序。彩金明细每条显示“每日 / 每周活跃值达 X 奖励”、金额、流水倍数、到账状态。</li>
+   <li>顶部汇总所选时间内获得的活跃值或彩金合计；列表按时间倒序。彩金明细包含两种来源：任务彩金（显示“每日 / 每周任务：任务标题”）和档位彩金（显示“每日 / 每周活跃值达 X 奖励”），每条显示、金额、流水倍数、到账状态。</li>
   </ul>
 
   <h3 id="n3">三、后台</h3>
@@ -426,7 +462,7 @@ td .tag{font-size:12px;padding:1px 6px}
   <ul>
    <li>标签：每日任务 / 每周任务 / 参与条件与规则。</li>
    <li><b>每日任务、每周任务</b>标签：①任务列表（可按类型筛选、添加、编辑、删除；适用范围列显示大类摘要 + 游戏款数 + 「查看」；状态列只显示“已开启 / 已禁用”，修改状态在编辑弹窗里操作）和②活跃值奖励档位（添加、删除、上移、启用开关，直接在表格内修改所需活跃值、彩金金额、流水倍数）。</li>
-   <li><b>添加 / 编辑任务</b>字段：任务周期、任务类型；投注 / 存款任务的统计方式（累计 / 单笔）和金额；投注任务的场馆范围（树形勾选到子游戏，必选）；邀请任务的有效人数和有效定义（存款 ≥ A 或 流水 ≥ B）；奖励活跃值、排序、“前往”跳转位置、状态。弹窗内点「保存」即提交并即时生效。</li>
+   <li><b>添加 / 编辑任务</b>字段：任务周期、任务类型；投注 / 存款任务的统计方式（累计 / 单笔）和金额；投注任务的场馆范围（树形勾选到子游戏，必选）；存款任务的存款方式、支付渠道（多选标签，默认“不限”，不能为空）；邀请任务的有效人数和有效定义（存款 ≥ A 或 流水 ≥ B）；奖励活跃值、彩金奖励（选填，金额 + 流水倍数，0 表示不发）、排序、“前往”跳转位置、状态。弹窗内点「保存」即提交并即时生效。</li>
    <li><b>参与条件与规则</b>标签：参与等级（多选标签，默认全部会员）、参与条件复选框（真实姓名、手机号码、绑定银行卡）、任务规则说明文本。</li>
    <li><b>保存方式（改哪里就在哪里保存）</b>：
     <ul>
@@ -441,7 +477,7 @@ td .tag{font-size:12px;padding:1px 6px}
    <li>标签：彩金明细 / 活跃值明细。</li>
    <li>时间快捷按钮：今日、昨日、本周、上周、本月、上月（默认今日，无“全部”），也可手动选择起止时间（精确到秒）。</li>
    <li>筛选：用户名、用户ID、周期（全部 / 每日 / 每周）、每页条数；查询、重置按钮；分页。</li>
-   <li>彩金明细字段：用户名、用户ID、周期、奖励档位、所需活跃值、彩金金额、流水倍数、流水要求、状态、领取时间；列表上方汇总彩金金额、流水要求、领取笔数。</li>
+   <li>彩金明细字段：用户名、用户ID、周期、奖励来源（任务奖励 / 档位奖励）、奖励内容（任务标题或“第 N 档（活跃值 ≥ X）”）、彩金金额、流水倍数、流水要求、状态、领取时间；列表上方汇总彩金金额、流水要求、领取笔数。</li>
    <li>活跃值明细字段：用户名、用户ID、周期、任务内容、获得活跃值、领取时间；列表上方汇总发放活跃值（日活跃 / 周活跃）和领取笔数。</li>
   </ul>
 
@@ -511,6 +547,12 @@ const TREE=[
 const leaves=n=>n.c?n.c.flatMap(leaves):[n.id];
 const short=n=>n.replace('游戏','');
 const ALL=TREE.flatMap(leaves);
+const PAYM=['银行卡转账','网银支付','支付宝','微信支付','云闪付','数字人民币','USDT'];
+const PAYC=['极速通道','快捷支付A','快捷支付B','大额专线','人工充值'];
+const listTxt=v=>!v||v.includes('all')?'不限':v.join('、');
+const payDesc=t=>`方式：${listTxt(t.payM)}；渠道：${listTxt(t.payC)}`;
+const payLimited=t=>!(t.payM||['all']).includes('all')||!(t.payC||['all']).includes('all');
+const rewardTxt=t=>`⚡${t.pts}${t.money>0?' + 彩金 '+money(t.money):''}`;
 function scopeBrief(ids){
   const set=new Set(ids);if(!set.size)return '未选择';
   const cats=TREE.filter(c=>leaves(c).some(x=>set.has(x)));
@@ -543,12 +585,12 @@ const pg=leaves(TREE[4].c[0]);
 const S={
  tasks:[
   {id:1,cycle:'day',type:'bet',mode:'sum',amt:30000,scope:pg,pts:10,sort:1,on:true,jump:'game'},
-  {id:2,cycle:'day',type:'bet',mode:'sum',amt:50000,scope:pg,pts:20,sort:2,on:true,jump:'game'},
+  {id:2,cycle:'day',type:'bet',mode:'sum',amt:50000,scope:pg,pts:20,money:5,mx:1,sort:2,on:true,jump:'game'},
   {id:3,cycle:'day',type:'bet',mode:'single',amt:1000,scope:['dz-pg-1','dz-pg-2'],pts:15,sort:3,on:true,jump:'game'},
-  {id:4,cycle:'day',type:'dep',mode:'single',amt:500,scope:[],pts:15,sort:4,on:true,jump:'dep'},
-  {id:5,cycle:'day',type:'dep',mode:'sum',amt:2000,scope:[],pts:20,sort:5,on:true,jump:'dep'},
-  {id:6,cycle:'week',type:'bet',mode:'sum',amt:300000,scope:ALL,pts:60,sort:1,on:true,jump:'game'},
-  {id:7,cycle:'week',type:'dep',mode:'sum',amt:10000,scope:[],pts:50,sort:2,on:true,jump:'dep'},
+  {id:4,cycle:'day',type:'dep',mode:'single',amt:500,scope:[],payM:['all'],payC:['all'],pts:15,sort:4,on:true,jump:'dep'},
+  {id:5,cycle:'day',type:'dep',mode:'sum',amt:2000,scope:[],payM:['支付宝','微信支付'],payC:['all'],pts:20,money:3,mx:1,sort:5,on:true,jump:'dep'},
+  {id:6,cycle:'week',type:'bet',mode:'sum',amt:300000,scope:ALL,pts:60,money:20,mx:2,sort:1,on:true,jump:'game'},
+  {id:7,cycle:'week',type:'dep',mode:'sum',amt:10000,scope:[],payM:['all'],payC:['all'],pts:50,money:10,mx:1,sort:2,on:true,jump:'dep'},
   {id:8,cycle:'week',type:'inv',amt:3,invDep:100,invBet:0,scope:[],pts:80,sort:3,on:true,jump:'inv'}
  ],
  chests:{
@@ -566,7 +608,8 @@ const U={name:'demo01',uid:'204557',vip:1,real:true,phone:true,bank:false,
 const USERS={demo01:'204557',lucky888:'414994',dev3001:'258458',carl1122:'318820'};
 const at=(d,h,m)=>+D0()-d*DAY+h*36e5+m*6e4;
 const A=(d,h,m,u,cyc,txt,chg)=>({ts:at(d,h,m),u,uid:USERS[u],cyc,txt,chg});
-const C=(d,h,m,u,cyc,node,need,mo,x)=>({ts:at(d,h,m),u,uid:USERS[u],cyc,node,need,money:mo,x});
+const C=(d,h,m,u,cyc,node,need,mo,x)=>({ts:at(d,h,m),u,uid:USERS[u],cyc,src:'tier',node,need,money:mo,x});
+const CT=(d,h,m,u,cyc,txt,mo,x)=>({ts:at(d,h,m),u,uid:USERS[u],cyc,src:'task',txt,money:mo,x});
 const ACTLOG=[
  A(0,10,42,'demo01','day','单笔存款≥500',15),A(0,9,18,'demo01','day','单笔有效投注≥1,000',15),A(0,8,5,'demo01','day','累计有效投注≥30,000',10),
  A(0,11,2,'lucky888','day','累计有效投注≥50,000',20),A(1,21,15,'demo01','week','累计存款≥10,000',50),A(1,16,30,'dev3001','day','累计存款≥2,000',20),
@@ -574,6 +617,7 @@ const ACTLOG=[
  A(20,22,5,'dev3001','day','单笔存款≥500',15),A(28,15,40,'carl1122','day','累计有效投注≥30,000',10),A(37,10,11,'lucky888','week','累计存款≥10,000',50)
 ];
 const CHESTLOG=[
+ CT(0,11,30,'lucky888','day','累计有效投注≥50,000',5,1),CT(1,21,15,'demo01','week','累计存款≥10,000',10,1),CT(6,18,2,'dev3001','day','累计存款≥2,000',3,1),
  C(0,10,43,'demo01','day',1,30,2,1),C(0,11,5,'lucky888','day',2,60,5,1),C(1,23,40,'lucky888','week',1,50,8,1),
  C(1,17,2,'dev3001','day',3,90,10,2),C(5,21,0,'carl1122','week',2,100,18,2),C(9,14,0,'lucky888','week',3,150,38,2),
  C(12,20,1,'demo01','day',2,60,5,1),C(21,9,30,'dev3001','day',1,30,2,1),C(29,18,44,'carl1122','day',4,120,18,2),C(38,12,0,'lucky888','week',4,200,68,3)
@@ -629,15 +673,24 @@ function renderTask(){
   return `<div class="tk">
   ${miss.length?`<div class="elig">⚠ 领取条件未满足：需${miss.join('、')}。任务进度照常累计，满足后即可领取。<button class="lnk" data-act="fix">去完善 ›</button></div>`:''}
   <div class="cyc"><button class="c ${cyc==='day'?'on':''}" data-cyc="day">每日任务</button><button class="c ${cyc==='week'?'on':''}" data-cyc="week">每周任务</button><button class="lnk" data-act="refresh">⟳ 刷新</button></div>
-  <div class="box"><div class="hd"><div class="av"><span class="bolt">⚡</span>${fmt(act)}<small>${cyc==='day'?'今日活跃值':'本周活跃值'}</small></div><button class="lnk" data-act="detail">明细 ›</button></div>
-   <div class="track">${chests.map((c,i)=>{const st=chestState(c);return `<div class="node ${st} ${act>=c.need?'ok':''}"><button data-chest="${c.id}" aria-label="第${i+1}档奖励"><div class="chest"><i></i></div></button><span class="need">⚡${fmt(c.need)}</span><div class="lab">${st==='got'?'已领取':st==='can'?'可领取':money(c.money)}</div></div>`}).join('')||'<div class="hint" style="padding:10px">暂未配置奖励</div>'}</div>
-   <div class="cd">⏱ <span id="cdv"></span> 后重置（活跃值、奖励、任务一起清零）</div>
+  <div class="abox">
+   <div class="ahd"><b>${cyc==='day'?'今日活跃':'本周活跃'}</b><span class="cd2">⏱ <span id="cdv"></span> 后重置</span><button class="lnk" data-act="detail">明细 ›</button></div>
+   ${chests.length?(()=>{
+     const n=chests.length,pos=chests.map((_,i)=>(i+1)/n*100);
+     let fill=100;
+     for(let i=0;i<n;i++){if(act<chests[i].need){const a0=i?chests[i-1].need:0,p0=i?pos[i-1]:0;fill=p0+(act-a0)/(chests[i].need-a0)*(pos[i]-p0);break}}
+     return `<div class="arow"><div class="medal"><i>⚡</i><b>${fmt(act)}</b></div>
+      <div class="pscroll"><div class="pin" style="min-width:${n*54}px">
+       <div class="rw2">${chests.map((c,i)=>{const st=chestState(c);return `<button class="rcard ${st}" style="left:${pos[i]}%" data-chest="${c.id}" aria-label="第${i+1}档奖励 ${money(c.money)}"><span class="coin">¥</span><span class="amt">${money(c.money)}</span>${st==='got'?'<span class="ck">✓</span>':''}${st==='can'?'<span class="get">领取</span>':''}</button>`}).join('')}</div>
+       <div class="pbar2"><i style="width:${Math.max(0,Math.min(100,fill))}%"></i>${chests.map((c,i)=>`<span class="dm ${act>=c.need?'on':''}" style="left:${pos[i]}%"></span>`).join('')}</div>
+       <div class="nums">${chests.map((c,i)=>`<span class="${act>=c.need?'on':''}" style="left:${pos[i]}%">${fmt(c.need)}</span>`).join('')}</div>
+      </div></div></div>`})():'<div class="hint" style="padding:10px">暂未配置奖励</div>'}
   </div>
   ${tasks.length?tasks.map(t=>{
     const p=Math.min(U.prog[t.id]||0,t.amt),done=p>=t.amt,got=U.claimedT.has(t.id);
-    const sc=t.type==='bet'?`<em>仅限：${esc(scopeBrief(t.scope))}</em><button class="lnk vw" data-scope="${t.id}">查看</button>`:t.type==='inv'?`<em>有效：${invDesc(t)}</em>`:'';
+    const sc=t.type==='bet'?`<em>仅限：${esc(scopeBrief(t.scope))}</em><button class="lnk vw" data-scope="${t.id}">查看</button>`:t.type==='inv'?`<em>有效：${invDesc(t)}</em>`:t.type==='dep'&&payLimited(t)?`<em>仅限：${esc([t.payM.includes('all')?'':t.payM.join('、'),t.payC.includes('all')?'':t.payC.join('、')].filter(Boolean).join('；'))}</em>`:'';
     return `<div class="task"><div class="t1"><span class="tag ${TYPE[t.type][1]}">${TYPE[t.type][0]}</span>${title(t)}${sc}</div>
-    <div class="t2"><div class="rw"><span class="bolt">⚡</span>+${t.pts}</div><div class="bar"><i style="width:${p/t.amt*100}%"></i><span>${fmt(p)}/${fmt(t.amt)}</span></div>
+    <div class="t2"><div class="rws">${t.money>0?`<div class="rw m"><span class="coin2">¥</span>${money(t.money)}</div>`:''}<div class="rw"><span class="bolt">⚡</span>+${t.pts}</div></div><div class="bar"><i style="width:${p/t.amt*100}%"></i><span>${fmt(p)}/${fmt(t.amt)}</span></div>
     <button class="go ${got?'done':done?'claim':''}" data-task="${t.id}">${got?'已领取':done?'领取':t.type==='dep'?'去存款':t.type==='inv'?'去邀请':'前往'}</button></div></div>`}).join(''):'<div class="empty">暂无任务</div>'}
   <div class="rules"><h5>任务规则</h5>${esc(S.rules)}</div></div>`;
 }
@@ -654,7 +707,7 @@ function renderSheet(){
   <div class="sl"><div class="sumr"><span>${lbl}${sheetTab==='act'?'获得活跃值':'领取彩金'}</span><b>${sheetTab==='act'?'⚡'+fmt(tot):money(tot)}</b></div>
   ${mine.length?mine.map(x=>sheetTab==='act'
     ?`<div class="li"><span>${esc(x.txt)}</span><span class="v">+${x.chg} ${ACTN[x.cyc]}</span><small>${CN[x.cyc]}任务 · ${fmtT(x.ts)}</small></div>`
-    :`<div class="li"><span>${CN[x.cyc]}活跃值达 ${fmt(x.need)} 奖励</span><span class="v m">+${money(x.money)}</span><small>${fmtT(x.ts)} · ${x.x} 倍流水 · 已到账</small></div>`).join(''):'<div class="empty">暂无记录</div>'}
+    :`<div class="li"><span>${x.src==='task'?`${CN[x.cyc]}任务：${esc(x.txt)}`:`${CN[x.cyc]}活跃值达 ${fmt(x.need)} 奖励`}</span><span class="v m">+${money(x.money)}</span><small>${fmtT(x.ts)} · ${x.x} 倍流水 · 已到账</small></div>`).join(''):'<div class="empty">暂无记录</div>'}
   </div></div></div>`;
 }
 function renderPhone(){
@@ -709,14 +762,16 @@ $('#pbody').addEventListener('click',e=>{
     if(U.claimedT.has(t.id))return;
     if(p<t.amt)return toast(t.type==='dep'?'跳转存款页':t.type==='inv'?'跳转邀请好友页':'跳转对应游戏');
     const m=unmet();if(m.length)return toast('未满足领取条件：需'+m.join('、'));
-    U.claimedT.add(t.id);U.act[t.cycle]+=t.pts;ACTLOG.unshift({ts:Date.now(),u:U.name,uid:U.uid,cyc:t.cycle,txt:title(t),chg:t.pts});toast(ACTN[t.cycle]+' +'+t.pts);renderPhone();renderAdmin();
+    U.claimedT.add(t.id);U.act[t.cycle]+=t.pts;ACTLOG.unshift({ts:Date.now(),u:U.name,uid:U.uid,cyc:t.cycle,txt:title(t),chg:t.pts});
+    if(t.money>0)CHESTLOG.unshift({ts:Date.now(),u:U.name,uid:U.uid,cyc:t.cycle,src:'task',txt:title(t),money:t.money,x:t.mx||1});
+    toast(ACTN[t.cycle]+' +'+t.pts+(t.money>0?'，彩金 +'+money(t.money):''));renderPhone();renderAdmin();
   }else if(x.dataset.chest){
     const c=S.chests[cyc].find(k=>k.id==x.dataset.chest),st=chestState(c);
     if(st==='got')return toast('该档奖励本'+(cyc==='day'?'日':'周')+'已领取');
     if(st==='no')return toast(`还差 ${fmt(c.need-U.act[cyc])} ${ACTN[cyc]}`);
     const m=unmet();if(m.length)return toast('未满足领取条件：需'+m.join('、'));
     U.claimedC.add(c.id);
-    CHESTLOG.unshift({ts:Date.now(),u:U.name,uid:U.uid,cyc,node:nodeNo(cyc,c.id),need:c.need,money:c.money,x:c.x});
+    CHESTLOG.unshift({ts:Date.now(),u:U.name,uid:U.uid,cyc,src:'tier',node:nodeNo(cyc,c.id),need:c.need,money:c.money,x:c.x});
     $('#pmodal').innerHTML=`<div class="mask"><div class="dlg"><div>恭喜获得彩金</div><div class="big">${money(c.money)}</div><p>彩金已到账，需完成 ${c.x} 倍流水方可提现</p><button id="dlgOk">收下</button></div></div>`;
     renderAdmin();
   }
@@ -783,8 +838,8 @@ function renderCycCfg(c){
    <button class="btn pri" data-add>+ 添加任务</button></header>
   <div class="scroll"><table><thead><tr><th>ID</th><th>类型</th><th>任务内容（前端标题）</th><th>适用范围 / 条件</th><th>奖励</th><th>排序</th><th>状态</th><th>操作</th></tr></thead><tbody>
   ${rows.map(t=>`<tr><td>${t.id}</td><td><span class="tag ${TYPE[t.type][1]}">${TYPE[t.type][0]}</span></td><td>${title(t)}</td>
-  <td style="max-width:260px">${t.type==='bet'?`${esc(scopeBrief(t.scope))} · ${t.scope.length} 款 <button class="btn txt" data-vscope="${t.id}">查看</button>`:t.type==='inv'?'有效：'+invDesc(t):'全部存款渠道'}</td>
-  <td style="white-space:nowrap">⚡${t.pts}</td><td>${t.sort}</td><td>${t.on?'<span class="st-on">已开启</span>':'<span class="st-off">已禁用</span>'}</td>
+  <td style="max-width:260px">${t.type==='bet'?`${esc(scopeBrief(t.scope))} · ${t.scope.length} 款 <button class="btn txt" data-vscope="${t.id}">查看</button>`:t.type==='inv'?'有效：'+invDesc(t):esc(payDesc(t))}</td>
+  <td style="white-space:nowrap">⚡${t.pts}${t.money>0?`<br><span class="mtag">彩金 ${money(t.money)} · ${t.mx||1}倍</span>`:''}</td><td>${t.sort}</td><td>${t.on?'<span class="st-on">已开启</span>':'<span class="st-off">已禁用</span>'}</td>
   <td style="white-space:nowrap"><button class="btn txt" data-edit="${t.id}">编辑</button><button class="btn txt del" data-del="${t.id}">删除</button></td></tr>`).join('')||'<tr><td colspan="8" class="hint" style="text-align:center;padding:30px">暂无数据</td></tr>'}
   </tbody></table></div></div>
 
@@ -808,8 +863,8 @@ function renderRec(){
   const sum=isC?`彩金金额：<b class="g">${money(rows.reduce((s,x)=>s+x.money,0))}</b>，流水要求：<b class="b">${money(rows.reduce((s,x)=>s+x.money*x.x,0))}</b>，领取笔数：<b class="b">${rows.length}</b>`
     :`发放活跃值：<b class="g">${fmt(rows.reduce((s,x)=>s+x.chg,0))}</b>（日活跃 ${fmt(rows.filter(x=>x.cyc==='day').reduce((s,x)=>s+x.chg,0))} / 周活跃 ${fmt(rows.filter(x=>x.cyc==='week').reduce((s,x)=>s+x.chg,0))}），领取笔数：<b class="b">${rows.length}</b>`;
   const tbl=isC
-   ?`<table><thead><tr><th>用户名</th><th>用户ID</th><th>周期</th><th>奖励档位</th><th>所需活跃值</th><th>彩金金额</th><th>流水倍数</th><th>流水要求</th><th>状态</th><th>领取时间</th></tr></thead><tbody>
-     ${view.map(x=>`<tr><td>${esc(x.u)}</td><td>${x.uid}</td><td>${CN[x.cyc]}</td><td>第 ${x.node} 档</td><td>${fmt(x.need)}</td><td><b>${money(x.money)}</b></td><td>${x.x} 倍</td><td>${money(x.money*x.x)}</td><td class="ok-tag">已到账</td><td>${fmtT(x.ts)}</td></tr>`).join('')||'<tr><td colspan="10" class="hint" style="text-align:center;padding:30px">暂无数据</td></tr>'}</tbody></table>`
+   ?`<table><thead><tr><th>用户名</th><th>用户ID</th><th>周期</th><th>奖励来源</th><th>奖励内容</th><th>彩金金额</th><th>流水倍数</th><th>流水要求</th><th>状态</th><th>领取时间</th></tr></thead><tbody>
+     ${view.map(x=>`<tr><td>${esc(x.u)}</td><td>${x.uid}</td><td>${CN[x.cyc]}</td><td>${x.src==='task'?'<span class="src t">任务奖励</span>':'<span class="src">档位奖励</span>'}</td><td>${x.src==='task'?esc(x.txt):`第 ${x.node} 档（活跃值 ≥ ${fmt(x.need)}）`}</td><td><b>${money(x.money)}</b></td><td>${x.x} 倍</td><td>${money(x.money*x.x)}</td><td class="ok-tag">已到账</td><td>${fmtT(x.ts)}</td></tr>`).join('')||'<tr><td colspan="10" class="hint" style="text-align:center;padding:30px">暂无数据</td></tr>'}</tbody></table>`
    :`<table><thead><tr><th>用户名</th><th>用户ID</th><th>周期</th><th>任务内容</th><th>获得活跃值</th><th>领取时间</th></tr></thead><tbody>
      ${view.map(x=>`<tr><td>${esc(x.u)}</td><td>${x.uid}</td><td>${CN[x.cyc]}</td><td>${esc(x.txt)}</td><td>+${x.chg} ${ACTN[x.cyc]}</td><td>${fmtT(x.ts)}</td></tr>`).join('')||'<tr><td colspan="6" class="hint" style="text-align:center;padding:30px">暂无数据</td></tr>'}</tbody></table>`;
   return utabs([['chest','彩金明细'],['act','活跃值明细']],R.tab,'data-rt')+`
@@ -896,13 +951,20 @@ function treeHTML(nodes){
     return `<li><div><button type="button" class="car ${has?'':'x'}" data-tog="${n.id}" aria-label="展开">${open.has(n.id)?'▼':'▶'}</button><label><input type="checkbox" data-node="${n.id}" ${k===L.length?'checked':''} data-ind="${k>0&&k<L.length?1:''}">${esc(n.n)}</label></div>${has&&open.has(n.id)?treeHTML(n.c):''}</li>`}).join('')+'</ul>';
 }
 const findNode=(id,ns=TREE)=>{for(const n of ns){if(n.id===id)return n;if(n.c){const r=findNode(id,n.c);if(r)return r}}};
+let msOpen='';
+function msel(key,label,opts){
+  const v=F[key]||['all'],all=v.includes('all');
+  const chips=v.length?(all?['all']:v).map(x=>`<span class="chip2">${x==='all'?'不限':esc(x)}<button type="button" data-mx="${key}|${esc(x)}" aria-label="移除">×</button></span>`).join(''):'<span class="hint">请选择</span>';
+  return `<label class="req">${label}</label><div class="msel-w"><div class="msel" data-ms="${key}" role="button" tabindex="0" aria-expanded="${msOpen===key}">${chips}<i>⌄</i></div>
+   ${msOpen===key?`<div class="pop2">${[['all','不限'],...opts.map(o=>[o,o])].map(([o,n])=>{const on=all?o==='all':v.includes(o);return `<button type="button" data-mo="${key}|${esc(o)}" class="${on?'on':''}">${esc(n)}${on?'<b>✓</b>':''}</button>`}).join('')}</div>`:''}</div>`;
+}
 function drawerBody(){
   const t=F;
   const modeLbl=t.type==='bet'?['累计有效投注','单笔有效投注']:['累计存款','单笔存款'];
   let cond='';
   if(t.type==='bet'||t.type==='dep')cond=`
    <label class="req">统计方式</label><div class="radios"><label><input type="radio" name="mode" value="sum" ${t.mode==='sum'?'checked':''}>${modeLbl[0]}</label><label><input type="radio" name="mode" value="single" ${t.mode==='single'?'checked':''}>${modeLbl[1]}</label></div>
-   <label class="req">${t.mode==='sum'?'累计':'单笔'}${t.type==='bet'?'有效投注':'存款'} ≥</label><div class="inl"><input type="number" min="1" id="fAmt" value="${t.amt}">${t.type==='bet'?' <span class="hint">有效投注按系统现有规则（结算后）计算</span>':''}</div>`;
+   <label class="req">${t.mode==='sum'?'累计':'单笔'}${t.type==='bet'?'有效投注':'存款'} ≥</label><div class="inl"><input type="number" min="1" id="fAmt" value="${t.amt}">${t.type==='bet'?' <span class="hint">有效投注按系统现有规则（结算后）计算</span>':''}</div>${t.type==='dep'?msel('payM','存款方式',PAYM)+msel('payC','支付渠道',PAYC):''}`;
   else cond=`
    <label class="req">有效邀请人数 ≥</label><div class="inl"><input type="number" min="1" id="fAmt" value="${t.amt}"> <span class="hint">人（被邀请人须在本${t.cycle==='day'?'日':'周'}内注册）</span></div>
    <label class="req">有效人数定义</label><div class="orbox">
@@ -921,10 +983,11 @@ function drawerBody(){
    <div class="sect">完成条件</div>${cond}${venue}
    <div class="sect">奖励与展示</div>
    <label class="req">奖励${ACTN[t.cycle]}</label><div class="inl"><input type="number" min="1" id="fPts" value="${t.pts}"><span class="hint">会员完成后手动领取</span></div>
+   <label>彩金奖励</label><div class="inl"><input type="number" min="0" step="0.01" id="fMoney" value="${t.money||0}" style="width:140px"> 流水倍数 <input type="number" min="0" id="fMx" value="${t.mx||1}" style="width:80px"> 倍<span class="hint">选填，填 0 表示不发彩金；与活跃值一起领取</span></div>
    <label>排序</label><div class="inl"><input type="number" id="fSort" value="${t.sort}"><span class="hint">数字小的排前面</span></div>
    <label>“前往”跳转</label><div class="inl"><select id="fJump"><option value="game" ${t.jump==='game'?'selected':''}>对应游戏 / 场馆</option><option value="dep" ${t.jump==='dep'?'selected':''}>存款页</option><option value="inv" ${t.jump==='inv'?'selected':''}>邀请好友页</option></select></div>
    <label>状态</label><div class="inl"><input type="checkbox" class="sw" id="fOn" ${t.on?'checked':''} aria-label="开启"><span class="hint">${t.on?'已开启':'已禁用'}，保存后生效</span></div>
-   <div class="preview"><b>前端预览：</b>${title(t)}${t.type==='bet'?'　仅限：'+esc(scopeBrief([...F.scope])):t.type==='inv'?'　有效：'+invDesc(t):''}　奖励 ⚡${t.pts}</div>
+   <div class="preview"><b>前端预览：</b>${title(t)}${t.type==='bet'?'　仅限：'+esc(scopeBrief([...F.scope])):t.type==='inv'?'　有效：'+invDesc(t):''}${t.type==='dep'&&payLimited(t)?'　仅限：'+esc(payDesc(t)):''}　奖励 ${rewardTxt(t)}</div>
   </div><p class="warn" id="fErr"></p>`;
 }
 function readForm(){
@@ -933,7 +996,7 @@ function readForm(){
   F.cycle=v('cycle');F.type=v('type');if(v('mode'))F.mode=v('mode');
   if(F.type!==prevType){F.mode=F.mode||'sum';F.amt=F.type==='inv'?3:F.type==='dep'?1000:10000;F.jump=F.type==='bet'?'game':F.type;return}
   const n=id=>{const e=$('#'+id);return e?+e.value:undefined};
-  F.amt=n('fAmt');F.pts=n('fPts');F.sort=n('fSort');F.jump=$('#fJump').value;F.on=$('#fOn').checked;
+  F.amt=n('fAmt');F.pts=n('fPts');F.money=n('fMoney')||0;F.mx=n('fMx')||0;F.sort=n('fSort');F.jump=$('#fJump').value;F.on=$('#fOn').checked;
   if(F.type==='inv'){F.invDep=n('fInvDep')||0;F.invBet=n('fInvBet')||0}
 }
 function paintDrawer(){
@@ -942,7 +1005,7 @@ function paintDrawer(){
 }
 function openDrawer(t){
   const c0=ctab==='common'?'day':ctab;
-  F=t?{...t,scope:new Set(t.scope)}:{id:null,cycle:c0,type:'bet',mode:'sum',amt:10000,scope:new Set(),pts:10,sort:S.tasks.filter(k=>k.cycle===c0).length+1,on:true,jump:'game',invDep:100,invBet:0};
+  F=t?{payM:['all'],payC:['all'],money:0,mx:1,...t,scope:new Set(t.scope)}:{id:null,cycle:c0,type:'bet',mode:'sum',amt:10000,scope:new Set(),pts:10,money:0,mx:1,payM:['all'],payC:['all'],sort:S.tasks.filter(k=>k.cycle===c0).length+1,on:true,jump:'game',invDep:100,invBet:0};msOpen='';
   $('#drawer').innerHTML=`<div class="drw-mask"><div class="drw" role="dialog" aria-label="任务配置"><header><h3>${t?'编辑任务 #'+t.id:'添加任务'}</h3><button class="btn txt" data-x>✕ 关闭</button></header><div class="bd"></div><footer><button class="btn" data-x>取消</button><button class="btn blue" data-save>保存</button></footer></div></div>`;
   paintDrawer();
 }
@@ -952,17 +1015,21 @@ $('#drawer').addEventListener('change',e=>{
   else if(t.name||t.id){readForm();paintDrawer()}
 });
 $('#drawer').addEventListener('click',e=>{
+  const mx=e.target.closest('[data-mx]');if(mx){const[k,v]=mx.dataset.mx.split('|');F[k]=(F[k]||[]).filter(x=>x!==v);readForm();paintDrawer();return}
+  const ms=e.target.closest('[data-ms]');if(ms){msOpen=msOpen===ms.dataset.ms?'':ms.dataset.ms;readForm();paintDrawer();return}
+  if(msOpen&&!e.target.closest('.pop2')){msOpen='';readForm();paintDrawer()}
   const b=e.target.closest('button');
   if(e.target.classList.contains('drw-mask')||b?.hasAttribute('data-x')){$('#drawer').innerHTML='';return}
   if(!b)return;
   if(b.dataset.delok){const id=+b.dataset.delok;S.tasks=S.tasks.filter(k=>k.id!==id);$('#drawer').innerHTML='';atoast(`任务 #${id} 已删除`);renderAdmin();renderPhone();return}
+  if(b.dataset.mo){const[k,v]=b.dataset.mo.split('|');if(v==='all')F[k]=['all'];else{const a=(F[k]||[]).filter(x=>x!=='all');F[k]=a.includes(v)?a.filter(x=>x!==v):[...a,v]}readForm();paintDrawer();return}
   if(b.dataset.tog){open.has(b.dataset.tog)?open.delete(b.dataset.tog):open.add(b.dataset.tog);paintDrawer()}
   else if(b.hasAttribute('data-clr')){F.scope.clear();paintDrawer()}
   else if(b.hasAttribute('data-save')){
     readForm();
-    const err=F.type==='bet'&&!F.scope.size?'请选择游戏平台（至少一款游戏）':!(F.amt>0)?'请填写完成条件数值':!(F.pts>0)?'请填写奖励活跃值':(F.invDep<0||F.invBet<0)?'有效人数条件不能为负数':'';
+    const err=F.type==='bet'&&!F.scope.size?'请选择游戏平台（至少一款游戏）':F.type==='dep'&&!F.payM.length?'请选择存款方式':F.type==='dep'&&!F.payC.length?'请选择支付渠道':F.money<0||F.mx<0?'彩金奖励和流水倍数不能为负数':!(F.amt>0)?'请填写完成条件数值':!(F.pts>0)?'请填写奖励活跃值':(F.invDep<0||F.invBet<0)?'有效人数条件不能为负数':'';
     if(err){$('#fErr').textContent=err;return}
-    const rec={...F,scope:F.type==='bet'?[...F.scope]:[]};
+    const rec={...F,scope:F.type==='bet'?[...F.scope]:[]};if(rec.type!=='dep'){delete rec.payM;delete rec.payC}
     if(F.id){S.tasks[S.tasks.findIndex(k=>k.id===F.id)]=rec}else{rec.id=S.nextId++;S.tasks.push(rec);U.prog[rec.id]=0}
     $('#drawer').innerHTML='';ctab=cyc=rec.cycle;atoast(`任务${F.id?' #'+F.id+' 已保存':'已添加'}`);renderAdmin();renderPhone();
   }
