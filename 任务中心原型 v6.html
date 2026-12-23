@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>任务中心原型 v10</title>
-<meta name="claude:search" content="活跃度任务第十版可交互原型和需求说明：任务除活跃值外可选配彩金奖励，存款任务可限定存款方式和支付渠道；手机端任务页用进度条展示活跃值档位奖励，彩金明细区分任务奖励和档位奖励；后台配置任务、档位、参与条件并查询记录。">
+<title>任务中心原型 v14</title>
+<meta name="claude:search" content="活跃度任务第十四版可交互原型和需求说明：手机端优惠页的活动分类改为顶部横向滑动标签，活动卡片带图片、状态和时间；任务页有橙色活跃值卡片、档位奖励进度条和任务卡片；后台配置任务、档位、参与条件并查询记录。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef2f8,#0f141c);--ink:light-dark(#1c2533,#e6ebf2);--mute:light-dark(#7d8899,#8f9aab);--card:light-dark(#fff,#18202c);--line:light-dark(#e3e8ef,#2a3442);--blue:#1e7bff;--blue2:light-dark(#e8f2ff,#16263d);--green:#12b76a;--org:#f59f00;--red:#f04438}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -14,6 +14,112 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* ===== v11 前端美化 ===== */
+.phone{background:linear-gradient(180deg,light-dark(#eaf3ff,#0f1a2b) 0,light-dark(#f4f8ff,#101826) 60%)}
+.act2{padding:10px 0 14px}
+.acats{display:flex;gap:8px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+.acats::-webkit-scrollbar{display:none}
+.acats{padding-left:0!important;padding-right:0!important}
+.acats button:first-child{margin-left:12px}
+.acats::after{content:"";flex:none;width:4px}
+.acats button{flex:none;scroll-snap-align:start;border:0;border-radius:10px;height:38px;padding:0 16px;font-size:14px;background:light-dark(#fff,#1b2536);color:light-dark(#5b6b82,#9fb0c8);box-shadow:0 2px 6px rgba(30,80,160,.08)}
+.acats button.on{background:linear-gradient(180deg,#3d9bff,#1d6fff);color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(29,111,255,.35)}
+.alist2{display:flex;flex-direction:column;gap:12px;padding:0 12px}
+.ac2{background:light-dark(#fff,#18212f);border-radius:14px;overflow:hidden;border:1px solid light-dark(#e3edf9,#243046);box-shadow:0 3px 10px rgba(30,80,160,.07)}
+.abn{height:118px;position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 18px;color:#fff}
+.abn b{font-size:22px;font-weight:900;letter-spacing:1px;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.abn span{font-size:13px;margin-top:4px;opacity:.95}
+.abn.dk{color:#1a4fa8}.abn.dk b{text-shadow:none}
+.abn small{position:absolute;right:10px;bottom:8px;font-size:10px;opacity:.6}
+.ameta{display:flex;align-items:center;gap:8px;padding:9px 12px 2px;font-size:12px;color:light-dark(#8a97aa,#8a97aa)}
+.ast{border:1px solid currentColor;border-radius:10px;padding:0 7px;line-height:17px;font-size:11px}
+.ast.soon{color:#1d6fff}.ast.ing{color:#f08c00}.ast.end{color:#9aa5b5}
+.aflag{margin-left:auto;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffde59 0 3px,#e8322a 3.5px)}
+.ac2 h4{margin:0;padding:4px 12px 12px;font-size:15px;font-weight:600;color:light-dark(#1d2a3d,#e8edf5)}
+.tk2{padding:12px 12px 16px;--o1:#ff9a1f;--o2:#ff5c2b;--gold:#ffd25a;--ink2:light-dark(#1d2a3d,#e8edf5)}
+.cycs{display:flex;gap:8px;margin-bottom:12px}
+.cycs button{border:0;border-radius:20px;height:38px;padding:0 18px;font-size:15px;background:light-dark(#fff,#1b2536);color:light-dark(#5b6b82,#9fb0c8);box-shadow:0 2px 6px rgba(30,80,160,.08)}
+.cycs button.on{background:linear-gradient(180deg,#3d9bff,#1d6fff);color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(29,111,255,.35)}
+.elig2{background:light-dark(#fff1ef,#3a1c18);border:1px solid light-dark(#ffd0c8,#5a2a22);color:light-dark(#b42318,#ffb4ab);border-radius:12px;padding:8px 10px;font-size:12px;margin-bottom:10px}
+.dlg.cdg{text-align:left;max-width:290px}
+.cdg .cdi{width:40px;height:40px;border-radius:50%;background:linear-gradient(180deg,#ffb23f,#ff7a1a);color:#fff;font-weight:900;font-size:22px;display:grid;place-items:center;margin:0 auto 8px}
+.cdg>b{display:block;text-align:center;font-size:16px;margin-bottom:6px}
+.cdg p{margin:4px 0;text-align:left}
+.dlg.cdg ul{text-align:left;margin:4px 0 8px;padding-left:20px;font-size:14px;font-weight:600}
+.cdg p.sm{font-size:12px}
+.cdb{display:flex;gap:10px;margin-top:12px}
+.cdb button{flex:1}
+.cdb button.ghost{background:light-dark(#eef2f8,#263142);color:light-dark(#5b6b82,#9fb0c8)}
+.elig2 b{display:block;font-size:13px;margin-bottom:2px}
+.elig2 button{border:0;background:none;color:#1d6fff;font-size:12px;padding:0;margin-left:4px}
+.hero{position:relative;border-radius:18px;padding:12px 12px 10px;color:#fff;overflow:hidden;background:radial-gradient(120% 90% at 0% 0%,#ffb347 0,transparent 55%),linear-gradient(135deg,var(--o1),var(--o2));box-shadow:0 10px 22px rgba(255,92,43,.28)}
+.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.10)}
+.hhd{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.hhd b{font-size:19px;letter-spacing:1px;text-shadow:0 1px 2px rgba(150,40,0,.3)}
+.hlnk{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:3px 10px;font-size:12px}
+.hrow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;margin-top:8px;position:relative;z-index:1}
+.ring{width:90px;height:90px;border-radius:50%;padding:7px;background:conic-gradient(#fff6c8 0 var(--p),rgba(255,255,255,.25) var(--p) 360deg)}
+.rin{width:100%;height:100%;border-radius:50%;background:linear-gradient(160deg,#ff8a1a,#ff6a2b);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 2px 6px rgba(120,30,0,.35)}
+.rin b{font-size:30px;font-weight:900;font-style:italic;line-height:1;text-shadow:0 2px 0 rgba(150,40,0,.35)}
+.rin small{font-size:9px;opacity:.9;margin-top:3px;white-space:nowrap}
+.hscroll{overflow-x:auto;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.htrack{padding-top:12px}
+.hcards{display:flex}
+.hc{position:relative;width:56px;margin:0 4px;height:54px;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.18);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.hcoin{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc22e 60%,#e89400);color:#9a5a00;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 1px 2px rgba(120,60,0,.4)}
+.hamt{font-size:12px;font-weight:800}
+.hc.can{background:linear-gradient(180deg,#fff7d6,#ffd25a);border-color:#fff;color:#a04b00;box-shadow:0 0 0 2px rgba(255,255,255,.6),0 6px 14px rgba(160,60,0,.35);animation:glow2 1.4s infinite}
+@keyframes glow2{50%{box-shadow:0 0 0 3px rgba(255,255,255,.9),0 6px 18px rgba(255,230,120,.9)}}
+.hc.got{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.25)}
+.hc.got .hcoin{filter:grayscale(1);opacity:.6}
+.hc.got .hamt{font-size:10px;font-weight:600;opacity:.85}
+.hbadge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#ff5a4a,#e8322a);color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:0 7px;line-height:17px;white-space:nowrap;box-shadow:0 2px 4px rgba(150,20,10,.4)}
+.hline{position:relative;height:6px;margin:12px 0 10px;border-radius:3px;background:rgba(255,255,255,.3)}
+.hline i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:linear-gradient(90deg,#fff2b0,#fff)}
+.nd{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:10px;font-weight:900;background:#ffb06a;color:#fff;border:2px solid rgba(255,255,255,.7)}
+.nd.got{background:#fff;color:#ff6a2b;border-color:#fff}
+.nd.can{background:#ffd25a;color:#a04b00;border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.hnums{display:flex}
+.hnums span{width:64px;text-align:center;font-size:12px;font-weight:700;color:rgba(255,255,255,.75)}
+.hnums span.on{color:#fff}
+.hempty{font-size:13px;opacity:.85}
+.cdrow{display:flex;align-items:center;gap:6px;margin:12px 2px 10px;font-size:13px;color:light-dark(#5b6b82,#9fb0c8)}
+.cdrow #cdv{display:flex;align-items:center;gap:3px;color:light-dark(#1d2a3d,#e8edf5)}
+.cdrow #cdv b{background:light-dark(#1d2a3d,#e8edf5);color:light-dark(#fff,#1d2a3d);border-radius:5px;min-width:24px;text-align:center;padding:1px 3px;font-variant-numeric:tabular-nums;font-size:13px}
+.cdrow button{margin-left:auto;border:0;background:none;color:#1d6fff;font-size:13px;min-height:32px}
+.tc{background:light-dark(#fff,#18212f);border-radius:14px;margin-bottom:10px;overflow:hidden;box-shadow:0 3px 10px rgba(30,80,160,.07);border:1px solid light-dark(#edf2f9,#243046)}
+.tc header{display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(90deg,light-dark(#fff6ea,#2b2214),light-dark(#fffaf3,#1d1a16))}
+.tc h4{margin:0;font-size:15px;font-weight:600;color:var(--ink2)}
+.tg{font-size:11px;border:1px solid currentColor;border-radius:5px;padding:0 5px;line-height:18px;font-weight:600;flex:none}
+.tg.bet{color:#1d6fff;background:light-dark(#eef5ff,#16263d)}.tg.dep{color:#0fa968;background:light-dark(#eafaf2,#12301f)}.tg.inv{color:#8b5cf6;background:light-dark(#f3efff,#251c3d)}
+.tb{display:grid;grid-template-columns:auto minmax(0,1fr) 82px;gap:12px;align-items:center;padding:10px 12px}
+.rwd{display:flex;gap:12px}
+.ri{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:34px}
+.ri b{font-size:14px;font-weight:800}
+.ri.m b{color:#f08c00}.ri.a b{color:#0fa968}
+.ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900}
+.ic.coin{background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc22e 60%,#e89400);color:#9a5a00}
+.ic.bolt{background:linear-gradient(180deg,#3ad68a,#0fa968);color:#fff}
+.pgt{font-size:11px;color:light-dark(#8a97aa,#8a97aa);margin-bottom:4px;text-align:right}
+.pgt b{color:var(--ink2);font-weight:700}
+.pgb{height:8px;border-radius:4px;background:light-dark(#e6edf6,#2a3546);overflow:hidden}
+.pgb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#7cb8ff,#1d6fff)}
+.tc.done .pgb i{background:linear-gradient(90deg,#ffc46b,#ff8a1a)}
+.tc.got .pgb i{background:linear-gradient(90deg,#bfe9d3,#4cc38a)}
+.tbtn{border:0;border-radius:19px;height:38px;color:#fff;font-weight:700;font-size:14px;background:linear-gradient(180deg,#3d9bff,#1d6fff);box-shadow:0 4px 10px rgba(29,111,255,.3)}
+.tbtn.done{background:linear-gradient(180deg,#ffb23f,#ff7a1a);box-shadow:0 4px 12px rgba(255,122,26,.4);animation:glow3 1.4s infinite}
+@keyframes glow3{50%{box-shadow:0 4px 18px rgba(255,122,26,.7)}}
+.tbtn.got{background:light-dark(#d7dee8,#2f3a4b);color:light-dark(#8a97aa,#8a97aa);box-shadow:none;cursor:default}
+.tc footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed light-dark(#e6ecf4,#2a3546);margin:0 12px;padding:7px 0 9px;font-size:12px;color:light-dark(#8a97aa,#8a97aa)}
+.tc footer span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tview{border:0;background:none;color:#1d6fff;font-size:12px;flex:none;padding:0;min-height:24px}
+.rules2{background:light-dark(#fff,#18212f);border-radius:14px;padding:12px 14px;margin-top:4px;border:1px solid light-dark(#edf2f9,#243046)}
+.rules2 h5{margin:0 0 8px;font-size:15px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.rules2 h5::before{content:"";width:4px;height:14px;border-radius:2px;background:linear-gradient(#ff9a1f,#ff5c2b)}
+.rules2 div{white-space:pre-wrap;font-size:12.5px;line-height:1.7;color:light-dark(#5b6b82,#9fb0c8)}
 </style>
 </head>
 <body>
@@ -29,14 +135,14 @@ button{cursor:pointer}
 .view.on{display:block}
 </style>
 <header class="top">
-  <h1>任务中心改版 · 原型 v10</h1>
+  <h1>任务中心改版 · 原型 v14</h1>
   <div class="seg" id="viewSeg">
     <button data-v="both" class="on">前后台联动</button>
     <button data-v="front">前端 H5</button>
     <button data-v="admin">后台配置</button>
     <button data-v="notes">需求说明</button>
   </div>
-  <small>页面数据均为示例 · v10</small>
+  <small>页面数据均为示例 · v14</small>
 </header>
 
 <style>
@@ -63,7 +169,7 @@ button{cursor:pointer}
 <main class="view on" id="v-main">
 <div class="wrap" id="wrap">
 <section id="phoneBox">
-<p class="cap">前端：优惠页（顶部 4 个标签，活动页分类在左侧）</p>
+<p class="cap">前端：优惠页（顶部 4 个标签，活动分类横向切换）</p>
 <div class="phone">
   <div class="ptabs" id="ptabs">
     <button class="t" data-p="act">活动</button>
@@ -277,7 +383,7 @@ button{cursor:pointer}
 .tgrid button.on{border-color:var(--blue);color:var(--blue)}
 .ck{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:6px 12px;min-height:38px;cursor:pointer}
 #cVip{min-width:160px}
-.toast{position:absolute;left:50%;top:40%;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:9;white-space:nowrap}
+.toast{position:absolute;left:50%;top:40%;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:9;width:max-content;max-width:300px;text-align:center}
 </style>
 
 <section id="adminBox">
@@ -427,7 +533,7 @@ td .tag{font-size:12px;padding:1px 6px}
   <ul>
    <li>参与等级：多选，默认“全部会员”；选择具体 VIP 等级后只有这些等级可以领取。</li>
    <li>参与条件（可多选）：真实姓名、手机号码、绑定银行卡。</li>
-   <li>每日、每周任务共用一套参与条件。不满足的会员可以看到任务，进度照常累计，但不能领取活跃值和彩金，前端提示缺少哪些条件。</li>
+   <li>每日、每周任务共用一套参与条件。不满足的会员可以看到任务，进度照常累计，但不能领取活跃值和彩金；点击领取时以轻提示告知缺少哪些条件。</li>
   </ul>
 
   <h4>6. 配置生效</h4>
@@ -438,17 +544,27 @@ td .tag{font-size:12px;padding:1px 6px}
   <ul>
    <li>优惠页为一级页面，左上角不显示返回按钮。</li>
    <li>顶部标签：活动 / 任务 / VIP / 返水。VIP、返水沿用现有页面；任务为新增页面。</li>
-   <li>活动标签：现有分类（全部优惠、热门活动、亏损金任务、弹窗活动、日常活动）改为左侧竖排切换，右侧为活动列表；不做领取记录、刷新奖励、兑换码。</li>
+   <li>活动标签：现有分类（全部优惠、热门活动、亏损金任务、弹窗活动、日常活动）放在顶部，做成横向标签，可左右滑动切换；下方为活动卡片列表，每张卡片包含活动图片、状态标签（未开始蓝色 / 进行中橙色 / 已结束灰色）、活动时间和活动标题。不做领取记录、刷新奖励、兑换码。</li>
   </ul>
   <h4>2. 任务页（从上到下）</h4>
   <ol>
-   <li>未满足参与条件时，顶部显示提示条，说明缺少的条件，带「去完善」入口。</li>
-   <li>每日任务 / 每周任务切换、刷新按钮。</li>
-   <li>活跃值区（进度条形式）：标题“今日活跃 / 本周活跃”、距离重置的倒计时、「明细」入口。左侧圆形徽章显示当前活跃值；右侧一条横向进度条，各档位等距排列：进度条上方是每档的彩金奖励卡片（显示金额），下方菱形节点和数字标出所需活跃值，已达到的节点变蓝。奖励卡片三种状态：未达成（普通）、可领取（高亮发光并带“领取”角标，点击领取）、已领取（变灰打勾）。档位较多时可左右滑动。</li>
-   <li>任务列表：类型标签、任务标题、适用范围（投注任务显示大类摘要和「查看」入口，点开为底部弹窗列出全部适用游戏；存款任务有限制时显示指定的存款方式 / 支付渠道；邀请任务显示有效标准）、奖励（配置了彩金时先显示彩金金额，再显示活跃值）、已领取。</li>
+   <li>每日任务 / 每周任务切换。</li>
+   <li>活跃值卡片（橙色主卡）：标题“今日活跃 / 本周活跃”和「明细」入口。左侧环形进度显示当前活跃值，环的进度为“当前活跃值 ÷ 最高档所需活跃值”，下方小字提示“再得 X 可领”（全部达成显示“已满档”）。右侧为档位进度条：上方奖励卡片显示彩金金额，中间进度线和节点（已领取 ✓ / 可领取高亮 / 未达成），下方数字为所需活跃值。奖励卡片三种状态：未达成（半透明）、可领取（金色发光 + “领取”角标，点击领取）、已领取（变灰显示“已领取”）。档位较多时可左右滑动。</li><li>活跃值卡片下方一行：距重置倒计时、刷新按钮。</li>
+   <li>任务卡片：顶部为类型标签（投注蓝 / 存款绿 / 邀请紫）和任务标题；中间左侧为奖励（配置了彩金时先显示彩金，再显示 +活跃值），中间为进度（上方“当前 / 目标”数字，下方进度条：进行中蓝色、已完成待领取橙色、已领取绿色），右侧按钮：前往 / 去存款 / 去邀请（未完成，蓝色，跳转规则见下）、领取（已完成未领取，橙色）、已领取（灰色）；底部虚线下方为适用范围：投注任务显示大类摘要和「查看 ›」（底部弹窗列出全部适用游戏），存款任务有限制时显示指定方式 / 渠道，邀请任务显示有效标准，无限制时不显示该行。</li>
    <li>底部：任务规则说明（后台配置，每日、每周共用）。</li>
   </ol>
-  <h4>3. 明细弹窗</h4>
+  <h4>3. 按钮跳转（固定，不需要后台配置）</h4>
+  <ul>
+   <li>投注任务「前往」：跳转首页，由会员自行选择游戏（任务可能勾选了多个场馆，不指定具体场馆）。</li>
+   <li>存款任务「去存款」：跳转充值页。</li>
+   <li>邀请任务「去邀请」：跳转分享赚钱页。</li>
+  </ul>
+  <h4>4. 领取时的条件校验</h4>
+  <ul>
+   <li>页面上不常驻显示参与条件提示。会员点击任务「领取」或档位奖励时，如果不满足参与条件，页面中间出现轻提示（约 2 秒后自动消失），文案如“暂不满足领取条件：需绑定手机号码、绑定银行卡”，不弹窗。</li>
+   <li>不满足条件时任务进度照常累计，本周期内满足条件后仍可领取。</li>
+  </ul>
+  <h4>5. 明细弹窗</h4>
   <ul>
    <li>两个标签：活跃值明细、彩金明细。</li>
    <li>右上角时间下拉，默认「今日」，可选今日、昨日、本周、上周、本月、上月。</li>
@@ -462,7 +578,7 @@ td .tag{font-size:12px;padding:1px 6px}
   <ul>
    <li>标签：每日任务 / 每周任务 / 参与条件与规则。</li>
    <li><b>每日任务、每周任务</b>标签：①任务列表（可按类型筛选、添加、编辑、删除；适用范围列显示大类摘要 + 游戏款数 + 「查看」；状态列只显示“已开启 / 已禁用”，修改状态在编辑弹窗里操作）和②活跃值奖励档位（添加、删除、上移、启用开关，直接在表格内修改所需活跃值、彩金金额、流水倍数）。</li>
-   <li><b>添加 / 编辑任务</b>字段：任务周期、任务类型；投注 / 存款任务的统计方式（累计 / 单笔）和金额；投注任务的场馆范围（树形勾选到子游戏，必选）；存款任务的存款方式、支付渠道（多选标签，默认“不限”，不能为空）；邀请任务的有效人数和有效定义（存款 ≥ A 或 流水 ≥ B）；奖励活跃值、彩金奖励（选填，金额 + 流水倍数，0 表示不发）、排序、“前往”跳转位置、状态。弹窗内点「保存」即提交并即时生效。</li>
+   <li><b>添加 / 编辑任务</b>字段：任务周期、任务类型；投注 / 存款任务的统计方式（累计 / 单笔）和金额；投注任务的场馆范围（树形勾选到子游戏，必选）；存款任务的存款方式、支付渠道（多选标签，默认“不限”，不能为空）；邀请任务的有效人数和有效定义（存款 ≥ A 或 流水 ≥ B）；奖励活跃值、彩金奖励（选填，金额 + 流水倍数，0 表示不发）、排序、状态。弹窗内点「保存」即提交并即时生效。</li>
    <li><b>参与条件与规则</b>标签：参与等级（多选标签，默认全部会员）、参与条件复选框（真实姓名、手机号码、绑定银行卡）、任务规则说明文本。</li>
    <li><b>保存方式（改哪里就在哪里保存）</b>：
     <ul>
@@ -584,14 +700,14 @@ function scopeText(ids){
 const pg=leaves(TREE[4].c[0]);
 const S={
  tasks:[
-  {id:1,cycle:'day',type:'bet',mode:'sum',amt:30000,scope:pg,pts:10,sort:1,on:true,jump:'game'},
-  {id:2,cycle:'day',type:'bet',mode:'sum',amt:50000,scope:pg,pts:20,money:5,mx:1,sort:2,on:true,jump:'game'},
-  {id:3,cycle:'day',type:'bet',mode:'single',amt:1000,scope:['dz-pg-1','dz-pg-2'],pts:15,sort:3,on:true,jump:'game'},
-  {id:4,cycle:'day',type:'dep',mode:'single',amt:500,scope:[],payM:['all'],payC:['all'],pts:15,sort:4,on:true,jump:'dep'},
-  {id:5,cycle:'day',type:'dep',mode:'sum',amt:2000,scope:[],payM:['支付宝','微信支付'],payC:['all'],pts:20,money:3,mx:1,sort:5,on:true,jump:'dep'},
-  {id:6,cycle:'week',type:'bet',mode:'sum',amt:300000,scope:ALL,pts:60,money:20,mx:2,sort:1,on:true,jump:'game'},
-  {id:7,cycle:'week',type:'dep',mode:'sum',amt:10000,scope:[],payM:['all'],payC:['all'],pts:50,money:10,mx:1,sort:2,on:true,jump:'dep'},
-  {id:8,cycle:'week',type:'inv',amt:3,invDep:100,invBet:0,scope:[],pts:80,sort:3,on:true,jump:'inv'}
+  {id:1,cycle:'day',type:'bet',mode:'sum',amt:30000,scope:pg,pts:10,sort:1,on:true},
+  {id:2,cycle:'day',type:'bet',mode:'sum',amt:50000,scope:pg,pts:20,money:5,mx:1,sort:2,on:true},
+  {id:3,cycle:'day',type:'bet',mode:'single',amt:1000,scope:['dz-pg-1','dz-pg-2'],pts:15,sort:3,on:true},
+  {id:4,cycle:'day',type:'dep',mode:'single',amt:500,scope:[],payM:['all'],payC:['all'],pts:15,sort:4,on:true},
+  {id:5,cycle:'day',type:'dep',mode:'sum',amt:2000,scope:[],payM:['支付宝','微信支付'],payC:['all'],pts:20,money:3,mx:1,sort:5,on:true},
+  {id:6,cycle:'week',type:'bet',mode:'sum',amt:300000,scope:ALL,pts:60,money:20,mx:2,sort:1,on:true},
+  {id:7,cycle:'week',type:'dep',mode:'sum',amt:10000,scope:[],payM:['all'],payC:['all'],pts:50,money:10,mx:1,sort:2,on:true},
+  {id:8,cycle:'week',type:'inv',amt:3,invDep:100,invBet:0,scope:[],pts:80,sort:3,on:true}
  ],
  chests:{
   day:[{id:1,need:30,money:2,x:1,on:true},{id:2,need:60,money:5,x:1,on:true},{id:3,need:90,money:10,x:2,on:true},{id:4,need:120,money:18,x:2,on:true}],
@@ -654,45 +770,61 @@ function condText(c=S.cond){
 let page='task',cyc='day',actCat=0,sheetTab='act',sheetRange='today',sheetDd=false;
 const CATS=['全部优惠','热门活动','亏损金任务','弹窗活动','日常活动'];
 const ACTS=[
- {c:1,n:'LBCP-4386未达标',d:'2026/11/19 ~ 2026/11/30',ing:false},
- {c:1,n:'Brady投注活动',d:'2026/11/23 ~ 2026/11/23',ing:false},
- {c:2,n:'亏损救援金 每日返还',d:'2026/11/04 ~ 2030/12/13',ing:true},
- {c:4,n:'每日签到 好礼相伴',d:'2026/12/01 ~ 2027/12/31',ing:true},
- {c:3,n:'新人首充弹窗礼',d:'2026/12/01 ~ 2027/01/31',ing:true},
- {c:1,n:'跨年狂欢 元旦钜惠',d:'2026/12/25 ~ 2027/01/03',ing:true}
+ {c:1,n:'庆圣诞 迎元旦',sub:'惊喜豪礼 等您来领',d:'2025/12/25 ~ 2026/01/01',st:'soon',bg:'linear-gradient(135deg,#c81d25,#8a0f14)'},
+ {c:4,n:'电子钱包月返现 最高领取188888元！',sub:'每月27号 系统自动派发',d:'2025/06/01 ~ 2026/08/31',st:'ing',bg:'linear-gradient(135deg,#e9f3ff,#9cc6ff)',dark:1},
+ {c:2,n:'亏损救援金 每日返还',sub:'输了也有得拿',d:'2026/11/04 ~ 2030/12/13',st:'ing',bg:'linear-gradient(135deg,#3b2a8f,#1e7bff)'},
+ {c:3,n:'新人首充弹窗礼',sub:'首充即送 最高 888',d:'2026/12/01 ~ 2027/01/31',st:'ing',bg:'linear-gradient(135deg,#ff9a1f,#ff5c2b)'},
+ {c:1,n:'Brady投注活动',sub:'投注排行 周周有奖',d:'2026/11/23 ~ 2026/11/23',st:'end',bg:'linear-gradient(135deg,#5b6b82,#2c3a50)'}
 ];
+const STN={soon:'未开始',ing:'进行中',end:'已结束'};
 function renderAct(){
   const list=ACTS.filter(a=>actCat===0||a.c===actCat);
-  return `<div class="act"><nav class="side">${CATS.map((c,i)=>`<button data-cat="${i}" class="${i===actCat?'on':''}">${c}</button>`).join('')}</nav>
-  <div class="alist">${list.length?list.map(a=>`<article class="acard"><div class="img">${esc(a.n)}</div><div class="meta"><span class="st ${a.ing?'ing':''}">${a.ing?'进行中':'已结束'}</span>${a.d}</div><h4>${esc(a.n)}</h4></article>`).join(''):'<div class="empty">暂无活动</div>'}</div></div>`;
+  return `<div class="act2"><nav class="acats">${CATS.map((c,i)=>`<button data-cat="${i}" class="${i===actCat?'on':''}">${c}</button>`).join('')}</nav>
+  <div class="alist2">${list.length?list.map(a=>`<article class="ac2"><div class="abn ${a.dark?'dk':''}" style="background:${a.bg}"><b>${esc(a.n.split(' ')[0])}</b><span>${esc(a.sub)}</span><small>活动图片</small></div>
+   <div class="ameta"><span class="ast ${a.st}">${STN[a.st]}</span><span class="ad">${a.d}</span><span class="aflag" aria-hidden="true"></span></div><h4>${esc(a.n)}</h4></article>`).join(''):'<div class="empty">暂无活动</div>'}</div></div>`;
 }
 function chestState(c){return U.claimedC.has(c.id)?'got':U.act[cyc]>=c.need?'can':'no'}
 function renderTask(){
-  const chests=chestsOf(cyc),act=U.act[cyc],miss=unmet();
+  const chests=chestsOf(cyc),act=U.act[cyc];
   const tasks=S.tasks.filter(t=>t.on&&t.cycle===cyc).sort((a,b)=>a.sort-b.sort);
-  return `<div class="tk">
-  ${miss.length?`<div class="elig">⚠ 领取条件未满足：需${miss.join('、')}。任务进度照常累计，满足后即可领取。<button class="lnk" data-act="fix">去完善 ›</button></div>`:''}
-  <div class="cyc"><button class="c ${cyc==='day'?'on':''}" data-cyc="day">每日任务</button><button class="c ${cyc==='week'?'on':''}" data-cyc="week">每周任务</button><button class="lnk" data-act="refresh">⟳ 刷新</button></div>
-  <div class="abox">
-   <div class="ahd"><b>${cyc==='day'?'今日活跃':'本周活跃'}</b><span class="cd2">⏱ <span id="cdv"></span> 后重置</span><button class="lnk" data-act="detail">明细 ›</button></div>
-   ${chests.length?(()=>{
-     const n=chests.length,pos=chests.map((_,i)=>(i+1)/n*100);
-     let fill=100;
-     for(let i=0;i<n;i++){if(act<chests[i].need){const a0=i?chests[i-1].need:0,p0=i?pos[i-1]:0;fill=p0+(act-a0)/(chests[i].need-a0)*(pos[i]-p0);break}}
-     return `<div class="arow"><div class="medal"><i>⚡</i><b>${fmt(act)}</b></div>
-      <div class="pscroll"><div class="pin" style="min-width:${n*54}px">
-       <div class="rw2">${chests.map((c,i)=>{const st=chestState(c);return `<button class="rcard ${st}" style="left:${pos[i]}%" data-chest="${c.id}" aria-label="第${i+1}档奖励 ${money(c.money)}"><span class="coin">¥</span><span class="amt">${money(c.money)}</span>${st==='got'?'<span class="ck">✓</span>':''}${st==='can'?'<span class="get">领取</span>':''}</button>`}).join('')}</div>
-       <div class="pbar2"><i style="width:${Math.max(0,Math.min(100,fill))}%"></i>${chests.map((c,i)=>`<span class="dm ${act>=c.need?'on':''}" style="left:${pos[i]}%"></span>`).join('')}</div>
-       <div class="nums">${chests.map((c,i)=>`<span class="${act>=c.need?'on':''}" style="left:${pos[i]}%">${fmt(c.need)}</span>`).join('')}</div>
-      </div></div></div>`})():'<div class="hint" style="padding:10px">暂未配置奖励</div>'}
-  </div>
-  ${tasks.length?tasks.map(t=>{
+  const n=chests.length,COL=64,max=n?chests[n-1].need:1,pct=Math.min(1,act/max);
+  const pos=chests.map((_,i)=>(i+.5)/n*100);
+  let fill=100;
+  for(let i=0;i<n;i++){if(act<chests[i].need){const a0=i?chests[i-1].need:0,p0=i?pos[i-1]:0;fill=p0+(act-a0)/(chests[i].need-a0)*(pos[i]-p0);break}}
+  const next=chests.find(c=>act<c.need);
+  const hero=`<section class="hero">
+   <div class="hhd"><b>${cyc==='day'?'今日活跃':'本周活跃'}</b><button class="hlnk" data-act="detail">明细 ›</button></div>
+   <div class="hrow">
+    <div class="ring" style="--p:${(pct*360).toFixed(1)}deg"><div class="rin"><b>${fmt(act)}</b><small>${next?`再得 ${fmt(next.need-act)} 可领`:'已满档'}</small></div></div>
+    ${n?`<div class="hscroll"><div class="htrack" style="width:${n*COL}px">
+     <div class="hcards">${chests.map((c,i)=>{const st=chestState(c);return `<button class="hc ${st}" data-chest="${c.id}" aria-label="第${i+1}档奖励 ${money(c.money)}">${st==='can'?'<span class="hbadge">领取</span>':''}<span class="hcoin">¥</span><span class="hamt">${st==='got'?'已领取':money(c.money)}</span></button>`}).join('')}</div>
+     <div class="hline"><i style="width:${Math.max(0,Math.min(100,fill))}%"></i>${chests.map((c,i)=>{const st=chestState(c);return `<span class="nd ${st}" style="left:${pos[i]}%">${st==='got'?'✓':'⚡'}</span>`}).join('')}</div>
+     <div class="hnums">${chests.map(c=>`<span class="${act>=c.need?'on':''}">${fmt(c.need)}</span>`).join('')}</div>
+    </div></div>`:'<div class="hempty">暂未配置奖励</div>'}
+   </div></section>`;
+  const card=t=>{
     const p=Math.min(U.prog[t.id]||0,t.amt),done=p>=t.amt,got=U.claimedT.has(t.id);
-    const sc=t.type==='bet'?`<em>仅限：${esc(scopeBrief(t.scope))}</em><button class="lnk vw" data-scope="${t.id}">查看</button>`:t.type==='inv'?`<em>有效：${invDesc(t)}</em>`:t.type==='dep'&&payLimited(t)?`<em>仅限：${esc([t.payM.includes('all')?'':t.payM.join('、'),t.payC.includes('all')?'':t.payC.join('、')].filter(Boolean).join('；'))}</em>`:'';
-    return `<div class="task"><div class="t1"><span class="tag ${TYPE[t.type][1]}">${TYPE[t.type][0]}</span>${title(t)}${sc}</div>
-    <div class="t2"><div class="rws">${t.money>0?`<div class="rw m"><span class="coin2">¥</span>${money(t.money)}</div>`:''}<div class="rw"><span class="bolt">⚡</span>+${t.pts}</div></div><div class="bar"><i style="width:${p/t.amt*100}%"></i><span>${fmt(p)}/${fmt(t.amt)}</span></div>
-    <button class="go ${got?'done':done?'claim':''}" data-task="${t.id}">${got?'已领取':done?'领取':t.type==='dep'?'去存款':t.type==='inv'?'去邀请':'前往'}</button></div></div>`}).join(''):'<div class="empty">暂无任务</div>'}
-  <div class="rules"><h5>任务规则</h5>${esc(S.rules)}</div></div>`;
+    let foot='',view='';
+    if(t.type==='bet'){foot='仅限：'+esc(scopeBrief(t.scope));view=`<button class="tview" data-scope="${t.id}">查看 ›</button>`}
+    else if(t.type==='inv')foot='有效：'+esc(invDesc(t));
+    else if(t.type==='dep'&&payLimited(t))foot='仅限：'+esc([t.payM.includes('all')?'':t.payM.join('、'),t.payC.includes('all')?'':t.payC.join('、')].filter(Boolean).join('；'));
+    const st=got?'got':done?'done':'ing';
+    return `<article class="tc ${st}">
+     <header><span class="tg ${TYPE[t.type][1]}">${TYPE[t.type][0]}</span><h4>${title(t)}</h4></header>
+     <div class="tb">
+      <div class="rwd">${t.money>0?`<div class="ri m"><span class="ic coin">¥</span><b>${money(t.money)}</b></div>`:''}<div class="ri a"><span class="ic bolt">⚡</span><b>+${t.pts}</b></div></div>
+      <div class="pg"><div class="pgt"><b>${fmt(p)}</b> / ${fmt(t.amt)}</div><div class="pgb"><i style="width:${p/t.amt*100}%"></i></div></div>
+      <button class="tbtn ${st}" data-task="${t.id}">${got?'已领取':done?'领取':t.type==='dep'?'去存款':t.type==='inv'?'去邀请':'前往'}</button>
+     </div>
+     ${foot?`<footer><span>${foot}</span>${view}</footer>`:''}
+    </article>`;
+  };
+  return `<div class="tk2">
+  <div class="cycs"><button class="${cyc==='day'?'on':''}" data-cyc="day">每日任务</button><button class="${cyc==='week'?'on':''}" data-cyc="week">每周任务</button></div>
+  ${hero}
+  <div class="cdrow"><span class="cdl">距重置</span><span id="cdv"></span><button data-act="refresh">⟳ 刷新</button></div>
+  ${tasks.length?tasks.map(card).join(''):'<div class="empty">暂无任务</div>'}
+  <section class="rules2"><h5>任务规则</h5><div>${esc(S.rules)}</div></section></div>`;
 }
 function renderSheet(){
   const r=range(sheetRange);
@@ -710,12 +842,15 @@ function renderSheet(){
     :`<div class="li"><span>${x.src==='task'?`${CN[x.cyc]}任务：${esc(x.txt)}`:`${CN[x.cyc]}活跃值达 ${fmt(x.need)} 奖励`}</span><span class="v m">+${money(x.money)}</span><small>${fmtT(x.ts)} · ${x.x} 倍流水 · 已到账</small></div>`).join(''):'<div class="empty">暂无记录</div>'}
   </div></div></div>`;
 }
+function condDlg(m){
+  $('#pmodal').innerHTML=`<div class="mask" data-close><div class="dlg cdg" role="alertdialog" aria-label="暂不满足领取条件"><div class="cdi">!</div><b>暂不满足领取条件</b><p>完成以下条件后即可领取：</p><ul>${m.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="sm">任务进度照常累计，已完成的任务在本周期内满足条件后仍可领取。</p><div class="cdb"><button class="ghost" data-close>知道了</button><button data-act2="fix">去完善</button></div></div></div>`;
+}
 function renderPhone(){
   document.querySelectorAll('#ptabs .t').forEach(b=>b.classList.toggle('on',b.dataset.p===page));
   $('#pbody').innerHTML=page==='act'?renderAct():page==='task'?renderTask():`<div class="empty">${page==='vip'?'VIP':'返水'}：沿用现有页面，不改动</div>`;
   tick();
 }
-function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;$('.phone').appendChild(d);setTimeout(()=>d.remove(),1600)}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;$('.phone').appendChild(d);setTimeout(()=>d.remove(),2000)}
 function tick(){
   const el=$('#cdv');if(!el)return;
   const n=new Date(),end=new Date(n);end.setHours(24,0,0,0);
@@ -747,6 +882,7 @@ $('#pmodal').addEventListener('click',e=>{
   else if(b.hasAttribute('data-dd')){sheetDd=!sheetDd;renderSheet()}
   else if(b.dataset.sr){sheetRange=b.dataset.sr;sheetDd=false;renderSheet()}
   else if(b.id==='dlgOk'){$('#pmodal').innerHTML='';renderPhone()}
+  else if(b.dataset.act2==='fix'){$('#pmodal').innerHTML='';toast('跳转个人资料 / 安全中心')}
 });
 $('#pbody').addEventListener('click',e=>{
   const x=e.target.closest('button');if(!x)return;
@@ -760,8 +896,8 @@ $('#pbody').addEventListener('click',e=>{
   else if(x.dataset.task){
     const t=S.tasks.find(k=>k.id==x.dataset.task),p=U.prog[t.id]||0;
     if(U.claimedT.has(t.id))return;
-    if(p<t.amt)return toast(t.type==='dep'?'跳转存款页':t.type==='inv'?'跳转邀请好友页':'跳转对应游戏');
-    const m=unmet();if(m.length)return toast('未满足领取条件：需'+m.join('、'));
+    if(p<t.amt)return toast(t.type==='dep'?'跳转充值页':t.type==='inv'?'跳转分享赚钱页':'跳转首页（自行选择游戏）');
+    const m=unmet();if(m.length)return toast('暂不满足领取条件：需'+m.join('、'));
     U.claimedT.add(t.id);U.act[t.cycle]+=t.pts;ACTLOG.unshift({ts:Date.now(),u:U.name,uid:U.uid,cyc:t.cycle,txt:title(t),chg:t.pts});
     if(t.money>0)CHESTLOG.unshift({ts:Date.now(),u:U.name,uid:U.uid,cyc:t.cycle,src:'task',txt:title(t),money:t.money,x:t.mx||1});
     toast(ACTN[t.cycle]+' +'+t.pts+(t.money>0?'，彩金 +'+money(t.money):''));renderPhone();renderAdmin();
@@ -769,7 +905,7 @@ $('#pbody').addEventListener('click',e=>{
     const c=S.chests[cyc].find(k=>k.id==x.dataset.chest),st=chestState(c);
     if(st==='got')return toast('该档奖励本'+(cyc==='day'?'日':'周')+'已领取');
     if(st==='no')return toast(`还差 ${fmt(c.need-U.act[cyc])} ${ACTN[cyc]}`);
-    const m=unmet();if(m.length)return toast('未满足领取条件：需'+m.join('、'));
+    const m=unmet();if(m.length)return toast('暂不满足领取条件：需'+m.join('、'));
     U.claimedC.add(c.id);
     CHESTLOG.unshift({ts:Date.now(),u:U.name,uid:U.uid,cyc,src:'tier',node:nodeNo(cyc,c.id),need:c.need,money:c.money,x:c.x});
     $('#pmodal').innerHTML=`<div class="mask"><div class="dlg"><div>恭喜获得彩金</div><div class="big">${money(c.money)}</div><p>彩金已到账，需完成 ${c.x} 倍流水方可提现</p><button id="dlgOk">收下</button></div></div>`;
@@ -985,7 +1121,6 @@ function drawerBody(){
    <label class="req">奖励${ACTN[t.cycle]}</label><div class="inl"><input type="number" min="1" id="fPts" value="${t.pts}"><span class="hint">会员完成后手动领取</span></div>
    <label>彩金奖励</label><div class="inl"><input type="number" min="0" step="0.01" id="fMoney" value="${t.money||0}" style="width:140px"> 流水倍数 <input type="number" min="0" id="fMx" value="${t.mx||1}" style="width:80px"> 倍<span class="hint">选填，填 0 表示不发彩金；与活跃值一起领取</span></div>
    <label>排序</label><div class="inl"><input type="number" id="fSort" value="${t.sort}"><span class="hint">数字小的排前面</span></div>
-   <label>“前往”跳转</label><div class="inl"><select id="fJump"><option value="game" ${t.jump==='game'?'selected':''}>对应游戏 / 场馆</option><option value="dep" ${t.jump==='dep'?'selected':''}>存款页</option><option value="inv" ${t.jump==='inv'?'selected':''}>邀请好友页</option></select></div>
    <label>状态</label><div class="inl"><input type="checkbox" class="sw" id="fOn" ${t.on?'checked':''} aria-label="开启"><span class="hint">${t.on?'已开启':'已禁用'}，保存后生效</span></div>
    <div class="preview"><b>前端预览：</b>${title(t)}${t.type==='bet'?'　仅限：'+esc(scopeBrief([...F.scope])):t.type==='inv'?'　有效：'+invDesc(t):''}${t.type==='dep'&&payLimited(t)?'　仅限：'+esc(payDesc(t)):''}　奖励 ${rewardTxt(t)}</div>
   </div><p class="warn" id="fErr"></p>`;
@@ -994,9 +1129,9 @@ function readForm(){
   const d=$('#drawer');const v=n=>d.querySelector(`input[name=${n}]:checked`)?.value;
   const prevType=F.type;
   F.cycle=v('cycle');F.type=v('type');if(v('mode'))F.mode=v('mode');
-  if(F.type!==prevType){F.mode=F.mode||'sum';F.amt=F.type==='inv'?3:F.type==='dep'?1000:10000;F.jump=F.type==='bet'?'game':F.type;return}
+  if(F.type!==prevType){F.mode=F.mode||'sum';F.amt=F.type==='inv'?3:F.type==='dep'?1000:10000;return}
   const n=id=>{const e=$('#'+id);return e?+e.value:undefined};
-  F.amt=n('fAmt');F.pts=n('fPts');F.money=n('fMoney')||0;F.mx=n('fMx')||0;F.sort=n('fSort');F.jump=$('#fJump').value;F.on=$('#fOn').checked;
+  F.amt=n('fAmt');F.pts=n('fPts');F.money=n('fMoney')||0;F.mx=n('fMx')||0;F.sort=n('fSort');F.on=$('#fOn').checked;
   if(F.type==='inv'){F.invDep=n('fInvDep')||0;F.invBet=n('fInvBet')||0}
 }
 function paintDrawer(){
@@ -1005,7 +1140,7 @@ function paintDrawer(){
 }
 function openDrawer(t){
   const c0=ctab==='common'?'day':ctab;
-  F=t?{payM:['all'],payC:['all'],money:0,mx:1,...t,scope:new Set(t.scope)}:{id:null,cycle:c0,type:'bet',mode:'sum',amt:10000,scope:new Set(),pts:10,money:0,mx:1,payM:['all'],payC:['all'],sort:S.tasks.filter(k=>k.cycle===c0).length+1,on:true,jump:'game',invDep:100,invBet:0};msOpen='';
+  F=t?{payM:['all'],payC:['all'],money:0,mx:1,...t,scope:new Set(t.scope)}:{id:null,cycle:c0,type:'bet',mode:'sum',amt:10000,scope:new Set(),pts:10,money:0,mx:1,payM:['all'],payC:['all'],sort:S.tasks.filter(k=>k.cycle===c0).length+1,on:true,invDep:100,invBet:0};msOpen='';
   $('#drawer').innerHTML=`<div class="drw-mask"><div class="drw" role="dialog" aria-label="任务配置"><header><h3>${t?'编辑任务 #'+t.id:'添加任务'}</h3><button class="btn txt" data-x>✕ 关闭</button></header><div class="bd"></div><footer><button class="btn" data-x>取消</button><button class="btn blue" data-save>保存</button></footer></div></div>`;
   paintDrawer();
 }
