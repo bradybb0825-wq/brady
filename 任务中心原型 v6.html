@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>任务中心原型 v14</title>
-<meta name="claude:search" content="活跃度任务第十四版可交互原型和需求说明：手机端优惠页的活动分类改为顶部横向滑动标签，活动卡片带图片、状态和时间；任务页有橙色活跃值卡片、档位奖励进度条和任务卡片；后台配置任务、档位、参与条件并查询记录。">
+<title>任务中心原型 v15</title>
+<meta name="claude:search" content="活跃度任务第十五版可交互原型和需求说明：手机端任务页的明细弹窗中，活跃值明细按日活跃、周活跃分开显示，彩金明细合并显示并标注来源；优惠页活动分类横向切换，任务页有活跃值卡片和档位奖励进度条；后台配置任务、档位、参与条件并查询记录。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef2f8,#0f141c);--ink:light-dark(#1c2533,#e6ebf2);--mute:light-dark(#7d8899,#8f9aab);--card:light-dark(#fff,#18202c);--line:light-dark(#e3e8ef,#2a3442);--blue:#1e7bff;--blue2:light-dark(#e8f2ff,#16263d);--green:#12b76a;--org:#f59f00;--red:#f04438}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -38,6 +38,11 @@ button{cursor:pointer}
 .ast.soon{color:#1d6fff}.ast.ing{color:#f08c00}.ast.end{color:#9aa5b5}
 .aflag{margin-left:auto;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffde59 0 3px,#e8322a 3.5px)}
 .ac2 h4{margin:0;padding:4px 12px 12px;font-size:15px;font-weight:600;color:light-dark(#1d2a3d,#e8edf5)}
+.cseg2{display:flex;margin:0 14px 10px;background:light-dark(#eef2f8,#1b2536);border-radius:8px;padding:3px}
+.cseg2 button{flex:1;border:0;background:none;border-radius:6px;height:32px;font-size:13px;color:light-dark(#5b6b82,#9fb0c8)}
+.cseg2 button.on{background:light-dark(#fff,#2a3a52);color:#1d6fff;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.stg{font-style:normal;font-size:10px;border-radius:4px;padding:0 4px;margin-right:6px;line-height:16px;display:inline-block;vertical-align:1px;background:var(--blue2);color:var(--blue)}
+.stg.t{background:light-dark(#fff4e0,#3a2e10);color:#c77700}
 .tk2{padding:12px 12px 16px;--o1:#ff9a1f;--o2:#ff5c2b;--gold:#ffd25a;--ink2:light-dark(#1d2a3d,#e8edf5)}
 .cycs{display:flex;gap:8px;margin-bottom:12px}
 .cycs button{border:0;border-radius:20px;height:38px;padding:0 18px;font-size:15px;background:light-dark(#fff,#1b2536);color:light-dark(#5b6b82,#9fb0c8);box-shadow:0 2px 6px rgba(30,80,160,.08)}
@@ -135,14 +140,14 @@ button{cursor:pointer}
 .view.on{display:block}
 </style>
 <header class="top">
-  <h1>任务中心改版 · 原型 v14</h1>
+  <h1>任务中心改版 · 原型 v15</h1>
   <div class="seg" id="viewSeg">
     <button data-v="both" class="on">前后台联动</button>
     <button data-v="front">前端 H5</button>
     <button data-v="admin">后台配置</button>
     <button data-v="notes">需求说明</button>
   </div>
-  <small>页面数据均为示例 · v14</small>
+  <small>页面数据均为示例 · v15</small>
 </header>
 
 <style>
@@ -566,9 +571,9 @@ td .tag{font-size:12px;padding:1px 6px}
   </ul>
   <h4>5. 明细弹窗</h4>
   <ul>
-   <li>两个标签：活跃值明细、彩金明细。</li>
-   <li>右上角时间下拉，默认「今日」，可选今日、昨日、本周、上周、本月、上月。</li>
-   <li>顶部汇总所选时间内获得的活跃值或彩金合计；列表按时间倒序。彩金明细包含两种来源：任务彩金（显示“每日 / 每周任务：任务标题”）和档位彩金（显示“每日 / 每周活跃值达 X 奖励”），每条显示、金额、流水倍数、到账状态。</li>
+   <li>两个标签：活跃值明细、彩金明细。右上角时间下拉，可选今日、昨日、本周、上周、本月、上月。</li>
+   <li><b>活跃值明细按日活跃、周活跃分开显示</b>：标签下方有「日活跃 / 周活跃」切换，默认跟随打开时所在的任务标签（从每周任务点「明细」默认显示周活跃）。日活跃的时间默认「今日」，周活跃默认「本周」。顶部汇总为“所选时间获得日活跃 / 周活跃：X”，与活跃值卡片上的数字对应。两种活跃值互不通用，不合并汇总。</li>
+   <li><b>彩金明细合并显示</b>：日、周彩金都是金额，合在一起展示，时间默认「今日」。每条带来源标签（每日任务 / 每周任务 / 每日档位 / 每周档位），显示奖励内容、金额、流水倍数、到账状态和时间；顶部汇总所选时间领取的彩金合计。</li>
   </ul>
 
   <h3 id="n3">三、后台</h3>
@@ -728,12 +733,12 @@ const C=(d,h,m,u,cyc,node,need,mo,x)=>({ts:at(d,h,m),u,uid:USERS[u],cyc,src:'tie
 const CT=(d,h,m,u,cyc,txt,mo,x)=>({ts:at(d,h,m),u,uid:USERS[u],cyc,src:'task',txt,money:mo,x});
 const ACTLOG=[
  A(0,10,42,'demo01','day','单笔存款≥500',15),A(0,9,18,'demo01','day','单笔有效投注≥1,000',15),A(0,8,5,'demo01','day','累计有效投注≥30,000',10),
- A(0,11,2,'lucky888','day','累计有效投注≥50,000',20),A(1,21,15,'demo01','week','累计存款≥10,000',50),A(1,16,30,'dev3001','day','累计存款≥2,000',20),
+ A(0,11,2,'lucky888','day','累计有效投注≥50,000',20),A(0,7,15,'demo01','week','累计存款≥10,000',50),A(1,16,30,'dev3001','day','累计存款≥2,000',20),
  A(4,20,10,'carl1122','week','邀请有效好友≥3人',80),A(9,13,22,'lucky888','week','累计有效投注≥300,000',60),A(12,19,48,'demo01','day','累计有效投注≥50,000',20),
  A(20,22,5,'dev3001','day','单笔存款≥500',15),A(28,15,40,'carl1122','day','累计有效投注≥30,000',10),A(37,10,11,'lucky888','week','累计存款≥10,000',50)
 ];
 const CHESTLOG=[
- CT(0,11,30,'lucky888','day','累计有效投注≥50,000',5,1),CT(1,21,15,'demo01','week','累计存款≥10,000',10,1),CT(6,18,2,'dev3001','day','累计存款≥2,000',3,1),
+ CT(0,11,30,'lucky888','day','累计有效投注≥50,000',5,1),CT(0,7,16,'demo01','week','累计存款≥10,000',10,1),CT(6,18,2,'dev3001','day','累计存款≥2,000',3,1),
  C(0,10,43,'demo01','day',1,30,2,1),C(0,11,5,'lucky888','day',2,60,5,1),C(1,23,40,'lucky888','week',1,50,8,1),
  C(1,17,2,'dev3001','day',3,90,10,2),C(5,21,0,'carl1122','week',2,100,18,2),C(9,14,0,'lucky888','week',3,150,38,2),
  C(12,20,1,'demo01','day',2,60,5,1),C(21,9,30,'dev3001','day',1,30,2,1),C(29,18,44,'carl1122','day',4,120,18,2),C(38,12,0,'lucky888','week',4,200,68,3)
@@ -767,7 +772,7 @@ function condText(c=S.cond){
 }
 
 /* ---------- 前端 ---------- */
-let page='task',cyc='day',actCat=0,sheetTab='act',sheetRange='today',sheetDd=false;
+let page='task',cyc='day',actCat=0,sheetTab='act',sheetRange='today',sheetDd=false,sheetCyc='day';
 const CATS=['全部优惠','热门活动','亏损金任务','弹窗活动','日常活动'];
 const ACTS=[
  {c:1,n:'庆圣诞 迎元旦',sub:'惊喜豪礼 等您来领',d:'2025/12/25 ~ 2026/01/01',st:'soon',bg:'linear-gradient(135deg,#c81d25,#8a0f14)'},
@@ -827,19 +832,21 @@ function renderTask(){
   <section class="rules2"><h5>任务规则</h5><div>${esc(S.rules)}</div></section></div>`;
 }
 function renderSheet(){
-  const r=range(sheetRange);
-  const f=x=>x.u===U.name&&(!r||(x.ts>=r[0]&&x.ts<r[1]));
-  const mine=(sheetTab==='act'?ACTLOG.filter(f):CHESTLOG.filter(f)).sort((a,b)=>b.ts-a.ts);
-  const tot=sheetTab==='act'?mine.reduce((s,x)=>s+x.chg,0):mine.reduce((s,x)=>s+x.money,0);
+  const r=range(sheetRange),isA=sheetTab==='act';
+  const f=x=>x.u===U.name&&(!r||(x.ts>=r[0]&&x.ts<r[1]))&&(!isA||x.cyc===sheetCyc);
+  const mine=(isA?ACTLOG.filter(f):CHESTLOG.filter(f)).sort((a,b)=>b.ts-a.ts);
+  const tot=isA?mine.reduce((s,x)=>s+x.chg,0):mine.reduce((s,x)=>s+x.money,0);
   const lbl=RANGES.find(x=>x[0]===sheetRange)[1];
+  const srcTag=x=>x.src==='task'?`<i class="stg t">${CN[x.cyc]}任务</i>`:`<i class="stg">${CN[x.cyc]}档位</i>`;
   $('#pmodal').innerHTML=`<div class="mask sheet" data-close><div class="sh" role="dialog" aria-label="明细"><header><b>明细</b><button class="x" data-close aria-label="关闭">✕</button></header>
-  <div class="stabs"><button data-st="act" class="${sheetTab==='act'?'on':''}">活跃值明细</button><button data-st="chest" class="${sheetTab==='chest'?'on':''}">彩金明细</button>
+  <div class="stabs"><button data-st="act" class="${isA?'on':''}">活跃值明细</button><button data-st="chest" class="${!isA?'on':''}">彩金明细</button>
    <span style="flex:1"></span><div class="pill-w"><button class="pill" data-dd aria-expanded="${sheetDd}">${lbl}<i>⌄</i></button>
    ${sheetDd?`<div class="pop">${RANGES.map(([k,n])=>`<button data-sr="${k}" class="${k===sheetRange?'on':''}">${n}</button>`).join('')}</div>`:''}</div></div>
-  <div class="sl"><div class="sumr"><span>${lbl}${sheetTab==='act'?'获得活跃值':'领取彩金'}</span><b>${sheetTab==='act'?'⚡'+fmt(tot):money(tot)}</b></div>
-  ${mine.length?mine.map(x=>sheetTab==='act'
-    ?`<div class="li"><span>${esc(x.txt)}</span><span class="v">+${x.chg} ${ACTN[x.cyc]}</span><small>${CN[x.cyc]}任务 · ${fmtT(x.ts)}</small></div>`
-    :`<div class="li"><span>${x.src==='task'?`${CN[x.cyc]}任务：${esc(x.txt)}`:`${CN[x.cyc]}活跃值达 ${fmt(x.need)} 奖励`}</span><span class="v m">+${money(x.money)}</span><small>${fmtT(x.ts)} · ${x.x} 倍流水 · 已到账</small></div>`).join(''):'<div class="empty">暂无记录</div>'}
+  ${isA?`<div class="cseg2"><button data-sc2="day" class="${sheetCyc==='day'?'on':''}">日活跃</button><button data-sc2="week" class="${sheetCyc==='week'?'on':''}">周活跃</button></div>`:''}
+  <div class="sl"><div class="sumr"><span>${lbl}${isA?'获得'+ACTN[sheetCyc]:'领取彩金'}</span><b>${isA?'⚡'+fmt(tot):money(tot)}</b></div>
+  ${mine.length?mine.map(x=>isA
+    ?`<div class="li"><span>${esc(x.txt)}</span><span class="v">+${x.chg}</span><small>${fmtT(x.ts)}</small></div>`
+    :`<div class="li"><span>${srcTag(x)}${x.src==='task'?esc(x.txt):`活跃值达 ${fmt(x.need)} 奖励`}</span><span class="v m">+${money(x.money)}</span><small>${fmtT(x.ts)} · ${x.x} 倍流水 · 已到账</small></div>`).join(''):'<div class="empty">暂无记录</div>'}
   </div></div></div>`;
 }
 function condDlg(m){
@@ -878,7 +885,8 @@ $('#pmodal').addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(e.target.hasAttribute('data-close')||b?.hasAttribute('data-close')){$('#pmodal').innerHTML='';return}
   if(!b)return;
-  if(b.dataset.st){sheetTab=b.dataset.st;sheetDd=false;renderSheet()}
+  if(b.dataset.st){sheetTab=b.dataset.st;sheetDd=false;sheetRange=sheetTab==='act'&&sheetCyc==='week'?'week':'today';renderSheet()}
+  else if(b.dataset.sc2){sheetCyc=b.dataset.sc2;sheetRange=sheetCyc==='week'?'week':'today';sheetDd=false;renderSheet()}
   else if(b.hasAttribute('data-dd')){sheetDd=!sheetDd;renderSheet()}
   else if(b.dataset.sr){sheetRange=b.dataset.sr;sheetDd=false;renderSheet()}
   else if(b.id==='dlgOk'){$('#pmodal').innerHTML='';renderPhone()}
@@ -892,7 +900,7 @@ $('#pbody').addEventListener('click',e=>{
     $('#pmodal').innerHTML=`<div class="mask sheet" data-close><div class="sh" role="dialog" aria-label="适用游戏"><header><b>适用游戏</b><button class="x" data-close aria-label="关闭">✕</button></header><div class="sl"><p class="hint" style="margin:0 0 8px">${esc(title(t))} · 共 ${t.scope.length} 款游戏</p>${scopeListHTML(t.scope)}</div></div></div>`}
   else if(x.dataset.act==='refresh'){toast('已刷新')}
   else if(x.dataset.act==='fix'){toast('跳转个人资料 / 安全中心')}
-  else if(x.dataset.act==='detail'){sheetTab='act';sheetRange='today';sheetDd=false;renderSheet()}
+  else if(x.dataset.act==='detail'){sheetTab='act';sheetCyc=cyc;sheetRange=cyc==='week'?'week':'today';sheetDd=false;renderSheet()}
   else if(x.dataset.task){
     const t=S.tasks.find(k=>k.id==x.dataset.task),p=U.prog[t.id]||0;
     if(U.claimedT.has(t.id))return;
