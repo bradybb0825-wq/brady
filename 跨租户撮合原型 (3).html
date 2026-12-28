@@ -131,7 +131,7 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <div class="app" id="app"></div>
 <div id="layer"></div>
 <template id="specTpl"><article class="spec"><h1>跨租户撮合 需求说明书</h1>
-<p class="hint">V1.2 · 2026-12-27 · Brady</p><div class="chgbox"><b>V1.2 本次调整（2026-12-27）</b>　新增结算对账报表和租户余额展示。标 V1.2 的为本次改动，点击跳转：<ul><li><button class="lnk" data-toc="sp-4">4. 菜单与功能清单</button>：新增跨租户撮合报表、外部撮合报表、租户后台顶部余额</li><li><button class="lnk" data-toc="sp-10">5.5</button>：总后台跨租户撮合报表：汇总卡片、按租户 / 按日 / 租户之间三个页签、统计口径</li><li><button class="lnk" data-toc="sp-11">5.6</button>：租户后台外部撮合报表：汇总卡片、按日汇总、订单明细、对账方式</li><li><button class="lnk" data-toc="sp-12">5.7</button>：租户后台顶部常驻显示账户余额</li></ul></div>
+<p class="hint">V1.2 · 2026-12-28 · Brady</p><div class="chgbox"><b>V1.2 本次调整（2026-12-27）</b>　新增结算对账报表和租户余额展示。标 V1.2 的为本次改动，点击跳转：<ul><li><button class="lnk" data-toc="sp-4">4. 菜单与功能清单</button>：新增跨租户撮合报表、外部撮合报表、租户后台顶部余额</li><li><button class="lnk" data-toc="sp-10">5.5</button>：总后台跨租户撮合报表：汇总卡片、按租户 / 按日 / 租户之间三个页签、统计口径</li><li><button class="lnk" data-toc="sp-11">5.6</button>：租户后台外部撮合报表：汇总卡片、按日汇总、订单明细、对账方式</li><li><button class="lnk" data-toc="sp-12">5.7</button>：租户后台顶部常驻显示账户余额</li></ul></div>
 <h2 id="sp-1">1. 背景与目标</h2>
 <p>跨租户撮合让一个租户的代付单，在本租户撮合超时后，可以被其他租户的代收订单撮合，减少走渠道的订单量。平台统一授权和设定费率区间，租户自己决定开不开、按金额段收多少费率，保存即生效。</p>
 <div class="scroll"><table class="sp-t">
@@ -419,7 +419,7 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <td>租户账变</td>
 <td>租户账变</td>
 <td>原有页面，不改界面</td>
-<td>交易账变新增子类型「卖单撮合系统费」（见第 7 节）</td>
+<td>使用交易账变下现有跨租户子类型，不新增（见第 7 节）</td>
 </tr>
 <tr>
 <td>租户后台</td>
@@ -643,7 +643,7 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 </tr>
 <tr>
 <td>系统费收入</td>
-<td>子类型「卖单撮合系统费」合计，即平台收益</td>
+<td>「平台撮合系统费用」合计减「平台退回撮合费」，即平台收益</td>
 </tr>
 <tr>
 <td>撮合成功率</td>
@@ -654,15 +654,15 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <td>预扣中、未结清的笔数和金额</td>
 </tr>
 <tr>
-<td>冲正</td>
-<td>冲正笔数和金额</td>
+<td>争议退回</td>
+<td>已结清后争议整单退回的笔数和金额</td>
 </tr>
 </tbody>
 </table></div>
 <p class="chg"><strong>页签一：按租户汇总</strong>（结算主要看这个）</p>
 <ul class="chg">
-<li>列：租户；作为卖单方的笔数、本金支出、手续费收入、系统费；作为买单方的笔数、本金收入、手续费支出；冲正金额；跨租户净变动；当前余额。底部一行合计。</li>
-<li>跨租户净变动 = 本金收入 − 本金支出 + 手续费收入 − 系统费 − 手续费支出 ± 冲正。它应等于该租户租户账变里跨租户相关子类型的合计，对账就对这一个数。</li>
+<li>列：租户；作为卖单方的笔数、本金支出、手续费收入、系统费；作为买单方的笔数、本金收入、手续费支出；争议退回金额；跨租户净变动；当前余额。底部一行合计。</li>
+<li>跨租户净变动 = 本金收入 − 本金支出 + 手续费收入 − 系统费 − 手续费支出 ± 争议退回。它应等于该租户租户账变里跨租户相关子类型的合计，对账就对这一个数。</li>
 <li>某一方未开通（平台未授权，且所选时间内也没有数据）时，这一方的格子显示「—」，不显示 0，用来区分「没开通」和「开通了但 0 笔」。</li>
 <li>所有租户的跨租户净变动合计 = −系统费收入合计（钱只在租户之间转移，平台只收系统费），可用来自检。</li>
 </ul>
@@ -671,7 +671,7 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <p class="chg"><strong>统计口径</strong>（总后台报表和租户报表一致）</p>
 <ul class="chg">
 <li>按结清时间（审核通过时间）统计，每天从北京时间 00:00 起算。</li>
-<li>冲正记在冲正当天，金额为负数，不改历史数据，已导出的报表不会变。</li>
+<li>争议退回记在处理当天，金额为负数，不改历史数据，已导出的报表不会变。</li>
 <li>只统计跨租户订单；本租户内部撮合、原有撮合佣金不在本报表内。</li>
 </ul>
 <h3 id="sp-11">5.6 外部撮合报表（租户后台）<span class="chgb">V1.2 新增</span></h3>
@@ -731,7 +731,7 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 </tr>
 <tr>
 <td>已结清后争议</td>
-<td>按入账路径冲回：扣回 A 的实收和系统抽成，退回 B；A 余额不足时记为负余额，后续入账优先抵扣</td>
+<td>整单退回：本金退还 A、从 B 收回；手续费从 A 收回、退还 B；系统费退回 A。余额不足时记为负余额，后续入账优先抵扣（子类型见第 7 节）</td>
 </tr>
 </tbody>
 </table></div>
@@ -815,18 +815,116 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 </table></div>
 <p>8,000 元这张单，租户3、租户4 愿意付 0.55%、0.60%，但都只按租户1 的卖单费率 0.50% 收。小数举例：333 元 × 0.80% = 2.66 元，系统抽成 0.266 向下取整为 0.26，租户1 实收 2.40。</p>
 <h2 id="sp-14">7. 账变说明</h2>
-<p>界面无变化，只在账变数据上体现。跨租户撮合订单除了原有的商户账变记录，还要在租户账户上记两类账，分开记录、不互相抵扣，对账时可按净额结算：</p>
+<p>界面无变化，只在账变数据上体现。跨租户撮合订单除了原有的商户账变记录，还要在租户账户上记本金、卖单手续费、平台撮合系统费用三类账，分开记录、不互相抵扣。全部使用「租户账变」里「交易账变」下的现有子类型，不新增子类型，也不新建页面。</p>
+<p>以订单 1,000.00、卖单费率 0.50%（手续费 5.00）、卖单方 A 的租户卖单撮合系统费率 10%（系统费 0.50）、买单方 B 为例：</p>
+<div class="scroll"><table class="sp-t">
+<thead>
+<tr>
+<th>阶段</th>
+<th>子类型（编码）</th>
+<th>记在谁</th>
+<th>方向</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>撮合成功</td>
+<td>卖单预扣本金（CrossPrincipalHoldDebit）</td>
+<td>A</td>
+<td>−</td>
+<td>1,000.00</td>
+</tr>
+<tr>
+<td>撮合成功</td>
+<td>买单预扣手续费（CrossFeeHoldDebit）</td>
+<td>B</td>
+<td>−</td>
+<td>5.00</td>
+</tr>
+<tr>
+<td>审核通过</td>
+<td>买单收到本金（CrossPrincipalCredit）</td>
+<td>B</td>
+<td>+</td>
+<td>1,000.00</td>
+</tr>
+<tr>
+<td>审核通过</td>
+<td>卖单收到手续费（CrossFeeCredit）</td>
+<td>A</td>
+<td>+</td>
+<td>5.00</td>
+</tr>
+<tr>
+<td>审核通过</td>
+<td>平台撮合系统费用（PlatformSellFeeTakeCredit）</td>
+<td>A</td>
+<td>−</td>
+<td>0.50</td>
+</tr>
+<tr>
+<td>取消、失败或部分成功</td>
+<td>卖单本金退回（CrossPrincipalHoldRefund）</td>
+<td>A</td>
+<td>+</td>
+<td>1,000.00</td>
+</tr>
+<tr>
+<td>取消、失败或部分成功</td>
+<td>买单手续费退回（CrossFeeHoldRefund）</td>
+<td>B</td>
+<td>+</td>
+<td>5.00</td>
+</tr>
+<tr>
+<td>已结清后争议</td>
+<td>争议收回买单本金（CrossPrincipalReverseDebit）</td>
+<td>B</td>
+<td>−</td>
+<td>1,000.00</td>
+</tr>
+<tr>
+<td>已结清后争议</td>
+<td>争议退还卖单本金（CrossPrincipalReverseCredit）</td>
+<td>A</td>
+<td>+</td>
+<td>1,000.00</td>
+</tr>
+<tr>
+<td>已结清后争议</td>
+<td>争议收回卖单手续费（CrossFeeReverseDebit）</td>
+<td>A</td>
+<td>−</td>
+<td>5.00</td>
+</tr>
+<tr>
+<td>已结清后争议</td>
+<td>争议退还买单手续费（CrossFeeReverseCredit）</td>
+<td>B</td>
+<td>+</td>
+<td>5.00</td>
+</tr>
+<tr>
+<td>已结清后争议</td>
+<td>平台退回撮合费（PlatformSellFeeTakeReverse）</td>
+<td>A</td>
+<td>+</td>
+<td>0.50</td>
+</tr>
+</tbody>
+</table></div>
 <ul>
-<li><strong>本金</strong>：卖单方 A 扣除，买单方 B 增加（B 的用户把钱付给了 A 的收款人）。</li>
-<li><strong>卖单手续费</strong>：B 支付，A 入账实收，系统入账系统抽成；预扣、退回、冲正按第 6 节「各阶段资金」处理。</li>
-</ul>
-<p>每笔账变关联撮合单号，手续费按订单里的费率快照计算。原有撮合佣金是另一笔账，不从卖单手续费里扣。</p>
-<p><strong>租户账变页面</strong>：不新建页面，在现有「租户账变」的「交易账变」下新增一个子类型「卖单撮合系统费」，记在卖单方租户。</p>
-<ul>
-<li>审核通过时，卖单方先记「跨租户卖单手续费入账」（手续费全额，+），再记「卖单撮合系统费」（系统抽成，−），两条用同一个交易订单号，备注写费率快照，如「卖单撮合系统费（10%）」。</li>
-<li>已结清后冲正时，同样用「卖单撮合系统费」记一条反向的（+），备注写「冲回」。</li>
-<li>例：手续费 20.00、租户卖单撮合系统费率 10%，卖单方记「跨租户卖单手续费入账 +20.00」和「卖单撮合系统费 −2.00」。</li>
-<li>平台要看系统收入，在租户账变里按子类型「卖单撮合系统费」筛选。</li>
+<li>每笔账变关联撮合单号，金额按订单里的费率快照计算，不按处理当天的费率重算。</li>
+<li>审核通过时，A 先记「卖单收到手续费」（手续费全额），再记「平台撮合系统费用」（系统费），两条同一个交易订单号，备注写费率快照，如「平台撮合系统费用（10%）」。不只记净额，方便看清收了多少、扣了多少。</li>
+<li>部分成功：按实际成交金额记入账，多预扣的部分用「卖单本金退回」「买单手续费退回」退回。例：实际成交 900，B 收到本金 900、A 收到手续费 4.50、平台撮合系统费用 0.45，A 退回本金 100，B 退回手续费 0.50。</li>
+<li>已结清后争议（判定交易无效）：整单退回，用上表 5 个「争议…」「平台退回撮合费」子类型，原记录不改。</li>
+<li>卖单方 A 争议退回金额 = +本金 − 手续费 + 系统费（例：+995.50）</li>
+<li>买单方 B 争议退回金额 = −本金 + 手续费（例：−995.00）</li>
+<li>平台系统费收入 = −系统费（例：−0.50）；三者相加为 0。</li>
+<li>余额不足时照常扣，记为负余额，后续入账优先抵扣。</li>
+<li>平台要看系统费收入：在租户账变里按「平台撮合系统费用」筛选，减去「平台退回撮合费」。</li>
+<li>原有撮合佣金是另一笔账，不从卖单手续费里扣。</li>
 </ul>
 <p>T001（原国王支付）加入跨租户撮合后，账变和其他租户一致，同样记录和扣除；线下是否结算另行处理。</p>
 <h2 id="sp-15">8. 用户等级与交易标签（跨库处理）</h2>
@@ -1099,7 +1197,7 @@ function rpFilter(adm, sd) {
   sd = sd || { sell: true, buy: true };
   const f = S.rp, topt = S.tenants.filter((t) => t.cfg).map((t) => `<option value="${t.id}"${f.t === t.id ? ' selected' : ''}>${esc(t.name)} / ${t.id}</option>`).join('');
   return `<div class="card"><div class="row">
-    <span>结清时间</span><input class="inp" type="date" id="rpF" value="${f.from}" style="width:150px"> ~ <input class="inp" type="date" id="rpT" value="${f.to}" style="width:150px">${tip('按订单结清（审核通过）时间统计，每天从北京时间 00:00 起算。冲正记在冲正当天，金额为负数，不改历史数据。', 1)}
+    <span>结清时间</span><input class="inp" type="date" id="rpF" value="${f.from}" style="width:150px"> ~ <input class="inp" type="date" id="rpT" value="${f.to}" style="width:150px">${tip('按订单结清（审核通过）时间统计，每天从北京时间 00:00 起算。争议退回记在处理当天，金额为负数，不改历史数据。', 1)}
     ${adm ? `<span>租户</span><select class="inp" id="rpTn" style="width:170px"><option value="">全部</option>${topt}</select>` : ''}
     <span>角色</span><select class="inp" id="rpR" style="width:120px"><option value="">全部</option>${sd.sell ? `<option value="sell"${f.role === 'sell' ? ' selected' : ''}>卖单方</option>` : ''}${sd.buy ? `<option value="buy"${f.role === 'buy' ? ' selected' : ''}>买单方</option>` : ''}</select>
     <button class="btn pri" data-act="rpq">查询</button><button class="btn" data-act="rpr">重置</button><span class="sp"></span><button class="btn" data-act="gen">导出</button></div></div>`;
@@ -1128,7 +1226,7 @@ function pReport() {
   const ids = S.tenants.filter((t) => t.cfg && (!S.rp.t || t.id === S.rp.t)).map((t) => t.id);
   let body;
   if (tab === 'tenant') { const rows = ids.map((id) => tenantAgg(id, ok)), tot = (k) => money(sumBy(rows, (r) => r[k]));
-    body = `<table style="font-size:12px"><thead><tr><th rowspan="2">租户</th><th colspan="4" style="text-align:center">作为卖单方</th><th colspan="3" style="text-align:center">作为买单方</th><th rowspan="2" class="num">冲正金额</th><th rowspan="2" class="num">跨租户净变动${tip('= 本金收入 − 本金支出 + 手续费收入 − 系统费 − 手续费支出 ± 冲正。应等于该租户租户账变里跨租户相关子类型的合计，对账就对这个数。', 1)}</th><th rowspan="2" class="num">当前余额</th></tr>
+    body = `<table style="font-size:12px"><thead><tr><th rowspan="2">租户</th><th colspan="4" style="text-align:center">作为卖单方</th><th colspan="3" style="text-align:center">作为买单方</th><th rowspan="2" class="num">争议退回金额</th><th rowspan="2" class="num">跨租户净变动${tip('= 本金收入 − 本金支出 + 手续费收入 − 系统费 − 手续费支出 ± 争议退回。应等于该租户租户账变里跨租户相关子类型的合计，对账就对这个数。', 1)}</th><th rowspan="2" class="num">当前余额</th></tr>
       <tr><th class="num">笔数</th><th class="num">本金支出</th><th class="num">手续费收入</th><th class="num">系统费</th><th class="num">笔数</th><th class="num">本金收入</th><th class="num">手续费支出</th></tr></thead><tbody>
       ${rows.map((r) => { const sd = sides(r.id), D = '<td class="num hint">—</td>'; return `<tr><td>${esc(T(r.id).name)} / ${r.id}</td>${sd.sell ? `<td class="num">${r.sc}</td><td class="num">${money(r.out)}</td><td class="num">${money(r.feeIn)}</td><td class="num">${money(r.sys)}</td>` : D.repeat(4)}${sd.buy ? `<td class="num">${r.bc}</td><td class="num">${money(r.inP)}</td><td class="num">${money(r.feeOut)}</td>` : D.repeat(3)}<td class="num">${money(r.rev)}</td><td class="num" style="font-weight:600;color:${r.net < 0 ? 'var(--bad)' : 'var(--ok)'}">${money(r.net)}</td><td class="num" style="color:${T(r.id).bal < 0 ? 'var(--bad)' : 'inherit'}">${money(T(r.id).bal)}</td></tr>`; }).join('')}
       <tr style="font-weight:600;background:#fafbfc"><td>合计</td><td class="num">${sumBy(rows, (r) => r.sc)}</td><td class="num">${tot('out')}</td><td class="num">${tot('feeIn')}</td><td class="num">${tot('sys')}</td><td class="num">${sumBy(rows, (r) => r.bc)}</td><td class="num">${tot('inP')}</td><td class="num">${tot('feeOut')}</td><td class="num">${tot('rev')}</td><td class="num">${tot('net')}</td><td></td></tr></tbody></table>
@@ -1140,10 +1238,10 @@ function pReport() {
   return `<div class="crumb">租户撮合管理 / 跨租户撮合报表<span class="chgb">V1.2</span></div>${rpFilter(1)}
   <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(165px,1fr))">${kpi('成交笔数 / 成交金额', `${ok.length} <small style="font-size:13px;font-weight:400">笔</small> · ${money(sumBy(ok, (o) => o.amt))}`, '已结清，部分成功按实际成交金额')}
     ${kpi('卖单手续费合计', money(sumBy(ok, (o) => o.fee)), '买单方支付给卖单方')}
-    ${kpi('系统费收入', money(sumBy(ok, (o) => o.sys)), '「卖单撮合系统费」合计，即平台收益', 'var(--ok)')}
+    ${kpi('系统费收入', money(sumBy(ok, (o) => o.sys)), '「平台撮合系统费用」减「平台退回撮合费」，即平台收益', 'var(--ok)')}
     ${kpi('撮合成功率', rate + '%', `结清 ${ok.length} ÷ 撮合成功（锁单）${all.length}`)}
     ${kpi('处理中', `${ing.length} <small style="font-size:13px;font-weight:400">笔</small> · ${money(sumBy(ing, (o) => o.amt))}`, '预扣中、未结清', 'var(--warn)')}
-    ${kpi('冲正', `0 <small style="font-size:13px;font-weight:400">笔</small> · 0.00`, '记在冲正当天，金额为负')}</div>
+    ${kpi('争议退回', `0 <small style="font-size:13px;font-weight:400">笔</small> · 0.00`, '已结清后争议整单退回，记在处理当天，金额为负')}</div>
   <div class="card" style="padding:0"><div class="tabs">${[['tenant', '按租户汇总'], ['day', '按日汇总'], ['pair', '租户之间明细']].map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-rtab="${k}">${n}</button>`).join('')}</div>
     <div class="scroll" style="padding:14px 20px">${body}</div></div>
   <div class="hint">只统计跨租户订单；本租户内部撮合和原有撮合佣金不在本报表内。</div>`;
