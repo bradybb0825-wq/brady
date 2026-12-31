@@ -127,12 +127,12 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <div class="proto">
   <span class="dim">原型视角：</span>
   <span class="seg"><button id="vAdmin">总后台</button><button id="vTenant">租户后台</button><button id="vDoc">需求说明书</button></span>
-  <span class="dim" id="vNote"></span><span class="sp"></span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" id="markT" checked> 显示 V1.3 调整标记</label>
+  <span class="dim" id="vNote"></span><span class="sp"></span><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" id="markT" checked> 显示 V1.4 调整标记</label>
 </div>
 <div class="app" id="app"></div>
 <div id="layer"></div>
 <template id="specTpl"><article class="spec"><h1>跨租户撮合 需求说明书</h1>
-<p class="hint">V1.3 · 2026-12-30 · Brady</p><div class="chgbox"><b>V1.3 本次调整（2026-12-30）</b>　新增平台费率模板。标 V1.3 的为本次改动，点击跳转：<ul><li><button class="lnk" data-toc="sp-4">4. 菜单与功能清单</button>：新增费率模板；跨租户撮合配置增加买单 / 卖单费率方式</li><li><button class="lnk" data-toc="sp-6">5.1</button>：列表新增「费率方式」列，弹窗新增「买单费率方式」「卖单费率方式」</li><li><button class="lnk" data-toc="sp-14">5.9</button>：新增费率模板（买单、卖单分开）；租户的买单、卖单可分别使用平台模板（租户只读）或在平台区间内自定</li></ul></div>
+<p class="hint">V1.4 · 2026-12-31 · Brady</p><div class="chgbox"><b>V1.4 本次调整（2026-12-31）</b>　平台费率模板改为「参考费率」（买单、卖单分开），只供租户参考，不替租户决定（V1.3 的费率模板方案已撤回，跨租户撮合配置和租户撮合设置恢复 V1.2）。标 V1.4 的为本次改动，点击跳转：<ul><li><button class="lnk" data-toc="sp-4">4. 菜单与功能清单</button>：跨租户撮合配置增加「参考费率」</li><li><button class="lnk" data-toc="sp-6">5.1</button>：新增「参考费率」按钮和弹窗：平台设通用参考费率，买单、卖单分开，只供租户参考</li><li><button class="lnk" data-toc="sp-7">5.2</button>：金额段费率区域新增「参考费率」按钮，租户点击查看对应的买单 / 卖单参考费率，只读</li><li><button class="lnk" data-toc="sp-11">5.6</button>：外部撮合报表不展示对方租户，订单明细「对方租户」改为「撮合来源」，统一显示「外部撮合」</li></ul></div>
 <h2 id="sp-1">1. 背景与目标</h2>
 <p>跨租户撮合让一个租户的代付单，在本租户撮合超时后，可以被其他租户的代收订单撮合，减少走渠道的订单量。平台统一授权和设定费率区间，租户自己决定开不开、按金额段收多少费率，保存即生效。</p>
 <div class="scroll"><table class="sp-t">
@@ -343,7 +343,7 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <td>租户撮合管理</td>
 <td>跨租户撮合配置</td>
 <td>新增</td>
-<td>平台授权、撮合模式、各租户卖单撮合系统费率、买单 / 卖单费率方式、费率区间设置、查看租户开关<span class="chgb">V1.3</span></td>
+<td>平台授权、撮合模式、各租户卖单撮合系统费率、费率区间设置、参考费率、查看租户开关<span class="chgb">V1.4</span></td>
 </tr>
 <tr>
 <td>总后台</td>
@@ -365,13 +365,6 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <td>跨租户订单查询</td>
 <td>新增</td>
 <td>只查跨租户撮合的订单，含详情弹窗</td>
-</tr>
-<tr class="chg">
-<td>总后台</td>
-<td>租户撮合管理</td>
-<td>费率模板</td>
-<td>新增</td>
-<td>平台定好的买单 / 卖单金额区间费率模板，可分别指定租户使用（见 5.9）<span class="chgb">V1.3</span></td>
 </tr>
 <tr>
 <td>总后台</td>
@@ -450,7 +443,7 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <p>以下按页面列出字段和交互规则，具体样式以交互原型为准。页面上不好理解的配置项旁边加问号图标，鼠标移入显示说明文案（文案见原型）。</p>
 <h3 id="sp-6">5.1 跨租户撮合配置（总后台）</h3>
 <p>新增页面。平台在这里决定哪些租户可以参与跨租户撮合、可以和哪些租户撮合，并设定买单 / 卖单费率的最低和最高值；并按租户设置各自的租户卖单撮合系统费率。</p>
-<p><strong>查询条件</strong>：租户名称（输入）、撮合模式（全部租户 / 指定租户）；按钮：查询、重置。右侧按钮：费率区间设置、新增。</p>
+<p class="chg"><strong>查询条件</strong>：租户名称（输入）、撮合模式（全部租户 / 指定租户）；按钮：查询、重置。右侧按钮：费率区间设置、参考费率、新增。<span class="chgb">V1.4</span></p>
 <p><strong>列表字段</strong></p>
 <div class="scroll"><table class="sp-t">
 <thead>
@@ -483,10 +476,6 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <tr>
 <td>撮合租户</td>
 <td>全部租户显示「全部」，指定租户显示租户列表</td>
-</tr>
-<tr class="chg">
-<td>费率方式</td>
-<td>分两行显示买单、卖单：模板名称，或「租户自定」（见 5.9）<span class="chgb">V1.3</span></td>
 </tr>
 <tr>
 <td>买单开关 / 卖单开关</td>
@@ -531,10 +520,6 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <td>指定租户</td>
 <td>多选，只列出已开通跨租户撮合的租户；至少选一个</td>
 </tr>
-<tr class="chg">
-<td>买单费率方式 / 卖单费率方式</td>
-<td>各自二选一：「使用平台模板」（下拉只列同类型模板）或「租户自定（在平台费率区间内）」；买单、卖单可以不同（见 5.9）<span class="chgb">V1.3</span></td>
-</tr>
 <tr>
 <td>备注</td>
 <td>选填</td>
@@ -545,7 +530,7 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 </tr>
 </tbody>
 </table></div>
-<p class="chg">保存后立即生效。撮合时双向校验：A 允许 B，B 也必须允许 A。金额段费率不在这个弹窗里配：用模板的一侧在「费率模板」里配，租户自定的一侧在买单 / 卖单撮合设置里配。<span class="chgb">V1.3</span></p>
+<p>保存后立即生效。撮合时双向校验：A 允许 B，B 也必须允许 A。金额段费率不在这个弹窗里配，在买单 / 卖单撮合设置里配。</p>
 <p><strong>费率区间设置弹窗</strong></p>
 <div class="scroll"><table class="sp-t">
 <thead>
@@ -570,6 +555,31 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 </tbody>
 </table></div>
 <p>对所有租户生效。买单费率区间应覆盖卖单费率区间（如都设 0.30% ~ 1.00%），否则很难满足「买单费率 ≥ 卖单费率」。调小区间后，已有金额段费率超出新区间的租户，超出期间按新区间的边界值计费，下次保存时必须改到区间内。</p>
+<p class="chg"><strong>参考费率弹窗</strong><span class="chgb">V1.4 新增</span></p>
+<p class="chg">平台设通用的参考费率，买单、卖单分开设置（弹窗内用「买单参考费率」「卖单参考费率」两个页签切换，金额段可以不一样），只给租户参考，不替租户决定，不影响任何租户的实际费率和撮合。</p>
+<div class="scroll chg"><table class="sp-t">
+<thead>
+<tr>
+<th>字段</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>订单金额（元）起 ~ 止</td>
+<td>左开右闭；每行起始金额等于上一行结束金额；结束金额 &gt; 起始金额</td>
+</tr>
+<tr>
+<td>参考费率（%）</td>
+<td>0 ~ 100</td>
+</tr>
+<tr>
+<td>操作</td>
+<td>切换买单 / 卖单页签、添加金额段、删除、取消、保存。保存时两套一起校验，有错的页签标红点</td>
+</tr>
+</tbody>
+</table></div>
+<p class="chg">默认买单、卖单参考费率相同：0 ~ 100 元 8.50%，100 ~ 200 元 7.10%，200 ~ 799 元 6.00%，799 ~ 1,999 元 3.20%，1,999 ~ 20,000 元 1.80%。保存后租户立即可以看到。</p>
 <p><strong>删除</strong>：二次确认。删除后该租户不再参与跨租户撮合，其他租户「指定租户」里的它也一并移除，租户后台的买单、卖单开关置灰；金额段费率保留，重新新增后恢复。</p>
 <h3 id="sp-7">5.2 买单撮合设置 / 卖单撮合设置（总后台、租户后台共用）</h3>
 <p>两个页面结构一致，只是一个管买单、一个管卖单。总后台和租户后台用同一个页面、同一份数据，区别只有：总后台顶部多一个「当前租户」下拉，只列出平台已授权这一类的租户。</p>
@@ -596,6 +606,11 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <td>金额段费率</td>
 <td>平台费率区间</td>
 <td>只读，显示这一类的最低 ~ 最高费率</td>
+</tr>
+<tr class="chg">
+<td>金额段费率</td>
+<td>参考费率</td>
+<td>按钮，点击弹窗查看平台设置的参考费率（金额段、参考费率、更新时间），只读：买单撮合设置看买单参考费率，卖单撮合设置看卖单参考费率。只供参考，不会自动填入或改变租户的费率<span class="chgb">V1.4</span></td>
 </tr>
 <tr>
 <td>金额段费率</td>
@@ -698,13 +713,13 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <li>只统计跨租户订单；本租户内部撮合、原有撮合佣金不在本报表内。</li>
 </ul>
 <h3 id="sp-11">5.6 外部撮合报表（租户后台）</h3>
-<p>入口：撮合规则 › 外部撮合报表。只显示本租户数据，对方只显示租户编号。</p>
+<p class="chg">入口：撮合规则 › 外部撮合报表。只显示本租户数据，不展示对方租户。<span class="chgb">V1.4</span></p>
 <ul>
 <li><strong>按开通情况显示</strong>：按平台授权判断，只开通卖单的租户隐藏「作为买单方」卡片和买单相关的列，角色下拉只留「卖单方」；只开通买单的反过来。授权已取消但所选时间内有数据的一方照常显示，保证历史数据能对账。</li>
 <li><strong>筛选条件</strong>：结清时间、角色；按钮：查询、重置、导出。</li>
 <li><strong>顶部卡片</strong>：作为卖单方（笔数、成交金额、手续费收入、系统费、实收手续费）；作为买单方（笔数、成交金额、手续费支出）；本期跨租户净变动；处理中。</li>
 <li><strong>页签一：按日汇总</strong>：日期、卖单笔数、手续费收入、系统费、买单笔数、手续费支出、本金净额、跨租户净变动。</li>
-<li><strong>页签二：订单明细</strong>：撮合单号、结清时间、己方角色、对方租户、成交金额、卖单费率、手续费、系统费率、系统费、己方净额、状态。己方净额：卖单方 = −本金 + 手续费 − 系统费；买单方 = +本金 − 手续费。</li>
+<li class="chg"><strong>页签二：订单明细</strong>：撮合单号、结清时间、己方角色、撮合来源（统一显示「外部撮合」，不展示对方租户）、成交金额、卖单费率、手续费、系统费率、系统费、己方净额、状态。己方净额：卖单方 = −本金 + 手续费 − 系统费；买单方 = +本金 − 手续费。<span class="chgb">V1.4</span></li>
 <li><strong>对账</strong>：租户报表的「系统费」和「跨租户净变动」应等于总后台「按租户汇总」中该租户一行。系统费在审核通过时已从余额实时扣除，结算时只需核对，不需要另外打款；对不上时导出明细逐笔核对。</li>
 </ul>
 <h3 id="sp-12">5.7 租户后台顶部余额</h3>
@@ -721,53 +736,7 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <li><strong>数据范围</strong>：本租户账户余额的全部账变，包括手工调账和交易账变（跨租户子类型见第 7 节），不只是跨租户撮合。</li>
 <li>最新一条的交易后余额等于顶部账户余额；外部撮合报表对不上时，可以在这里按跨租户子类型逐笔核对。</li>
 </ul>
-<h3 id="sp-14">5.9 费率模板（总后台）<span class="chgb">V1.3 新增</span></h3>
-<p class="chg">入口：租户撮合管理 › 费率模板。平台在这里定好金额区间费率，买单模板和卖单模板分开设置，金额段可以不一样；再在「跨租户撮合配置」里给租户的买单、卖单分别指定。</p>
-<ul class="chg">
-<li><strong>模板列表</strong>：模板名称、类型（买单模板 / 卖单模板）、金额区间费率、使用租户、更新信息（时间、操作人）；操作：编辑、删除。有租户在使用的模板不能删除，也不能改类型。按钮：新增模板。</li>
-<li><strong>新增 / 编辑模板</strong>：模板类型；模板名称（不能重复）；金额段（起始金额 ~ 结束金额，左开右闭，首尾相连）和费率（%，0 ~ 100）。可添加、删除金额段。超出最后一段的订单不参与跨租户撮合。</li>
-<li>买单模板的费率作为买单费率（买单方最多愿意付的费率）；卖单模板的费率作为卖单费率（成交后买单方按它支付手续费）。</li>
-<li><strong>默认模板</strong>：「标准卖单模板」「标准买单模板」，初始费率相同：</li>
-</ul>
-<div class="scroll chg"><table class="sp-t">
-<thead>
-<tr>
-<th>订单金额（元）</th>
-<th>费率</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0 ~ 100</td>
-<td>8.50%</td>
-</tr>
-<tr>
-<td>100 ~ 200</td>
-<td>7.10%</td>
-</tr>
-<tr>
-<td>200 ~ 799</td>
-<td>6.00%</td>
-</tr>
-<tr>
-<td>799 ~ 1,999</td>
-<td>3.20%</td>
-</tr>
-<tr>
-<td>1,999 ~ 20,000</td>
-<td>1.80%</td>
-</tr>
-</tbody>
-</table></div>
-<ul class="chg">
-<li><strong>跨租户撮合配置的新增 / 编辑弹窗新增「买单费率方式」「卖单费率方式」</strong>，各自二选一；列表新增「费率方式」列，分别显示买单、卖单：</li>
-<li><strong>使用平台模板</strong>（只能选同类型的模板）：这一侧按模板费率撮合，租户后台对应的「买单 / 卖单撮合设置」金额段费率只读，显示「平台模板：模板名称」，只有平台能改。「允许外部撮合」开关租户仍可自己开关。</li>
-<li><strong>租户自定（在平台费率区间内）</strong>：保持原有方式，租户在对应的撮合设置里自己设金额段费率，只能在「费率区间设置」的范围内。</li>
-<li>买单、卖单可以一边用模板、一边自定。</li>
-<li>修改模板或切换费率方式后立即生效，只对之后新撮合的订单生效，已撮合的订单按快照。</li>
-<li>撮合规则不变：按订单金额分别找买单方的买单费率和卖单方的卖单费率，买单费率 ≥ 卖单费率才撮合，按卖单费率计费。两边金额段划分不同也按订单金额各自取档。</li>
-</ul>
-<h2 id="sp-15">6. 费率规则与计算示例</h2>
+<h2 id="sp-14">6. 费率规则与计算示例</h2>
 <p>跨租户撮合成功后，买单方 B 按卖单方 A 在该金额段的卖单费率，把卖单手续费付给 A；系统再按 A 的「租户卖单撮合系统费率」从这笔收益里扣除系统抽成。原有撮合佣金另算，不受影响。</p>
 <ul>
 <li><strong>卖单费率</strong>：A 要求的最低手续费比例。</li>
@@ -891,7 +860,7 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 </tbody>
 </table></div>
 <p>8,000 元这张单，租户3、租户4 愿意付 0.55%、0.60%，但都只按租户1 的卖单费率 0.50% 收。小数举例：333 元 × 0.80% = 2.66 元，系统抽成 0.266 向下取整为 0.26，租户1 实收 2.40。</p>
-<h2 id="sp-16">7. 账变说明</h2>
+<h2 id="sp-15">7. 账变说明</h2>
 <p>界面无变化，只在账变数据上体现。跨租户撮合订单除了原有的商户账变记录，还要在租户账户上记本金、卖单手续费、平台撮合系统费用三类账，分开记录、不互相抵扣。全部使用「租户账变」里「交易账变」下的现有子类型，不新增子类型，也不新建页面。</p>
 <p>以订单 1,000.00、卖单费率 0.50%（手续费 5.00）、卖单方 A 的租户卖单撮合系统费率 10%（系统费 0.50）、买单方 B 为例：</p>
 <div class="scroll"><table class="sp-t">
@@ -1004,7 +973,7 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <li>原有撮合佣金是另一笔账，不从卖单手续费里扣。</li>
 </ul>
 <p>T001（原国王支付）加入跨租户撮合后，账变和其他租户一致，同样记录和扣除；线下是否结算另行处理。</p>
-<h2 id="sp-17">8. 用户等级与交易标签（跨库处理）</h2>
+<h2 id="sp-16">8. 用户等级与交易标签（跨库处理）</h2>
 <p>跨租户撮合不使用标签 ID，统一用「用户等级 + 交易标签类型」作为两个租户之间的共同依据。各租户的会员标签 ID 和名称各自独立、不互通，A 的标签 ID 10 和 B 的标签 ID 10 不是同一个标签；但用户等级固定 10 个，每个等级下的交易标签固定 5 个，这 50 个组合加上默认标签，在所有租户里含义相同。</p>
 <p><strong>标准标识</strong>：每个交易标签带一个固定的标准标识「等级 + 交易标签类型」（如「1级-优质」），系统内置，租户不可修改。租户可以改标签名称，不影响标准标识。现有标签表没有这个字段的，需要新增。</p>
 <div class="scroll"><table class="sp-t">
@@ -1043,7 +1012,7 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <li>各租户库的订单：只存本库用户的标签 ID 和等级，和现在一样，不出现对方租户的标签 ID。</li>
 </ul>
 <p><strong>举例</strong>：A 的「1级交易标签-优质」标签 ID 237，B 的同类标签 ID 512、名称叫「一级-优质客户」。两者标准标识都是「1级-优质」，跨租户时视为同一标签，可以撮合。反过来，A 和 B 都有标签 ID 10，但标准标识分别是「2级-观察」和「1级-正常」，不视为同一标签。</p>
-<h2 id="sp-18">9. TG 机器人：新增「跨租户撮合群」</h2>
+<h2 id="sp-17">9. TG 机器人：新增「跨租户撮合群」</h2>
 <p>在现有「TG群组管理 › 编辑」弹窗的「群组类型」下拉里，固定新增一个选项「跨租户撮合群」，界面其他部分不变。目的是让跨租户的订单可以单独发到一个群里，不和本租户的撮合消息混在一起。</p>
 <ul>
 <li>群组类型是固定枚举：未设置、上游、商户、下发群、运营群、转发日志群、研发日志群、撮合群，<strong>新增</strong>跨租户撮合群。</li>
@@ -1051,7 +1020,7 @@ body.nomark .chgb,body.nomark .chgbox{display:none}body.nomark .chg,body.nomark 
 <li>一笔跨租户订单同时属于两个租户，收方租户和付方租户各自的跨租户撮合群都收到消息，消息里只显示自己这一方的商户和用户信息，对方只显示租户标识。</li>
 </ul>
 <p>推送的消息节点和消息内容后续再细化。</p>
-<h2 id="sp-19">10. 场景举例</h2>
+<h2 id="sp-18">10. 场景举例</h2>
 <p>以下场景采用同一组假设：租户1 出售挂单规则匹配时长 5 分钟、转抢单时长 10 分钟；租户1 卖单、租户3 买单都已授权且开关打开，双方撮合模式互相允许；费率见第 6 节。</p>
 <p><strong>场景 1：本租户内撮合成功</strong> 10:00 租户1 商户发起 600 元代付，10:03 租户1 自己的用户下了 600 元代收单，直接撮合。这是普通的本租户撮合，不产生跨租户订单和手续费。</p>
 <p><strong>场景 2：本租户阶段不会被别人抢走</strong> 10:00 租户1 发起 600 元代付。10:02 租户3 有用户下了 600 元代收单，但这张代付单还在本租户阶段，租户3 看不到它，租户3 的代收单按自己的原有流程处理。</p>
@@ -1099,13 +1068,13 @@ const S = {
   view: 'admin', page: { admin: 'config', tenant: 'buy' }, pick: SELF,
   ranges: { buy: [0.30, 1.00], sell: [0.30, 1.00] },
   tenants: [
-    { id: 'T001', fee: { buy: { mode: 'self', tpl: '' }, sell: { mode: 'self', tpl: '' } }, bal: 8520.33, sysRate: 10, name: '租户1', status: '停用', cfg: true, buy: true, sell: true, mode: 'all', peers: [], remark: '', upd: '2026-09-27 13:51:32', op: 'admin' },
-    { id: 'T002', fee: { buy: { mode: 'tpl', tpl: 'TP2' }, sell: { mode: 'tpl', tpl: 'TP1' } }, bal: 12345.67, sysRate: 10, name: '租户2', status: '正常', cfg: true, buy: true, sell: true, mode: 'some', peers: ['T003', 'T004'], remark: '这是一条备注信息', upd: '2026-12-03 10:21:25', op: 'admin' },
-    { id: 'T003', fee: { buy: { mode: 'self', tpl: '' }, sell: { mode: 'self', tpl: '' } }, bal: 3.20, sysRate: 8, name: '租户3', status: '正常', cfg: true, buy: true, sell: false, mode: 'all', peers: [], remark: '', upd: '2026-11-28 16:02:11', op: 'admin' },
-    { id: 'T004', fee: { buy: { mode: 'self', tpl: '' }, sell: { mode: 'self', tpl: '' } }, bal: -12.30, sysRate: 12, name: '租户4', status: '正常', cfg: true, buy: false, sell: true, mode: 'some', peers: ['T002'], remark: '', upd: '2026-11-30 09:47:03', op: 'admin' },
-    { id: 'T005', fee: { buy: { mode: 'self', tpl: '' }, sell: { mode: 'self', tpl: '' } }, bal: 0, sysRate: null, name: '租户5', status: '正常', cfg: false, buy: false, sell: false, mode: 'all', peers: [], remark: '', upd: '', op: '' }
+    { id: 'T001', bal: 8520.33, sysRate: 10, name: '租户1', status: '停用', cfg: true, buy: true, sell: true, mode: 'all', peers: [], remark: '', upd: '2026-09-27 13:51:32', op: 'admin' },
+    { id: 'T002', bal: 12345.67, sysRate: 10, name: '租户2', status: '正常', cfg: true, buy: true, sell: true, mode: 'some', peers: ['T003', 'T004'], remark: '这是一条备注信息', upd: '2026-12-03 10:21:25', op: 'admin' },
+    { id: 'T003', bal: 3.20, sysRate: 8, name: '租户3', status: '正常', cfg: true, buy: true, sell: false, mode: 'all', peers: [], remark: '', upd: '2026-11-28 16:02:11', op: 'admin' },
+    { id: 'T004', bal: -12.30, sysRate: 12, name: '租户4', status: '正常', cfg: true, buy: false, sell: true, mode: 'some', peers: ['T002'], remark: '', upd: '2026-11-30 09:47:03', op: 'admin' },
+    { id: 'T005', bal: 0, sysRate: null, name: '租户5', status: '正常', cfg: false, buy: false, sell: false, mode: 'all', peers: [], remark: '', upd: '', op: '' }
   ],
-  set: {}, draft: null, filter: { name: '', mode: '' }, of: { rt: '', pt: '', no: '', st: '' }, oPage: 1, modal: null, tpls: [{ id: 'TP1', kind: 'sell', name: '标准卖单模板', tiers: [['0', '100', '8.5'], ['100', '200', '7.1'], ['200', '799', '6'], ['799', '1999', '3.2'], ['1999', '20000', '1.8']].map(([lo, hi, r]) => ({ lo, hi, r })), upd: '2026-12-30 23:40:00', op: 'admin' }, { id: 'TP2', kind: 'buy', name: '标准买单模板', tiers: [['0', '100', '8.5'], ['100', '200', '7.1'], ['200', '799', '6'], ['799', '1999', '3.2'], ['1999', '20000', '1.8']].map(([lo, hi, r]) => ({ lo, hi, r })), upd: '2026-12-30 23:40:00', op: 'admin' }], lg: { from: '', to: '', tx: '', type: '', sub: '', page: 1 }, rp: { from: '2026-11-01', to: '2026-11-30', t: '', role: '', tab: 'tenant' }
+  set: {}, draft: null, filter: { name: '', mode: '' }, of: { rt: '', pt: '', no: '', st: '' }, oPage: 1, modal: null, ref: { buy: { tiers: [['0', '100', '8.5'], ['100', '200', '7.1'], ['200', '799', '6'], ['799', '1999', '3.2'], ['1999', '20000', '1.8']].map(([lo, hi, r]) => ({ lo, hi, r })), upd: '2026-12-31 22:10:00', op: 'admin' }, sell: { tiers: [['0', '100', '8.5'], ['100', '200', '7.1'], ['200', '799', '6'], ['799', '1999', '3.2'], ['1999', '20000', '1.8']].map(([lo, hi, r]) => ({ lo, hi, r })), upd: '2026-12-31 22:10:00', op: 'admin' } }, lg: { from: '', to: '', tx: '', type: '', sub: '', page: 1 }, rp: { from: '2026-11-01', to: '2026-11-30', t: '', role: '', tab: 'tenant' }
 };
 const T = (id) => S.tenants.find((t) => t.id === id);
 const tiers = (a) => a.map(([lo, hi, r]) => ({ lo: String(lo), hi: String(hi), r: String(r) }));
@@ -1144,10 +1113,10 @@ let toastT;
 const toast = (msg, bad) => { const l = $('#layer'); const el = document.createElement('div'); el.className = 'toast' + (bad ? ' bad' : ''); el.textContent = msg; document.querySelectorAll('.toast').forEach((x) => x.remove()); document.body.appendChild(el); clearTimeout(toastT); toastT = setTimeout(() => el.remove(), 2400); };
 
 /* ---------- navigation ---------- */
-const ADMIN_MENU = [['config', '跨租户撮合配置'], ['buy', '买单撮合设置'], ['sell', '卖单撮合设置'], ['tpl', '费率模板'], ['orders', '跨租户订单查询'], ['report', '跨租户撮合报表'], ['pool', '撮合池数据']];
+const ADMIN_MENU = [['config', '跨租户撮合配置'], ['buy', '买单撮合设置'], ['sell', '卖单撮合设置'], ['orders', '跨租户订单查询'], ['report', '跨租户撮合报表'], ['pool', '撮合池数据']];
 const TEN_TOP = ['首页', '商户订单', '提款撮合订单', '撮合客服', '运营分析', '风险管理', '商户管理', '统计报表', '供应商管理', '通道配置管理', 'TG群组管理'];
 function nav() {
-  if (S.view === 'admin') return `<nav><div class="brand">平台总后台</div><div style="padding:8px 0"><div class="mi grp">租户撮合管理</div>${ADMIN_MENU.map(([k, n]) => `<button class="mi sub${S.page.admin === k ? ' act' : ''}" data-go="${k}">${n}${k === 'tpl' || k === 'config' ? '<span class="chgb">V1.3</span>' : ''}</button>`).join('')}</div></nav>`;
+  if (S.view === 'admin') return `<nav><div class="brand">平台总后台</div><div style="padding:8px 0"><div class="mi grp">租户撮合管理</div>${ADMIN_MENU.map(([k, n]) => `<button class="mi sub${S.page.admin === k ? ' act' : ''}" data-go="${k}">${n}${k === 'config' ? '<span class="chgb">V1.4</span>' : ''}</button>`).join('')}</div></nav>`;
   const p = S.page.tenant;
   return `<nav class="tnav-wrap"><div class="brand">${esc(T(SELF).name)} · ${SELF}</div><div class="tnav">${TEN_TOP.map((n) => `<button class="mi${p === 'x:' + n ? ' act' : ''}" data-go="x:${n}">${n}<span class="hint">⌄</span></button>`).join('')}
     <div class="mi" style="color:var(--pri);cursor:default">撮合规则<span>⌃</span></div>
@@ -1174,13 +1143,13 @@ function pConfig() {
     <span>租户名称</span><input class="inp" id="fName" style="width:160px" placeholder="请输入" value="${esc(f.name)}">
     <span>撮合模式</span><select class="inp" id="fMode" style="width:130px"><option value="">请选择</option><option value="all"${f.mode === 'all' ? ' selected' : ''}>全部租户</option><option value="some"${f.mode === 'some' ? ' selected' : ''}>指定租户</option></select>
     <button class="btn pri" data-act="search">查询</button><button class="btn" data-act="reset">重置</button><span class="sp"></span>
-    <button class="btn" data-act="ranges">费率区间设置</button><button class="btn pri" data-act="add">新增</button></div>
-  <div class="scroll" style="padding-top:2px"><table><thead><tr><th>租户名称</th><th>租户标识</th><th>租户状态</th><th>平台授权${tip(TIPS.colAuth, 1)}</th><th>撮合模式</th><th>撮合租户</th><th>费率方式<span class="chgb">V1.3</span></th><th>卖单撮合系统费率${tip('租户卖单撮合系统费率：' + TIPS.sysFee + '只在该租户作为卖单方时生效。', 1)}</th><th>买单开关${tip(TIPS.colSw, 1)}</th><th>卖单开关</th><th>更新信息</th><th>操作</th></tr></thead><tbody>
+    <button class="btn" data-act="ranges">费率区间设置</button><button class="btn" data-act="refedit">参考费率<span class="chgb">V1.4</span></button><button class="btn pri" data-act="add">新增</button></div>
+  <div class="scroll" style="padding-top:2px"><table><thead><tr><th>租户名称</th><th>租户标识</th><th>租户状态</th><th>平台授权${tip(TIPS.colAuth, 1)}</th><th>撮合模式</th><th>撮合租户</th><th>卖单撮合系统费率${tip('租户卖单撮合系统费率：' + TIPS.sysFee + '只在该租户作为卖单方时生效。', 1)}</th><th>买单开关${tip(TIPS.colSw, 1)}</th><th>卖单开关</th><th>更新信息</th><th>操作</th></tr></thead><tbody>
   ${list.length ? list.map((t) => `<tr><td>${esc(t.name)}</td><td>${t.id}</td><td style="color:${t.status === '停用' ? 'var(--bad)' : 'inherit'}">${t.status}</td>
     <td>买单 ${t.buy ? '✓' : '—'}<br>卖单 ${t.sell ? '✓' : '—'}</td><td>${t.mode === 'all' ? '全部租户' : '指定租户'}</td>
-    <td>${t.mode === 'all' ? '全部' : t.peers.map((p) => esc(T(p).name)).join('<br>') || '—'}</td><td style="line-height:1.7">${['buy', 'sell'].map((k) => { const p = usesTpl(t.id, k); return `${KIND[k]}：${p ? `<span class="tag t-ing">${esc(p.name)}</span>` : '<span class="tag t-na">租户自定</span>'}`; }).join('<br>')}</td><td>${t.sysRate}%</td><td>${sw(t, 'buy')}</td><td>${sw(t, 'sell')}</td>
+    <td>${t.mode === 'all' ? '全部' : t.peers.map((p) => esc(T(p).name)).join('<br>') || '—'}</td><td>${t.sysRate}%</td><td>${sw(t, 'buy')}</td><td>${sw(t, 'sell')}</td>
     <td class="hint" style="color:var(--mute)">${t.upd}<br>操作人：${esc(t.op)}</td>
-    <td><button class="lnk" data-edit="${t.id}">编辑</button>　<button class="lnk" data-set="buy:${t.id}">买单设置</button>　<button class="lnk" data-set="sell:${t.id}">卖单设置</button>　<button class="lnk red" data-del="${t.id}">删除</button></td></tr>`).join('') : `<tr><td colspan="12" class="empty">没有符合条件的租户</td></tr>`}
+    <td><button class="lnk" data-edit="${t.id}">编辑</button>　<button class="lnk" data-set="buy:${t.id}">买单设置</button>　<button class="lnk" data-set="sell:${t.id}">卖单设置</button>　<button class="lnk red" data-del="${t.id}">删除</button></td></tr>`).join('') : `<tr><td colspan="11" class="empty">没有符合条件的租户</td></tr>`}
   </tbody></table></div></div>`;
 }
 
@@ -1193,7 +1162,7 @@ function getDraft(kind) {
   return S.draft;
 }
 function pSettings(kind) {
-  const adm = S.view === 'admin', d = getDraft(kind), t = T(d.id), auth = t.cfg && t[kind], src = S.set[d.id][kind], [mn, mx] = S.ranges[kind], tp = usesTpl(d.id, kind);
+  const adm = S.view === 'admin', d = getDraft(kind), t = T(d.id), auth = t.cfg && t[kind], src = S.set[d.id][kind], [mn, mx] = S.ranges[kind];
   const authed = S.tenants.filter((x) => x.cfg && x[kind]);
   const pickList = authed.some((x) => x.id === S.pick) ? authed : [T(S.pick), ...authed];
   return `<div class="crumb">${adm ? '租户撮合管理' : '撮合规则'} / ${KIND[kind]}撮合设置</div>
@@ -1205,11 +1174,7 @@ function pSettings(kind) {
     <div class="row"><span style="width:150px;color:var(--sub)">允许${KIND[kind]}外部撮合${tip(TIPS[kind + 'Sw'], 1)}</span>
       <button class="sw${d.on && auth ? ' on' : ''}" id="sw" aria-label="允许${KIND[kind]}外部撮合" ${auth ? '' : 'disabled'}></button><span>${d.on && auth ? '开' : '关'}</span>
       ${d.on !== src.on ? '<span class="tag t-warn">未保存</span>' : ''}</div></div>
-  ${tp ? `<div class="card"><div class="row" style="margin-bottom:12px"><div class="h" style="margin:0">金额段费率</div><span class="tag t-ing">平台模板：${esc(tp.name)}</span><span class="chgb">V1.3</span><span class="sp"></span><span class="hint">${adm ? '该租户使用平台模板，费率在「费率模板」里修改' : '平台已为本租户设定费率，只读，如需调整请联系平台'}</span></div>
-    <div class="scroll"><table><thead><tr><th style="width:60px">序号</th><th>订单金额（元）${tip(TIPS.amount, 1)}</th><th>费率（%）</th><th>示例</th></tr></thead><tbody>
-    ${tp.tiers.map((x, i) => `<tr><td>${i + 1}</td><td>${fmt(x.lo)} ~ ${fmt(x.hi)}</td><td>${(+x.r).toFixed(2)}%</td><td class="hint">${exText(kind, x, t.sysRate)}</td></tr>`).join('')}
-    </tbody></table></div>
-    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="tcancel">取消修改</button><button class="btn pri" data-act="tsave">保存</button></div></div>` : `<div class="card"><div class="row" style="margin-bottom:12px"><div class="h" style="margin:0">金额段费率${tip(TIPS[kind + 'Tier'], 1)}</div><span class="sp"></span><span>平台费率区间：<b>${mn.toFixed(2)}% ~ ${mx.toFixed(2)}%</b></span>${tip(TIPS.range, 1)}</div>
+  <div class="card"><div class="row" style="margin-bottom:12px"><div class="h" style="margin:0">金额段费率${tip(TIPS[kind + 'Tier'], 1)}</div><button class="btn" data-refview="${kind}" style="margin-left:10px">参考费率</button><span class="chgb">V1.4</span><span class="sp"></span><span>平台费率区间：<b>${mn.toFixed(2)}% ~ ${mx.toFixed(2)}%</b></span>${tip(TIPS.range, 1)}</div>
     <div class="scroll"><table><thead><tr><th style="width:60px">序号</th><th>订单金额（元）${tip(TIPS.amount, 1)}</th><th>费率（%）</th><th>示例</th><th>操作</th></tr></thead><tbody>
     ${d.tiers.length ? d.tiers.map((x, i) => { const e = d.errs[i] || {}; const ok = +x.hi > 0 && x.r !== '' && !isNaN(+x.r);
       return `<tr class="${Object.keys(e).length ? 'hl' : ''}"><td>${i + 1}</td>
@@ -1220,7 +1185,7 @@ function pSettings(kind) {
     </tbody></table></div>
     <div class="row" style="margin-top:12px"><button class="btn" data-act="tadd">+ 添加金额段</button><span class="hint">保存时校验：金额段首尾相连、不重叠；费率在平台区间内。</span></div>
     ${d.msgs.length ? `<div class="errbox" style="margin-top:12px">${d.msgs.map(esc).join('<br>')}</div>` : ''}
-    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="tcancel">取消修改</button><button class="btn pri" data-act="tsave">保存</button></div></div>`}
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="tcancel">取消修改</button><button class="btn pri" data-act="tsave">保存</button></div></div>
   <div class="card"><div class="h">修改记录${tip(TIPS.log, 1)}</div>
     <div class="scroll"><table><thead><tr><th style="width:170px">时间</th><th style="width:160px">操作人</th><th>修改内容</th></tr></thead><tbody>
     ${src.logs.length ? src.logs.map((l) => `<tr><td>${l.t}</td><td>${esc(l.u)}</td><td style="white-space:normal">${esc(l.c)}</td></tr>`).join('') : '<tr><td colspan="3" class="empty" style="padding:24px">暂无修改记录</td></tr>'}
@@ -1333,9 +1298,9 @@ function pTReport() {
   let body;
   if (tab === 'day') body = `<table style="font-size:12px"><thead><tr><th>日期</th>${sd.sell ? '<th class="num">卖单笔数</th><th class="num">手续费收入</th><th class="num">系统费</th>' : ''}${sd.buy ? '<th class="num">买单笔数</th><th class="num">手续费支出</th>' : ''}<th class="num">本金净额</th><th class="num">跨租户净变动</th></tr></thead><tbody>${dailyRows(all, SELF, sd)}</tbody></table>`;
   else { const rows = all.slice().sort((x, y) => y.c.localeCompare(x.c));
-    body = `<table style="font-size:12px"><thead><tr><th>撮合单号</th><th>结清时间</th><th>己方角色</th><th>对方租户</th><th class="num">成交金额</th><th class="num">卖单费率</th><th class="num">手续费</th><th class="num">系统费率</th><th class="num">系统费</th><th class="num">己方净额${tip('卖单方：−本金 + 手续费 − 系统费；买单方：+本金 − 手续费。只算已结清订单。', 1)}</th><th>状态</th></tr></thead><tbody>
+    body = `<table style="font-size:12px"><thead><tr><th>撮合单号</th><th>结清时间</th><th>己方角色</th><th>撮合来源<span class="chgb">V1.4</span>${tip('不展示对方租户，跨租户撮合的订单统一显示「外部撮合」。', 1)}</th><th class="num">成交金额</th><th class="num">卖单费率</th><th class="num">手续费</th><th class="num">系统费率</th><th class="num">系统费</th><th class="num">己方净额${tip('卖单方：−本金 + 手续费 − 系统费；买单方：+本金 − 手续费。只算已结清订单。', 1)}</th><th>状态</th></tr></thead><tbody>
     ${rows.map((o) => { const sell = o.rt === SELF, done = o.st === DONE, net = done ? (sell ? -o.amt + o.fee - o.sys : o.amt - o.fee) : null;
-      return `<tr><td>${o.no}</td><td>${done ? o.c : '—'}</td><td>${sell ? '卖单（代付）' : '买单（代收）'}</td><td>${sell ? o.pt : o.rt}</td><td class="num">${money(o.amt)}</td><td class="num">${o.rate.toFixed(2)}%</td><td class="num">${sell ? '+' : '−'}${money(o.fee)}</td><td class="num">${sell ? o.sysPct + '%' : '—'}</td><td class="num">${sell ? money(o.sys) : '—'}</td><td class="num" style="font-weight:600">${net == null ? '—' : money(net)}</td><td><span class="tag ${o.sc}">${o.st}</span></td></tr>`; }).join('') || '<tr><td colspan="11" class="empty">所选时间内没有数据</td></tr>'}</tbody></table>`; }
+      return `<tr><td>${o.no}</td><td>${done ? o.c : '—'}</td><td>${sell ? '卖单（代付）' : '买单（代收）'}</td><td>外部撮合</td><td class="num">${money(o.amt)}</td><td class="num">${o.rate.toFixed(2)}%</td><td class="num">${sell ? '+' : '−'}${money(o.fee)}</td><td class="num">${sell ? o.sysPct + '%' : '—'}</td><td class="num">${sell ? money(o.sys) : '—'}</td><td class="num" style="font-weight:600">${net == null ? '—' : money(net)}</td><td><span class="tag ${o.sc}">${o.st}</span></td></tr>`; }).join('') || '<tr><td colspan="11" class="empty">所选时间内没有数据</td></tr>'}</tbody></table>`; }
   return `<div class="crumb">撮合规则 / 外部撮合报表　<span class="hint">本租户已开通：${[T(SELF).sell && '卖单', T(SELF).buy && '买单'].filter(Boolean).join('、') || '无'}。只开通一方时，报表只显示这一方的卡片和列。</span></div>${rpFilter(0, sd)}
   <div class="kpis">${sd.sell ? kpi('作为卖单方', `${g.sc} <small style="font-size:13px;font-weight:400">笔</small> · ${money(g.out)}`, `手续费收入 ${money(g.feeIn)}　系统费 ${money(g.sys)}　实收 ${money(g.feeIn - g.sys)}`) : ''}
     ${sd.buy ? kpi('作为买单方', `${g.bc} <small style="font-size:13px;font-weight:400">笔</small> · ${money(g.inP)}`, `手续费支出 ${money(g.feeOut)}`) : ''}
@@ -1343,7 +1308,7 @@ function pTReport() {
     ${kpi('处理中', `${ing.length} <small style="font-size:13px;font-weight:400">笔</small> · ${money(sumBy(ing, (o) => o.amt))}`, '预扣中、未结清', 'var(--warn)')}</div>
   <div class="card" style="padding:0"><div class="tabs">${[['day', '按日汇总'], ['list', '订单明细']].map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-rtab="${k}">${n}</button>`).join('')}</div>
     <div class="scroll" style="padding:14px 20px">${body}</div></div>
-  <div class="hint">对方只显示租户编号。系统费在审核通过时已从余额实时扣除，与平台结算时只需核对「系统费」和「跨租户净变动」两个数，不需要另外打款。</div>`;
+  <div class="hint">不展示对方租户，撮合来源统一显示「外部撮合」。系统费在审核通过时已从余额实时扣除，与平台结算时只需核对「系统费」和「跨租户净变动」两个数，不需要另外打款。</div>`;
 }
 
 /* ---------- V1.2 租户账户余额账变 ---------- */
@@ -1387,44 +1352,29 @@ function pLedger() {
   <div class="hint">与总后台「租户账变」页面一致，只能查本租户的账变，不显示租户信息列，也不提供租户筛选。最新一条的交易后余额 = 顶部账户余额。</div>`;
 }
 
-/* ---------- V1.2 费率模板 ---------- */
-const tplOf = (id) => S.tpls.find((x) => x.id === id);
-const usesTpl = (id, kind) => { const f = T(id).fee[kind]; return f.mode === 'tpl' && tplOf(f.tpl) && tplOf(f.tpl).kind === kind ? tplOf(f.tpl) : null; };
-const tierTxt = (a) => a.map((x) => `${fmt(x.lo)}~${fmt(x.hi)}：${(+x.r).toFixed(2)}%`).join('；');
-function pTpl() {
-  return `<div class="crumb">租户撮合管理 / 费率模板<span class="chgb">V1.3</span></div>
-  <div class="card"><div class="row" style="margin-bottom:14px"><span class="hint">平台定好的金额区间费率。买单模板和卖单模板分开设置，金额段可以不一样。在「跨租户撮合配置」里给租户的买单、卖单分别选择「使用平台模板」后，对应一侧按模板费率撮合，租户后台只读。</span><span class="sp"></span><button class="btn pri" data-act="tpladd">新增模板</button></div>
-  <div class="scroll"><table><thead><tr><th>模板名称</th><th>类型</th><th>金额区间费率</th><th>使用租户</th><th>更新信息</th><th>操作</th></tr></thead><tbody>
-  ${S.tpls.map((p) => { const users = S.tenants.filter((t) => t.cfg && t.fee[p.kind].mode === 'tpl' && t.fee[p.kind].tpl === p.id);
-    return `<tr><td style="font-weight:500">${esc(p.name)}</td><td><span class="tag ${p.kind === 'buy' ? 't-warn' : 't-ing'}">${KIND[p.kind]}模板</span></td><td style="white-space:normal;line-height:1.7">${p.tiers.map((x) => `${fmt(x.lo)} ~ ${fmt(x.hi)} 元：<b>${(+x.r).toFixed(2)}%</b>`).join('<br>')}</td>
-    <td>${users.map((t) => esc(t.name) + ' / ' + t.id).join('<br>') || '<span class="hint">—</span>'}</td><td class="hint" style="color:var(--mute)">${p.upd}<br>操作人：${esc(p.op)}</td>
-    <td><button class="lnk" data-tpledit="${p.id}">编辑</button>　<button class="lnk red" data-tpldel="${p.id}" ${users.length ? 'disabled title="有租户在使用，不能删除"' : ''}>删除</button></td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">还没有模板</td></tr>'}
-  </tbody></table></div></div>`;
-}
-function mTpl(m) {
-  const f = m.f;
-  return `<div class="dlg" style="width:640px"><div class="dlg-h">费率模板 · ${m.id ? '编辑' : '新增'}<button class="x" data-close aria-label="关闭">✕</button></div><div class="dlg-b">
-    <div class="row"><span class="k">模板类型</span>${m.used ? `<span class="tag ${f.kind === 'buy' ? 't-warn' : 't-ing'}">${KIND[f.kind]}模板</span><span class="hint">已有租户在使用，不能改类型</span>` : `<label><input type="radio" name="tpK" value="buy" ${f.kind === 'buy' ? 'checked' : ''}> 买单模板</label><label><input type="radio" name="tpK" value="sell" ${f.kind === 'sell' ? 'checked' : ''}> 卖单模板</label>`}${tip('买单模板：作为买单费率，表示买单方最多愿意付的费率。卖单模板：作为卖单费率，成交后买单方按它支付手续费。')}</div>
-    <div class="row"><span class="k">模板名称</span><input class="inp${m.errK === 'name' ? ' err' : ''}" id="tpN" style="width:260px" value="${esc(f.name)}"></div>
-    <table><thead><tr><th style="width:50px">序号</th><th>订单金额（元）${tip('左开右闭：0 ~ 100 表示大于 0 且不超过 100。金额段要首尾相连，超出最后一段的订单不参与跨租户撮合。')}</th><th>费率（%）</th><th>操作</th></tr></thead><tbody>
-    ${f.tiers.map((x, i) => `<tr class="${(m.errRows || []).includes(i) ? 'hl' : ''}"><td>${i + 1}</td><td><input class="inp" data-tp="${i}" data-f="lo" style="width:100px" value="${esc(x.lo)}" inputmode="decimal"> ~ <input class="inp" data-tp="${i}" data-f="hi" style="width:100px" value="${esc(x.hi)}" inputmode="decimal"></td><td><input class="inp" data-tp="${i}" data-f="r" style="width:80px" value="${esc(x.r)}" inputmode="decimal"> %</td><td><button class="lnk red" data-tprm="${i}">删除</button></td></tr>`).join('')}
+/* ---------- V1.4 参考费率 ---------- */
+function mRef(m) {
+  const edit = m.edit, k = m.kind, a = m.f[k];
+  return `<div class="dlg" style="width:620px"><div class="dlg-h">${edit ? '参考费率 · 编辑' : `参考费率（${KIND[k]}）`}<button class="x" data-close aria-label="关闭">✕</button></div><div class="dlg-b">
+    <div class="hint" style="line-height:1.7">${edit ? '平台给所有租户的通用参考费率，买单、卖单分开设置。租户在「买单 / 卖单撮合设置」里点「参考费率」查看对应的一套，不影响任何租户的实际费率和撮合。' : `这是平台提供的${KIND[k]}参考费率，仅供设置费率时参考，不会改变你的费率。实际撮合按你自己设置的金额段费率。`}</div>
+    ${edit ? `<div class="tabs" style="margin:0">${['buy', 'sell'].map((x) => `<button class="${x === k ? 'on' : ''}" data-rfk="${x}">${KIND[x]}参考费率${(m.errKinds || []).includes(x) ? ' <span style="color:var(--bad)">●</span>' : ''}</button>`).join('')}</div>` : ''}
+    <table><thead><tr><th style="width:50px">序号</th><th>订单金额（元）${tip(TIPS.amount)}</th><th>参考费率（%）</th>${edit ? '<th>操作</th>' : ''}</tr></thead><tbody>
+    ${a.map((x, i) => edit ? `<tr class="${((m.errRows || {})[k] || []).includes(i) ? 'hl' : ''}"><td>${i + 1}</td><td><input class="inp" data-rf="${i}" data-f="lo" style="width:100px" value="${esc(x.lo)}" inputmode="decimal"> ~ <input class="inp" data-rf="${i}" data-f="hi" style="width:100px" value="${esc(x.hi)}" inputmode="decimal"></td><td><input class="inp" data-rf="${i}" data-f="r" style="width:80px" value="${esc(x.r)}" inputmode="decimal"> %</td><td><button class="lnk red" data-rfrm="${i}">删除</button></td></tr>`
+      : `<tr><td>${i + 1}</td><td>${fmt(x.lo)} ~ ${fmt(x.hi)}</td><td>${(+x.r).toFixed(2)}%</td></tr>`).join('') || `<tr><td colspan="${edit ? 4 : 3}" class="empty">平台暂未设置${KIND[k]}参考费率</td></tr>`}
     </tbody></table>
-    <div class="row"><button class="btn" data-act="tpadd">+ 添加金额段</button><span class="hint">${KIND[f.kind]}模板的费率作为${KIND[f.kind]}费率；修改后只对新撮合的订单生效。</span></div>
+    ${edit ? '<div class="row"><button class="btn" data-act="rfadd">+ 添加金额段</button><span class="hint">买单、卖单的金额段可以不一样。</span></div>' : `<div class="hint">更新时间：${S.ref[k].upd}</div>`}
     ${m.err ? `<div class="errbox">${esc(m.err)}</div>` : ''}
-  </div><div class="dlg-f"><button class="btn" data-close>取消</button><button class="btn pri" data-act="tpsave">保存</button></div></div>`;
+  </div><div class="dlg-f">${edit ? '<button class="btn" data-close>取消</button><button class="btn pri" data-act="rfsave">保存</button>' : '<button class="btn pri" data-close>知道了</button>'}</div></div>`;
 }
-function readTpl() { const m = S.modal; if (!m || m.type !== 'tpl') return; m.f.name = $('#tpN').value.trim(); const k = document.querySelector('input[name=tpK]:checked'); if (k) m.f.kind = k.value; document.querySelectorAll('[data-tp]').forEach((el) => { m.f.tiers[+el.dataset.tp][el.dataset.f] = el.value.trim(); }); }
-function saveTpl() {
-  readTpl(); const m = S.modal, f = m.f, bad = []; m.err = ''; m.errK = ''; m.errRows = [];
-  if (!f.name) return (m.err = '请填写模板名称', m.errK = 'name', render());
-  if (S.tpls.some((p) => p.name === f.name && p.id !== m.id)) return (m.err = '模板名称已存在', m.errK = 'name', render());
-  if (!f.tiers.length) return (m.err = '至少添加一个金额段', render());
-  f.tiers.forEach((x, i) => { const lo = +x.lo, hi = +x.hi, r = +x.r;
-    if ([x.lo, x.hi, x.r].some((v) => v === '' || isNaN(+v)) || lo < 0 || hi <= lo || r <= 0 || r > 100 || (i > 0 && lo !== +f.tiers[i - 1].hi)) bad.push(i); });
-  if (bad.length) return (m.errRows = bad, m.err = `第 ${bad.map((i) => i + 1).join('、')} 行有误：金额需大于起始金额、与上一行结束金额相连，费率填 0 ~ 100 之间的数字`, render());
-  const rec = { kind: f.kind, name: f.name, tiers: f.tiers.map((x) => ({ ...x })), upd: now(), op: 'admin' };
-  if (m.id) Object.assign(tplOf(m.id), rec); else S.tpls.push({ id: 'TP' + (S.tpls.length + 1) + Date.now() % 1000, ...rec });
-  S.modal = null; S.draft = null; render(); toast(m.id ? '模板已保存，使用该模板的租户立即生效（只对新订单）' : '模板已新增');
+function readRef() { const m = S.modal; if (!m || m.type !== 'ref' || !m.edit) return; document.querySelectorAll('[data-rf]').forEach((el) => { m.f[m.kind][+el.dataset.rf][el.dataset.f] = el.value.trim(); }); }
+function saveRef() {
+  readRef(); const m = S.modal; m.err = ''; m.errRows = {}; m.errKinds = []; const msgs = [];
+  ['buy', 'sell'].forEach((k) => { const a = m.f[k], bad = [];
+    a.forEach((x, i) => { const lo = +x.lo, hi = +x.hi, r = +x.r; if ([x.lo, x.hi, x.r].some((v) => v === '' || isNaN(+v)) || lo < 0 || hi <= lo || r <= 0 || r > 100 || (i > 0 && lo !== +a[i - 1].hi)) bad.push(i); });
+    if (bad.length) { m.errRows[k] = bad; m.errKinds.push(k); msgs.push(`${KIND[k]}第 ${bad.map((i) => i + 1).join('、')} 行`); } });
+  if (msgs.length) { m.err = `${msgs.join('；')}有误：结束金额需大于起始金额、与上一行结束金额相连，费率填 0 ~ 100 之间的数字`; if (!m.errKinds.includes(m.kind)) m.kind = m.errKinds[0]; return render(); }
+  const t = now(); ['buy', 'sell'].forEach((k) => { const a = m.f[k].map((x) => ({ ...x })); if (JSON.stringify(a) !== JSON.stringify(S.ref[k].tiers)) S.ref[k] = { tiers: a, upd: t, op: 'admin' }; });
+  S.modal = null; render(); toast('参考费率已保存，租户可在撮合设置里查看');
 }
 
 /* ---------- 撮合池数据 ---------- */
@@ -1493,8 +1443,7 @@ function mEdit(m) {
     <div class="row"><span class="k">跨租户撮合</span><label><input type="checkbox" id="eB" ${m.f.buy ? 'checked' : ''}> 允许跨租户挂支付单（买单）</label>${tip(TIPS.authBuy)}<label><input type="checkbox" id="eS" ${m.f.sell ? 'checked' : ''}> 允许跨租户挂代付单（卖单）</label>${tip(TIPS.authSell)}</div>
     <div class="row"><span class="k">撮合模式${tip(TIPS.mode)}</span><label><input type="radio" name="em" value="all" ${m.f.mode === 'all' ? 'checked' : ''}> 全部租户</label><label><input type="radio" name="em" value="some" ${m.f.mode === 'some' ? 'checked' : ''}> 指定租户</label></div>
     ${m.f.mode === 'some' ? `<div class="row" style="align-items:flex-start"><span class="k" style="padding-top:8px">指定租户</span><div class="chk">${others.length ? others.map((t) => `<label><input type="checkbox" class="eP" value="${t.id}" ${m.f.peers.includes(t.id) ? 'checked' : ''}> ${esc(t.name)} / ${t.id}</label>`).join('') : '<span class="hint">暂无其他开通的租户</span>'}</div></div>` : ''}
-${['buy', 'sell'].map((k) => { const fk = m.f.fee[k], list = S.tpls.filter((p) => p.kind === k); return `    <div class="row chg" style="padding:6px 0"><span class="k">${k === 'buy' ? '<span class="chgb" style="margin:0 4px 0 0">V1.3</span>' : ''}${KIND[k]}费率方式${tip(`使用平台模板：${KIND[k]}按所选${KIND[k]}模板的金额区间费率撮合，租户后台只读，只有平台能改。租户自定：租户在「${KIND[k]}撮合设置」里自己设金额段费率，只能在平台费率区间内。`)}</span><label><input type="radio" name="efm_${k}" value="tpl" ${fk.mode === 'tpl' ? 'checked' : ''} ${list.length ? '' : 'disabled'}> 使用平台模板</label>${fk.mode === 'tpl' ? `<select class="inp" id="eTpl_${k}" style="width:150px">${list.map((p) => `<option value="${p.id}"${p.id === fk.tpl ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : ''}<label><input type="radio" name="efm_${k}" value="self" ${fk.mode !== 'tpl' ? 'checked' : ''}> 租户自定（在平台费率区间内）</label></div>
-`; }).join('')}    <div class="row"><span class="k">租户卖单撮合系统费率${tip(TIPS.sysFee)}</span><input class="inp${m.errK === 'sys' ? ' err' : ''}" id="eSys" style="width:90px" value="${esc(m.f.sys ?? '')}" inputmode="decimal"> %<span class="hint">例：卖单实收手续费 20.00，费率 10%，扣除 2.00</span></div>
+    <div class="row"><span class="k"></span><span class="hint">金额段费率在「买单撮合设置」「卖单撮合设置」里配置，平台和租户都可以改。</span></div>    <div class="row"><span class="k">租户卖单撮合系统费率${tip(TIPS.sysFee)}</span><input class="inp${m.errK === 'sys' ? ' err' : ''}" id="eSys" style="width:90px" value="${esc(m.f.sys ?? '')}" inputmode="decimal"> %<span class="hint">例：卖单实收手续费 20.00，费率 10%，扣除 2.00</span></div>
     <div class="row"><span class="k">备注</span><input class="inp" id="eR" style="width:300px" value="${esc(m.f.remark)}"></div>
     <div class="row"><span class="k" style="color:var(--bad)">* Google验证码</span><input class="inp" id="eG" style="width:300px" placeholder="请输入 6 位验证码" inputmode="numeric" value="${esc(m.f.g || '')}"></div>
     ${m.err ? `<div class="errbox">${esc(m.err)}</div>` : ''}
@@ -1547,13 +1496,13 @@ function mOrder(m) {
 /* ---------- render ---------- */
 function render() {
   $('#vAdmin').classList.toggle('on', S.view === 'admin'); $('#vTenant').classList.toggle('on', S.view === 'tenant'); $('#vDoc').classList.toggle('on', S.view === 'doc');
-  if (S.view === 'doc') { $('#vNote').textContent = '跨租户撮合 需求说明书 V1.3 · 左侧目录点击跳转'; const tpl = $('#specTpl').content; const hs = [...tpl.querySelectorAll('h2,h3')]; $('#app').innerHTML = `<nav class="toc"><div class="brand">需求说明书</div><div style="padding:8px 0">${hs.map((h) => { const txt = [...h.childNodes].filter((n) => !(n.classList && n.classList.contains('chgb'))).map((n) => n.textContent).join(''); let el = h.nextElementSibling, vs = new Set(); const grab = (n) => n.querySelectorAll('.chgb').forEach((x) => vs.add('V1.3')); grab(h); const hv = 'V1.3'; while (el && !/^H[23]$/.test(el.tagName)) { if (!el.matches('.chgbox')) { grab(el); if (el.matches('.chg') && !el.querySelector('.chgb')) vs.add(hv); } el = el.nextElementSibling; } return `<button class="mi${h.tagName === 'H3' ? ' sub' : ''}" data-toc="${h.id}">${esc(txt)}${[...vs].sort().map((v) => `<span class="chgb">${v}</span>`).join('')}</button>`; }).join('')}</div></nav><main></main>`; $('#app main').appendChild(tpl.cloneNode(true)); $('#layer').innerHTML = ''; return; }
+  if (S.view === 'doc') { $('#vNote').textContent = '跨租户撮合 需求说明书 V1.4 · 左侧目录点击跳转'; const tpl = $('#specTpl').content; const hs = [...tpl.querySelectorAll('h2,h3')]; $('#app').innerHTML = `<nav class="toc"><div class="brand">需求说明书</div><div style="padding:8px 0">${hs.map((h) => { const txt = [...h.childNodes].filter((n) => !(n.classList && n.classList.contains('chgb'))).map((n) => n.textContent).join(''); let el = h.nextElementSibling, vs = new Set(); const grab = (n) => n.querySelectorAll('.chgb').forEach((x) => vs.add('V1.4')); grab(h); const hv = 'V1.4'; while (el && !/^H[23]$/.test(el.tagName)) { if (!el.matches('.chgbox')) { grab(el); if (el.matches('.chg') && !el.querySelector('.chgb')) vs.add(hv); } el = el.nextElementSibling; } return `<button class="mi${h.tagName === 'H3' ? ' sub' : ''}" data-toc="${h.id}">${esc(txt)}${[...vs].sort().map((v) => `<span class="chgb">${v}</span>`).join('')}</button>`; }).join('')}</div></nav><main></main>`; $('#app main').appendChild(tpl.cloneNode(true)); $('#layer').innerHTML = ''; return; }
     $('#vNote').textContent = S.view === 'admin' ? '当前：平台账号 admin' : '当前：租户2（T002）账号 brady123　· 买单 / 卖单撮合设置与总后台共用同一页面';
   const p = S.page[S.view];
-  const body = p === 'config' ? pConfig() : p === 'buy' || p === 'sell' ? pSettings(p) : p === 'orders' ? pOrders() : p === 'pool' ? pPool() : p === 'report' ? pReport() : p === 'tpl' ? pTpl() : p === 'trep' ? pTReport() : p === 'tledger' ? pLedger() : pPlace(p.slice(2));
+  const body = p === 'config' ? pConfig() : p === 'buy' || p === 'sell' ? pSettings(p) : p === 'orders' ? pOrders() : p === 'pool' ? pPool() : p === 'report' ? pReport() :  p === 'trep' ? pTReport() : p === 'tledger' ? pLedger() : pPlace(p.slice(2));
   $('#app').innerHTML = nav() + `<main>${S.view === 'tenant' ? tenantBar() : ''}${body}</main>`;
   const m = S.modal;
-  $('#layer').innerHTML = m ? `<div class="mask" data-mask>${m.type === 'edit' ? mEdit(m) : m.type === 'ranges' ? mRanges(m) : m.type === 'tpl' ? mTpl(m) : m.type === 'del' ? mDel(m) : mOrder(m)}</div>` : '';
+  $('#layer').innerHTML = m ? `<div class="mask" data-mask>${m.type === 'edit' ? mEdit(m) : m.type === 'ranges' ? mRanges(m) : m.type === 'ref' ? mRef(m) : m.type === 'del' ? mDel(m) : mOrder(m)}</div>` : '';
 }
 const open = (m) => { S.modal = m; render(); };
 const close = () => { S.modal = null; render(); };
@@ -1566,7 +1515,7 @@ function readEdit() {
   const r = document.querySelector('input[name=em]:checked'); if (r) m.f.mode = r.value;
   if (m.f.mode === 'some' && document.querySelector('.eP')) m.f.peers = [...document.querySelectorAll('.eP:checked')].map((x) => x.value);
   m.f.remark = $('#eR').value; m.f.g = $('#eG').value; m.f.sys = $('#eSys').value;
-  ['buy', 'sell'].forEach((k) => { const fm = document.querySelector(`input[name=efm_${k}]:checked`); if (fm) m.f.fee[k].mode = fm.value; const tp = $(`#eTpl_${k}`); if (tp) m.f.fee[k].tpl = tp.value; if (m.f.fee[k].mode === 'tpl' && !tplOf(m.f.fee[k].tpl)) m.f.fee[k].tpl = (S.tpls.find((p) => p.kind === k) || {}).id || ''; });
+  
 }
 function saveEdit() {
   readEdit(); const m = S.modal, f = m.f;
@@ -1575,7 +1524,7 @@ function saveEdit() {
   m.errK = '';
   if (f.sys === '' || f.sys == null || isNaN(+f.sys) || +f.sys < 0 || +f.sys > 100) return (m.err = '租户卖单撮合系统费率：请填写 0 ~ 100 之间的数字', m.errK = 'sys', render());
   if (!/^\d{6}$/.test(f.g || '')) return (m.err = '请输入 6 位 Google 验证码', render());
-  const t = T(f.id); Object.assign(t, { cfg: true, buy: f.buy, sell: f.sell, mode: f.mode, peers: f.mode === 'some' ? f.peers : [], remark: f.remark, sysRate: +f.sys, fee: { buy: { ...f.fee.buy }, sell: { ...f.fee.sell } }, upd: now(), op: 'admin' }); S.draft = null;
+  const t = T(f.id); Object.assign(t, { cfg: true, buy: f.buy, sell: f.sell, mode: f.mode, peers: f.mode === 'some' ? f.peers : [], remark: f.remark, sysRate: +f.sys, upd: now(), op: 'admin' }); S.draft = null;
   S.modal = null; render(); toast(m.id ? '已保存，立即生效' : '已新增');
 }
 function saveRanges() {
@@ -1601,7 +1550,7 @@ function validate(d) {
 }
 function saveTiers() {
   const d = S.draft, src = S.set[d.id][d.kind];
-  if (!usesTpl(d.id, d.kind) && !validate(d)) { render(); return toast('保存失败，请修改标红的内容', true); }
+  if (!validate(d)) { render(); return toast('保存失败，请修改标红的内容', true); }
   const ch = [];
   if (d.on !== src.on) ch.push(`允许${KIND[d.kind]}外部撮合 ${src.on ? '开' : '关'} → ${d.on ? '开' : '关'}`);
   const str = (a) => a.map((x) => `${fmt(x.lo)} ~ ${fmt(x.hi)}：${(+x.r).toFixed(2)}%`).join('；');
@@ -1620,10 +1569,10 @@ document.addEventListener('click', (e) => {
   if (el.id === 'vAdmin' || el.id === 'vTenant' || el.id === 'vDoc') { S.view = el.id === 'vAdmin' ? 'admin' : el.id === 'vTenant' ? 'tenant' : 'doc'; window.scrollTo(0, 0); S.draft = null; S.modal = null; if (S.view === 'admin' && S.page.admin === 'pool') schedPool(); else stopPool(); return render(); }
   if (ds.go) return go(ds.go);
   if ('close' in ds) return close();
-  if (ds.tpledit) { const p = tplOf(ds.tpledit); return open({ type: 'tpl', id: p.id, used: S.tenants.some((t) => t.cfg && t.fee[p.kind].mode === 'tpl' && t.fee[p.kind].tpl === p.id), f: { kind: p.kind, name: p.name, tiers: p.tiers.map((x) => ({ ...x })) } }); }
-  if (ds.tpldel) { const p = tplOf(ds.tpldel); S.tpls = S.tpls.filter((x) => x !== p); render(); return toast('模板已删除'); }
-  if (ds.tprm) { readTpl(); S.modal.f.tiers.splice(+ds.tprm, 1); return render(); }
-  if (ds.edit) { const t = T(ds.edit); return open({ type: 'edit', id: t.id, f: { id: t.id, buy: t.buy, sell: t.sell, mode: t.mode, peers: [...t.peers], remark: t.remark, sys: String(t.sysRate), fee: { buy: { ...t.fee.buy }, sell: { ...t.fee.sell } } } }); }
+  if (ds.rfrm) { readRef(); S.modal.f[S.modal.kind].splice(+ds.rfrm, 1); return render(); }
+  if (ds.rfk) { readRef(); S.modal.kind = ds.rfk; return render(); }
+  if (ds.refview) { const k = ds.refview; return open({ type: 'ref', edit: false, kind: k, f: { [k]: S.ref[k].tiers } }); }
+  if (ds.edit) { const t = T(ds.edit); return open({ type: 'edit', id: t.id, f: { id: t.id, buy: t.buy, sell: t.sell, mode: t.mode, peers: [...t.peers], remark: t.remark, sys: String(t.sysRate) } }); }
   if (ds.del) return open({ type: 'del', id: ds.del });
   if (ds.set) { const [k, id] = ds.set.split(':'); S.pick = id; S.draft = null; S.page.admin = k; return render(); }
   if (ds.tdel) { S.draft.tiers.splice(+ds.tdel, 1); S.draft.errs = {}; S.draft.msgs = []; S.draft.dirty = true; return render(); }
@@ -1638,7 +1587,7 @@ document.addEventListener('click', (e) => {
     case 'search': S.filter = { name: $('#fName').value.trim(), mode: $('#fMode').value }; return render();
     case 'reset': S.filter = { name: '', mode: '' }; return render();
     case 'ranges': return open({ type: 'ranges', f: { buy: S.ranges.buy.map((v) => v.toFixed(2)), sell: S.ranges.sell.map((v) => v.toFixed(2)) } });
-    case 'add': { const c = S.tenants.find((t) => !t.cfg); return open({ type: 'edit', id: null, f: { id: c ? c.id : '', buy: true, sell: true, mode: 'all', peers: [], remark: '', sys: '', fee: { buy: { mode: 'tpl', tpl: 'TP2' }, sell: { mode: 'tpl', tpl: 'TP1' } } } }); }
+    case 'add': { const c = S.tenants.find((t) => !t.cfg); return open({ type: 'edit', id: null, f: { id: c ? c.id : '', buy: true, sell: true, mode: 'all', peers: [], remark: '', sys: '' } }); }
     case 'esave': return saveEdit();
     case 'rsave': return saveRanges();
     case 'dsave': { const t = T(S.modal.id); t.cfg = false; t.buy = false; t.sell = false; S.tenants.forEach((x) => (x.peers = x.peers.filter((p) => p !== t.id))); S.modal = null; render(); return toast('已删除'); }
@@ -1646,9 +1595,9 @@ document.addEventListener('click', (e) => {
     case 'tcancel': S.draft = null; render(); return toast('已恢复为当前生效配置');
     case 'tsave': return saveTiers();
     case 'oquery': S.of = { rt: $('#oRt').value, pt: $('#oPt').value, no: $('#oNo').value, st: $('#oSt').value }; S.oPage = 1; return render();
-    case 'tpladd': return open({ type: 'tpl', id: null, f: { kind: 'sell', name: '', tiers: [{ lo: '0', hi: '', r: '' }] } });
-    case 'tpadd': { readTpl(); const a = S.modal.f.tiers, last = a[a.length - 1]; a.push({ lo: last ? last.hi : '0', hi: '', r: '' }); return render(); }
-    case 'tpsave': return saveTpl();
+    case 'refedit': return open({ type: 'ref', edit: true, kind: 'buy', f: { buy: S.ref.buy.tiers.map((x) => ({ ...x })), sell: S.ref.sell.tiers.map((x) => ({ ...x })) } });
+    case 'rfadd': { readRef(); const a = S.modal.f[S.modal.kind], last = a[a.length - 1]; a.push({ lo: last ? last.hi : '0', hi: '', r: '' }); return render(); }
+    case 'rfsave': return saveRef();
     case 'lgq': Object.assign(S.lg, { from: $('#lgF').value, to: $('#lgT').value, tx: $('#lgTx').value.trim(), type: $('#lgType').value, sub: $('#lgSub').value, page: 1 }); return render();
     case 'lgr': Object.assign(S.lg, { from: '', to: '', tx: '', type: '', sub: '', page: 1 }); return render();
     case 'rpq': { const tn = $('#rpTn'); Object.assign(S.rp, { from: $('#rpF').value, to: $('#rpT').value, t: tn ? tn.value : '', role: $('#rpR').value }); if (S.rp.from > S.rp.to) { S.rp.to = S.rp.from; toast('结束日期不能早于开始日期，已自动调整', true); } return render(); }
@@ -1673,7 +1622,7 @@ document.addEventListener('change', (e) => {
   if (id === 'plA') { S.pool.auto = e.target.checked; schedPool(); return render(); }
   if (id === 'plI') { S.pool.interval = +e.target.value; schedPool(); return render(); }
   if (e.target.id === 'pick') { S.pick = e.target.value; S.draft = null; return render(); }
-  if (S.modal && S.modal.type === 'edit' && (e.target.name === 'em' || /^efm_/.test(e.target.name || '') || e.target.id === 'eT')) { readEdit(); if (e.target.id === 'eT') S.modal.f.peers = []; render(); }
+  if (S.modal && S.modal.type === 'edit' && (e.target.name === 'em' ||  e.target.id === 'eT')) { readEdit(); if (e.target.id === 'eT') S.modal.f.peers = []; render(); }
 });
 document.addEventListener('input', (e) => {
   const ti = e.target.dataset.ti; if (ti == null || !S.draft) return;
