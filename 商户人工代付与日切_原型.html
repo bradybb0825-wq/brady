@@ -113,6 +113,52 @@ tr.sel td{background:#f3f8ff}
 .fc .a{color:#999}
 .muted{color:#999;font-size:12px}
 .sbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+/* merchant backend shell */
+.mb{display:flex;background:#fff;border-radius:4px;min-height:620px;overflow:hidden}
+.mside{width:190px;border-right:1px solid #eee;flex-shrink:0}
+.mside .lg{height:46px;display:flex;align-items:center;gap:8px;padding:0 14px;font-weight:600;border-bottom:1px solid #f0f0f0}
+.mside .lg i{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#2f80ed,#f56c6c);display:inline-block}
+.mside .mi{padding:13px 18px;color:#aaa;font-size:13px;cursor:not-allowed}
+.mside .mi.en{color:#333;cursor:pointer}
+.mside .mi.act{color:#1d5fbf;background:#ecf3fd;border-right:3px solid #1d5fbf}
+.mmain{flex:1;min-width:0;background:#f7f8fa}
+.mtop{height:46px;background:#fff;display:flex;align-items:center;padding:0 16px;gap:12px;border-bottom:1px solid #f0f0f0;font-size:12px;color:#666;position:relative}
+.mtop .user{margin-left:auto;display:flex;align-items:center;gap:6px;cursor:pointer;color:#333}
+.mtop .user i{width:26px;height:26px;border-radius:50%;background:#c0c4cc;display:inline-block}
+.udrop{position:absolute;right:12px;top:42px;background:#fff;border:1px solid #eee;border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.1);z-index:20;display:none}
+.udrop div{padding:8px 22px;cursor:pointer}.udrop div:hover{background:#ecf3fd;color:#1d5fbf}
+.mtabs{background:#fff;padding:6px 14px;display:flex;gap:6px;border-bottom:1px solid #f0f0f0}
+.mtabs span{font-size:12px;padding:3px 10px;border:1px solid #e4e7ed;border-radius:2px;color:#666}
+.mtabs span.on{background:#1d5fbf;color:#fff;border-color:#1d5fbf}
+.mcontent{padding:14px}
+.pc{display:flex;gap:16px;align-items:flex-start}
+.pc .l{width:400px;background:#fff;border:1px solid #eee;border-radius:4px}
+.pc .l .h{padding:14px 16px;font-weight:600;font-size:14px;border-bottom:1px solid #f0f0f0}
+.pc .avatar{width:108px;height:108px;border-radius:50%;background:#c0c4cc;margin:22px auto}
+.pc .li{display:flex;justify-content:space-between;padding:11px 0;margin:0 16px;border-top:1px solid #f0f0f0;font-size:12px}
+.pc .li span:first-child{color:#888}
+.pc .r{flex:1;background:#fff;border:1px solid #eee;border-radius:4px;padding:16px 16px 24px}
+.ptabs{display:flex;gap:28px;border-bottom:2px solid #f0f0f0;margin-bottom:18px}
+.ptabs span{padding:8px 0;cursor:pointer;margin-bottom:-2px;font-size:13px}
+.ptabs span.on{color:#1d5fbf;border-bottom:2px solid #1d5fbf}
+.pform{width:440px}
+.opmenu{position:fixed;background:#fff;border:1px solid #eee;border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.12);z-index:90;display:none;min-width:120px;text-align:left}
+.opmenu div{padding:8px 16px;font-size:12px;cursor:pointer}.opmenu div:hover{background:#ecf3fd;color:#1d5fbf}
+.opmenu div.dis{color:#bbb;cursor:not-allowed}.opmenu div.dis:hover{background:#fff;color:#bbb}
+.mask2{z-index:150;padding-top:14vh}
+.cf{text-align:center;padding:8px 6px 0}
+.cf .ic{width:52px;height:52px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+.cf .ic b{width:24px;height:24px;border-radius:50%;color:#fff;font-size:15px;line-height:24px;display:inline-block}
+.cf h4{font-size:16px;margin-bottom:12px}
+.cf p{color:#888;font-size:12px;line-height:20px;text-align:left}
+.pwbox{border:1px solid #ebeef5;border-radius:6px;background:#f7f9fc;margin:14px 0;text-align:left}
+.pwbox div{display:flex;align-items:center;padding:12px 16px;font-size:13px}
+.pwbox div+div{border-top:1px solid #ebeef5}
+.pwbox span.k{width:90px;color:#888}
+.pwbox span.v{flex:1}
+.pwbox .cp{cursor:pointer;color:#999}
+.warnbar{background:#fdf6ec;color:#e6a23c;border-radius:4px;padding:8px 12px;font-size:12px;text-align:left}
+.cnt{position:relative}.cnt input{width:100%;padding-right:40px}.cnt em{position:absolute;right:8px;top:7px;font-style:normal;color:#aaa;font-size:12px}
 </style>
 </head>
 <body>
@@ -122,7 +168,7 @@ tr.sel td{background:#f3f8ff}
   <div class="nav active" data-p="p1">总后台 · 商户列表</div>
   <div class="nav" data-p="p2">总后台 · 人工代付列表</div>
   <div class="nav" data-p="p3">租户后台 · 人工代付列表</div>
-  <div class="nav" data-p="p4">商户后台 · 人工代付</div>
+  <div class="nav" data-p="p4">商户后台</div>
   <div class="nav" data-p="p5">需求说明</div>
   <div class="right"><span>当前登录（演示审批用）：</span><select id="curAdmin"></select></div>
 </div>
@@ -141,11 +187,11 @@ tr.sel td{background:#f3f8ff}
       <div class="f"><div class="fl">出售规则</div><select><option>请选择出售规则</option></select></div>
       <div class="f"><div class="fl">升降规则</div><select><option>请选择升降规则</option></select></div>
       <div class="f"><div class="fl">商户分组</div><select><option>请选择商户分组</option></select></div>
-      <div class="f new"><div class="fl">商户人工代付 <span class="newb">NEW</span></div>
+      <div class="f"><div class="fl">商户人工代付</div>
         <select id="fPay"><option value="">全部</option><option value="on">已开启</option><option value="pending">审批中</option><option value="off">未开启</option></select></div>
-      <div class="f new"><div class="fl">代收日切 <span class="newb">NEW</span></div>
+      <div class="f"><div class="fl">代收日切</div>
         <select id="fIn"><option value="">全部</option><option value="1">日切中</option><option value="0">正常</option></select></div>
-      <div class="f new"><div class="fl">代付日切 <span class="newb">NEW</span></div>
+      <div class="f"><div class="fl">代付日切</div>
         <select id="fOut"><option value="">全部</option><option value="1">日切中</option><option value="0">正常</option></select></div>
     </div>
     <div class="row" style="margin-top:16px"><button class="btn primary" onclick="S.page=1;renderList()">搜索</button><button class="btn" onclick="resetF()">重置</button><button class="btn">＋ 新增</button><button class="btn">预设费率</button></div>
@@ -166,7 +212,7 @@ tr.sel td{background:#f3f8ff}
     <table>
       <thead><tr>
         <th><input type="checkbox" id="chkAll"></th><th>序号</th><th>商户信息</th><th>商户启用充值通道</th><th>商户启用提款通道</th>
-        <th>商户状态</th><th class="newcol">日切状态 <span class="newb">NEW</span></th><th class="newcol">商户人工代付 <span class="newb">NEW</span></th><th>创建信息</th><th>商户余额</th><th>操作</th>
+        <th>商户状态</th><th>日切状态</th><th>商户人工代付</th><th>创建信息</th><th>商户余额</th><th>操作</th>
       </tr></thead>
       <tbody id="mBody"></tbody>
     </table>
@@ -217,7 +263,13 @@ tr.sel td{background:#f3f8ff}
       <li><b>总后台</b>：新增菜单「人工代付列表」，可按租户 / 商户筛选。</li>
       <li>字段：商户、订单号、金额、收款信息、提交人、提交时间、提交IP、处理流程、订单状态、完成时间、备注。</li>
     </ul>
-    <h3>4. 订单流程（与 API 下单一致）</h3>
+    <h3>4. 提款密码</h3>
+    <ul>
+      <li><b>总后台 / 租户后台 · 商户列表 · 操作 → 编辑</b>：新增「提款密码」项，显示已设置 / 未设置，点击「重置提款密码」按钮 → 弹出确认（输入谷歌验证码）→ 系统随机生成 6 位数字提款密码并弹窗展示（仅显示一次，可复制），原密码立即失效，推送商户群。</li>
+      <li><b>商户后台 · 个人中心</b>：新增页签「提款密码」，首次设置：提款密码 + 确认 + 谷歌验证码；已设置时为修改：原提款密码 + 新密码 + 确认 + 谷歌验证码。6 位数字。左侧个人信息显示提款密码状态。</li>
+      <li><b>商户后台 · 人工代付</b>：未设置提款密码时点「提交代付」，提示“未设置提款密码”并可跳转设置；提交时同时校验提款密码和谷歌验证码。</li>
+    </ul>
+    <h3>5. 订单流程（与 API 下单一致）</h3>
     <div class="fc">
       <span class="n">商户后台提交</span><span class="a">→</span>
       <span class="n r">校验：人工代付开关 / 代付日切 / 余额 / 谷歌码 / 限额</span><span class="a">→</span>
@@ -233,7 +285,11 @@ tr.sel td{background:#f3f8ff}
   <div class="bd" id="mBd"></div>
   <div class="ft" id="mFt"></div>
 </div></div>
+<div class="mask mask2" id="mask2"><div class="modal" style="width:420px">
+  <div class="hd"><span></span><span class="x" onclick="closeM2()">✕</span></div>
+  <div class="bd" id="m2Bd"></div><div class="ft" id="m2Ft"></div></div></div>
 <div id="toast"></div>
+<div class="opmenu" id="opmenu"></div>
 <div class="tgbtn" onclick="toggleTg()">✈ 商户群消息<b id="tgCnt">0</b></div>
 <div class="drawer" id="drawer">
   <div class="dh"><span>国王支付 · 商户运营群（Telegram）</span><span style="cursor:pointer" onclick="toggleTg()">✕</span></div>
@@ -254,6 +310,7 @@ names.forEach((n,i)=>{
     bal:Math.round(Math.random()*120000*100)/100,dayIn:[3,7,11].includes(i),dayOut:[3,5,8,11,14].includes(i),
     pay:i===0||i===6?{state:'on',applicant:'edison2',approver:'kart'}:i===9?{state:'pending',applicant:'edison2',approver:'abu',applyTime:'2026-12-17 09:12:40',remark:'商户需后台手动出款'}:{state:'off'}});
 });
+S.merchants.forEach((m,i)=>{m.wpwd=i===0?'123456':null});S.mView='pay';S.pTab='base';
 const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `2026-12-17 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`};
 const $=id=>document.getElementById(id);
 // seed orders
@@ -302,13 +359,13 @@ function renderList(){
     <td>${m.inCh.map(c=>`<span class="tag t-blue">${c}</span>`).join('')}</td>
     <td>${m.outCh.map(c=>`<span class="tag t-gray">${c}</span>`).join('')}</td>
     <td><span class="sw ${m.status?'on':''}"></span></td>
-    <td style="background:#fffcf5">${dayTags(m)}</td>
-    <td style="background:#fffcf5">${payCell(m)}</td>
+    <td>${dayTags(m)}</td>
+    <td>${payCell(m)}</td>
     <td>${m.created}<br>平台:${m.creator}</td>
     <td>${m.bal.toLocaleString('en',{minimumFractionDigits:2})}</td>
     <td>${m.pay.state==='pending'&&m.pay.approver===S.admin?`<button class="btn sm danger" onclick="approveOpen(${i})">审批</button><br><br>`:''}
         ${m.pay.state==='pending'&&m.pay.applicant===S.admin?`<a onclick="withdraw(${i})">撤回申请</a><br><br>`:''}
-        <button class="btn sm primary">操作 ▾</button></td></tr>`}).join(''):`<tr><td colspan="11" class="empty">暂无数据</td></tr>`;
+        <button class="btn sm primary" onclick="opMenu(${i},this,event)">操作 ▾</button></td></tr>`}).join(''):`<tr><td colspan="11" class="empty">暂无数据</td></tr>`;
   $('chkAll').checked=rows.length&&rows.every(m=>S.sel.has(m.id));
   $('pager').innerHTML=`共 ${list.length} 条 ${Array.from({length:pages},(_,k)=>`<span class="p ${k+1===S.page?'on':''}" onclick="S.page=${k+1};renderList()">${k+1}</span>`).join('')} <select style="height:26px"><option>10条/页</option></select>`;
   $('selCnt').textContent=S.sel.size;$('bIn').disabled=$('bOut').disabled=!S.sel.size;
@@ -393,6 +450,45 @@ function closeOpen(i){const m=S.merchants[i];
    `<button class="btn" onclick="closeM()">取消</button><button class="btn danger" onclick="closeDo(${i})">确定关闭</button>`)}
 function closeDo(i){if(!gOk('clG'))return;const m=S.merchants[i];m.pay={state:'off'};closeM();renderList();toast('已关闭','info');pushMsg(`【商户人工代付 · 已关闭】\n商户：${m.name}（${m.id}）\n操作人：平台:${S.admin}`)}
 
+/* ---------- 商户编辑（总后台/租户后台共用） ---------- */
+function opMenu(i,btn,e){e.stopPropagation();const r=btn.getBoundingClientRect(),mn=$('opmenu');
+  mn.innerHTML=`<div onclick="editOpen(${i})">编辑</div><div class="dis">配置通道</div><div class="dis">费率设置</div><div class="dis">资金调整</div><div class="dis">重置登录密码</div>`;
+  mn.style.left=(r.right-130)+'px';mn.style.top=(r.bottom+4)+'px';mn.style.display='block'}
+document.addEventListener('click',()=>{$('opmenu').style.display='none';const u=$('udrop');if(u)u.style.display='none'});
+function editOpen(i){const m=S.merchants[i];
+  openM('编辑商户',
+   `<div class="fi"><label class="req">商户名称</label><div class="ctl"><input value="${m.name}"></div></div>
+    <div class="fi"><label class="req">商户账号</label><div class="ctl"><input value="${m.acc}" readonly></div></div>
+    <div class="fi"><label>商户分组</label><div class="ctl"><select><option>${m.grp}</option><option>kart03</option></select></div></div>
+    <div class="fi"><label>登录密码</label><div class="ctl"><input type="password" placeholder="不修改请留空"></div></div>
+    <div class="fi" style="background:#fffaf0;border:1px dashed #f5dab1;border-radius:4px;padding:8px 0"><label>提款密码 <span class="newb">NEW</span></label><div class="ctl" style="line-height:30px;padding-right:10px">
+      <span id="eWS">${m.wpwd?'<span class="tag t-green">已设置</span>':'<span class="tag t-gray">未设置</span>'}</span>
+      <button class="btn primary" style="margin-left:12px" onclick="rstOpen(${i})">重置提款密码</button></div></div>
+    <div class="fi"><label class="req">谷歌密钥</label><div class="ctl"><input id="eG" maxlength="6" placeholder="请输入谷歌密钥"></div></div>`,
+   `<button class="btn" onclick="closeM()">取消</button><button class="btn primary" onclick="editSave(${i})">保存</button>`,560)}
+function editSave(i){if(!gOk('eG'))return;closeM();renderAll();toast('保存成功')}
+function openM2(bd,ft){$('m2Bd').innerHTML=bd;$('m2Ft').innerHTML=ft;$('mask2').classList.add('show')}
+function closeM2(){$('mask2').classList.remove('show')}
+function rstOpen(i){const m=S.merchants[i];
+  openM2(`<div class="cf"><div class="ic" style="background:#fdf3e4"><b style="background:#f07c1e">!</b></div>
+    <h4>确定要重置商户「${m.acc}」的提款密码吗？</h4>
+    <p>重置后系统将随机生成 6 位数字提款密码，原提款密码立即失效。商户可登录商户后台在「个人中心 - 提款密码」中修改。</p>
+    <div style="text-align:left;margin-top:16px"><div style="margin-bottom:8px"><span style="color:#f56c6c">*</span> 谷歌验证码</div>
+    <div class="cnt"><input id="rG" maxlength="6" placeholder="请输入6位谷歌验证码" oninput="this.nextElementSibling.textContent=this.value.length+' / 6'"><em>0 / 6</em></div></div></div>`,
+   `<button class="btn" onclick="closeM2()">取消</button><button class="btn primary" onclick="rstDo(${i})">确定重置</button>`)}
+function rstDo(i){if(!gOk('rG'))return;const m=S.merchants[i];
+  const pw=String(Math.floor(Math.random()*1e6)).padStart(6,'0');m.wpwd=pw;
+  const eWS=$('eWS');if(eWS)eWS.innerHTML='<span class="tag t-green">已设置</span>';
+  openM2(`<div class="cf"><div class="ic" style="background:#e8f1fd"><span style="color:#2f80ed;font-size:22px">⟳</span></div>
+    <h4>提款密码重置成功</h4>
+    <div class="pwbox"><div><span class="k">商户账号</span><span class="v">${m.acc}</span><span class="cp" onclick="cp('${m.acc}')">⧉</span></div>
+      <div><span class="k">新提款密码</span><span class="v" style="color:#1d5fbf;letter-spacing:2px">${pw}</span><span class="cp" onclick="cp('${pw}')">⧉</span></div></div>
+    <div class="warnbar">⚠ 该密码仅显示一次，请及时复制告知商户，关闭后无法再次查看。</div></div>`,
+   `<button class="btn primary" onclick="closeM2()">确定</button>`);
+  renderAll();
+  pushMsg(`【提款密码重置】\n商户：${m.name}（${m.id}）\n操作人：平台:${S.admin}\n新提款密码已生成，请向平台人员获取，可在「个人中心-提款密码」修改`)}
+function cp(t){try{navigator.clipboard.writeText(t)}catch(e){}toast('已复制')}
+
 /* ---------- 人工代付列表（三端共用） ---------- */
 const stCls={'处理中':'t-orange','成功':'t-green','失败':'t-red'};
 const mName=id=>(S.merchants.find(m=>m.id===id)||{}).name;
@@ -445,7 +541,7 @@ function renderOrderList(el,mode){
   $(el).innerHTML=`
    ${mode==='platform'?'<div class="card row"><span class="label">租户信息：</span><select style="width:190px"><option>T0001 / 国王支付</option></select></div>':''}
    <div class="card">
-     <div style="font-size:15px;font-weight:600;margin-bottom:12px">人工代付列表 <span class="newb">NEW</span> <span class="muted" style="font-weight:400">· ${mode==='platform'?'总后台':'租户后台'}查看商户后台提交的代付记录</span></div>
+     <div style="font-size:15px;font-weight:600;margin-bottom:12px">人工代付列表 <span class="muted" style="font-weight:400">· ${mode==='platform'?'总后台':'租户后台'}查看商户后台提交的代付记录</span></div>
      ${ofFilters(el,true)}
      ${statBar(list)}
    </div>
@@ -455,12 +551,20 @@ function renderOrderList(el,mode){
 /* ---------- 商户后台（仅人工代付页） ---------- */
 const curM=()=>S.merchants[$('curMerchant').value];
 function fillMerchantSel(){const v=$('curMerchant').value;$('curMerchant').innerHTML=S.merchants.map((m,i)=>`<option value="${i}">${m.name}（${m.id}）${m.pay.state==='on'?'':' - 未开启'}</option>`).join('');if(v)$('curMerchant').value=v}
-$('curMerchant').onchange=renderMB;
+$('curMerchant').onchange=()=>{S.mView='pay';renderMB()};$('curOperator').onchange=renderMB;
+function mShell(m,inner,tab){
+  const items=[['首页'],['余额账变列表'],['交易订单（提款）'],['交易订单（充值）'],['统计报表'],['人工代付','pay',m.pay.state==='on'],['商户信息']];
+  return `<div class="mb"><div class="mside"><div class="lg"><i></i>商户后台管理系统</div>
+    ${items.filter(x=>x[0]!=='人工代付'||x[2]).map(x=>`<div class="mi ${x[1]?'en':''} ${x[1]&&S.mView===x[1]?'act':''}" ${x[1]?`onclick="S.mView='${x[1]}';renderMB()"`:''}>${x[0]}</div>`).join('')}</div>
+   <div class="mmain"><div class="mtop">首页 / ${tab}<div class="user" onclick="event.stopPropagation();$('udrop').style.display='block'"><i></i>${$('curOperator').value}</div>
+     <div class="udrop" id="udrop"><div onclick="S.mView='center';renderMB()">个人中心</div><div>退出登录</div></div></div>
+   <div class="mtabs"><span>首页</span><span class="on">${tab} ×</span></div><div class="mcontent">${inner}</div></div></div>`}
 function renderMB(){
   fillMerchantSel();const m=curM(),on=m.pay.state==='on';
-  if(!on){$('p4c').innerHTML=`<div class="card empty">该商户未开启「商户人工代付」${m.pay.state==='pending'?'（总后台审批中）':''}，商户后台不显示此页面</div>`;return}
+  if(S.mView==='pay'&&!on)S.mView='center';
+  if(S.mView==='center'){$('p4c').innerHTML=mShell(m,centerHtml(m),'个人中心');return}
   const list=applyOF('p4c',S.orders.filter(o=>o.mid===m.id));
-  $('p4c').innerHTML=`
+  $('p4c').innerHTML=mShell(m,`
    <div class="mhead"><span class="t">人工代付</span><span class="muted">${m.name}（${m.id}）</span>
      <span style="margin-left:auto" class="muted">可用余额：<b style="color:#333">¥${m.bal.toLocaleString('en',{minimumFractionDigits:2})}</b></span>
      <button class="btn danger" onclick="submitOpen()">＋ 提交代付</button></div>
@@ -468,10 +572,37 @@ function renderMB(){
      ${ofFilters('p4c',false)}
      ${statBar(list)}
    </div>
-   <div class="card" style="padding:0;overflow:auto">${orderTable(list,'merchant')}</div>`;
+   <div class="card" style="padding:0;overflow:auto">${orderTable(list,'merchant')}</div>`,'人工代付');
 }
+function centerHtml(m){
+  const op=$('curOperator').value,t=S.pTab;
+  const tabs=[['base','基本资料'],['pwd','修改密码'],['ga','谷歌验证器'],['wpwd','提款密码']];
+  let form='';
+  if(t==='base')form=`<div class="fi"><label class="req">用户昵称</label><div class="ctl"><input value="brady"></div></div><div class="fi"><label class="req">手机号码</label><div class="ctl"><input></div></div><div class="fi"><label class="req">用户邮箱</label><div class="ctl"><input value="asd****f1@123.com"></div></div><div class="fi"><label>性别</label><div class="ctl radios"><label><input type="radio" name="sx" checked> 男</label><label><input type="radio" name="sx"> 女</label></div></div><div style="padding-left:100px"><button class="btn danger">✕ 关闭</button> <button class="btn primary">✓ 保存</button></div>`;
+  else if(t==='pwd')form=`<div class="fi"><label class="req">旧密码</label><div class="ctl"><input type="password" placeholder="请输入旧密码"></div></div><div class="fi"><label class="req">新密码</label><div class="ctl"><input type="password" placeholder="请输入新密码"></div></div><div class="fi"><label class="req">确认密码</label><div class="ctl"><input type="password" placeholder="请确认新密码"></div></div><div style="padding-left:100px"><button class="btn danger">✕ 关闭</button> <button class="btn primary">✓ 保存</button></div>`;
+  else if(t==='ga')form=`<div class="muted" style="padding:20px 0">（原有谷歌验证器页面，不变）</div>`;
+  else form=`<div class="infobox" style="margin-left:0">当前状态：${m.wpwd?'<span class="tag t-green">已设置</span>':'<span class="tag t-red">未设置</span>'}　提款密码用于商户后台人工代付提交校验，6 位数字。</div>
+    ${m.wpwd?`<div class="fi"><label class="req">原提款密码</label><div class="ctl"><input type="password" id="wO" maxlength="6" placeholder="请输入原提款密码"></div></div>`:''}
+    <div class="fi"><label class="req">${m.wpwd?'新提款密码':'提款密码'}</label><div class="ctl"><input type="password" id="wN" maxlength="6" placeholder="请输入6位数字提款密码"></div></div>
+    <div class="fi"><label class="req">确认提款密码</label><div class="ctl"><input type="password" id="wC" maxlength="6" placeholder="请再次输入提款密码"></div></div>
+    <div class="fi"><label class="req">谷歌验证码</label><div class="ctl"><input id="wG" maxlength="6" placeholder="请输入谷歌验证码"></div></div>
+    <div style="padding-left:100px"><button class="btn danger" onclick="S.pTab='base';renderMB()">✕ 关闭</button> <button class="btn primary" onclick="wpwdSave()">✓ 保存</button></div>`;
+  return `<div class="pc"><div class="l"><div class="h">个人信息</div><div class="avatar"></div>
+    <div class="li"><span>用户名称</span><span>${op}</span></div><div class="li"><span>手机号码</span><span>—</span></div>
+    <div class="li"><span>用户邮箱</span><span>asd****f1@123.com</span></div><div class="li"><span>所属部门</span><span>-</span></div>
+    <div class="li"><span>所属角色</span><span class="tag t-blue">商户管理员</span></div>
+    <div class="li" style="background:#fffaf0"><span>提款密码 <span class="newb">NEW</span></span><span>${m.wpwd?'<span class="tag t-green">已设置</span>':`<a onclick="S.pTab='wpwd';renderMB()">未设置，去设置</a>`}</span></div>
+    <div class="li"><span>注册时间</span><span>2026-04-13 14:39:46</span></div></div>
+   <div class="r"><div class="ptabs">${tabs.map(x=>`<span class="${t===x[0]?'on':''}" onclick="S.pTab='${x[0]}';renderMB()">${x[1]}${x[0]==='wpwd'?' <span class="newb">NEW</span>':''}</span>`).join('')}</div><div class="pform">${form}</div></div></div>`}
+function wpwdSave(){const m=curM();
+  if(m.wpwd&&$('wO').value!==m.wpwd)return toast('原提款密码错误','error');
+  const n=$('wN').value;if(!/^\d{6}$/.test(n))return toast('提款密码须为6位数字','error');
+  if(n!==$('wC').value)return toast('两次输入的提款密码不一致','error');
+  if(!gOk('wG'))return;const first=!m.wpwd;m.wpwd=n;renderMB();toast(first?'提款密码设置成功':'提款密码修改成功')}
 function submitOpen(){
   const m=curM();
+  if(!m.wpwd){openM('提示','<div style="padding:10px 0 16px;line-height:22px">⚠ 您还未设置提款密码，无法提交人工代付。<br>请前往「个人中心 - 提款密码」设置后再操作。</div>',
+    `<button class="btn" onclick="closeM()">取消</button><button class="btn primary" onclick="closeM();S.mView='center';S.pTab='wpwd';renderMB()">去设置</button>`,420);return}
   openM('提交代付',
    `<div class="infobox">可用余额：<b>¥${m.bal.toFixed(2)}</b></div>
     <div class="fi"><label class="req">收款方式</label><div class="ctl"><select id="sW"><option value="">请选择收款方式</option>${m.outCh.map(c=>`<option>${c}</option>`).join('')}</select><div class="muted" style="margin-top:4px">仅可选择该商户已开启配置的代付通道</div></div></div>
@@ -481,6 +612,7 @@ function submitOpen(){
     <div class="fi"><label class="req">代付金额</label><div class="ctl"><input id="sM" placeholder="请输入金额" value="300"></div></div>
     <div class="fi"><label>商户订单号</label><div class="ctl"><div style="display:flex"><span style="border:1px solid #dcdfe6;border-right:0;background:#f5f7fa;color:#666;padding:0 10px;line-height:28px;border-radius:3px 0 0 3px">SHTK</span><input id="sO" placeholder="不填则自动生成" style="flex:1;border-radius:0 3px 3px 0"></div></div></div>
     <div class="fi"><label>备注</label><div class="ctl"><input id="sR" placeholder="选填" maxlength="100"></div></div>
+    <div class="fi" style="background:#fffaf0;border:1px dashed #f5dab1;border-radius:4px;padding:8px 0"><label class="req">提款密码 <span class="newb">NEW</span></label><div class="ctl" style="padding-right:10px"><input type="password" id="sP" maxlength="6" placeholder="请输入提款密码"></div></div>
     <div class="fi"><label class="req">谷歌验证码</label><div class="ctl"><input id="sG" maxlength="6" placeholder="请输入谷歌验证码"></div></div>`,
    `<button class="btn" onclick="closeM()">取消</button><button class="btn primary" onclick="submitDo()">确定提交</button>`);
 }
@@ -488,7 +620,9 @@ function submitDo(){
   const m=curM(),amt=parseFloat($('sM').value);
   if(!$('sW').value)return toast('请选择收款方式','error');if(!$('sB').value.trim())return toast('请输入银行名称','error');if(!$('sA').value.trim()||!$('sN').value.trim())return toast('请填写收款信息','error');
   if(!(amt>0))return toast('请输入正确金额','error');
+  if(!$('sP').value)return toast('请输入提款密码','error');
   if(!gOk('sG'))return;
+  if($('sP').value!==m.wpwd)return toast('提款密码错误','error');
   if(m.dayOut){closeM();return toast('系统日切，请联系客服处理','error')}
   if(amt>m.bal)return toast('可用余额不足','error');
   m.bal-=amt;const ts=Date.now().toString();
