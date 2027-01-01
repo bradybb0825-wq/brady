@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用户账号关联 需求说明与原型</title>
+<style>
+/* VOICE: 后台管理原型，克制、和现有系统一致
+   IDEA: 复刻现有总后台（Element 风格），人工审核关联用户
+   PICTURE: 页面本身即原型；审核抽屉里相同/不同一眼可见
+   COLOUR and TYPE: 白底 + 系统蓝；相同=绿，不同=灰红
+   LAYOUT: 左侧菜单 + 顶部页签 + 内容卡片，需求说明放最后 */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#141619);--card:light-dark(#fff,#1d2025);--ink:light-dark(#303133,#e4e6ea);--sub:light-dark(#909399,#8a9099);--line:light-dark(#ebeef5,#2c3036);--head:light-dark(#f5f7fa,#23272d);--blue:#1f62c4;--blue2:light-dark(#ecf3fe,#1c2a40);--same:#2f9e5b;--samebg:light-dark(#eaf7ef,#16301f);--diff:#d03050;--diffbg:light-dark(#fdeef1,#3a1a22);--warn:#d48806;--new:#e6750f;--newbg:light-dark(#fff4e6,#3a2a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.new{display:inline-block;font-size:11px;line-height:16px;padding:0 5px;border-radius:3px;background:var(--newbg);color:var(--new);margin-left:6px;vertical-align:1px;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line)}
+.logo{height:50px;display:flex;align-items:center;gap:8px;padding:0 16px;font-weight:700;font-size:15px;border-bottom:1px solid var(--line)}
+.logo i{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--blue),#5aa2ff,#f5b400,var(--blue))}
+.grp{padding:12px 18px;font-size:14px}.grp.on{color:var(--blue);background:var(--head)}
+.side a{display:block;padding:11px 18px 11px 36px;color:var(--ink);text-decoration:none}
+.side a.top1{padding-left:18px;font-size:14px;border-top:1px solid var(--line);margin-top:8px}
+.side a.on{background:var(--blue);color:#fff}
+.top{height:50px;display:flex;align-items:center;padding:0 18px;background:var(--card);border-bottom:1px solid var(--line)}
+.tags{display:flex;gap:6px;padding:8px 18px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tags span{padding:2px 10px;border:1px solid var(--line);font-size:12px;cursor:pointer}.tags span.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+main{padding:14px 18px 40px}
+.card{background:var(--card);border-radius:4px;padding:16px 18px;margin-bottom:12px}
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tabs a{padding:10px 0;color:var(--ink);text-decoration:none;font-size:14px;border-bottom:2px solid transparent}.tabs a.on{color:var(--blue);border-color:var(--blue)}
+.f{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.f label{display:flex;align-items:center;gap:8px}
+.in{height:32px;border:1px solid var(--line);border-radius:4px;padding:0 10px;background:var(--card);min-width:150px}
+.btn{height:32px;padding:0 15px;border:1px solid var(--line);border-radius:4px;background:var(--card);cursor:pointer;white-space:nowrap}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{height:26px;padding:0 10px;font-size:12px}
+.btn:focus-visible,.in:focus-visible,.sw:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{background:var(--head);font-weight:600;text-align:center;padding:10px;border-bottom:1px solid var(--line)}
+td{text-align:center;padding:10px;border-bottom:1px solid var(--line)}
+td.l{text-align:left;max-width:460px;overflow:hidden;text-overflow:ellipsis}
+.lk{color:var(--blue);cursor:pointer;text-decoration:none}
+.chip{display:inline-block;padding:0 6px;margin:1px 2px;border-radius:3px;background:var(--blue2);color:var(--blue);font-size:12px;line-height:20px}
+.tg{display:inline-block;padding:0 6px;border-radius:3px;font-size:12px;line-height:20px;border:1px solid var(--line)}
+.tg.优质{color:#2f9e5b;border-color:#bfe5cd}.tg.正常{color:var(--blue);border-color:#c6d9f5}.tg.次正常{color:#7a6bd1;border-color:#d9d3f5}.tg.观察{color:#d48806;border-color:#f3dca8}.tg.限制{color:#d03050;border-color:#f3c0ca}
+.st{display:inline-block;padding:0 8px;border-radius:10px;font-size:12px;line-height:20px}
+.st.可处理{background:var(--newbg);color:var(--new)}.st.无需处理{background:var(--head);color:var(--sub)}
+.ms{position:relative;display:flex;align-items:center;gap:8px}
+.msb{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:180px;cursor:pointer;text-align:left}
+#msv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.msp{position:absolute;top:36px;right:0;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.1);padding:6px 0;min-width:180px}
+.msp label{display:flex;gap:8px;align-items:center;padding:6px 14px;cursor:pointer}.msp label:hover{background:var(--head)}
+.pg{display:flex;justify-content:flex-end;gap:10px;align-items:center;padding-top:12px;color:var(--sub)}
+.note{font-size:12px;color:var(--sub);margin:8px 0 0}
+.q{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--sub);color:var(--sub);font-size:11px;line-height:1;margin-left:5px;cursor:help;vertical-align:-2px;font-weight:400}
+.q:hover,.q:focus-visible{color:var(--blue);border-color:var(--blue);outline:none}
+.tip{position:fixed;z-index:30;max-width:280px;background:#303133;color:#fff;font-size:12px;line-height:1.6;padding:7px 10px;border-radius:4px;pointer-events:none;text-align:left}
+</style>
+<div class="app">
+<aside class="side">
+  <div class="logo"><i></i>总后台</div>
+  <div class="grp on">风险管理</div>
+  <a href="#assoc" id="m-assoc">用户账号关联</a>
+  <div class="grp">撮合规则</div>
+  <a href="#records" id="m-rec">升降记录查询</a>
+  <a href="#spec" id="m-spec" class="top1">需求说明</a>
+</aside>
+<div>
+  <div class="top"><b id="crumb" style="font-weight:400">风险管理 / 用户账号关联</b></div>
+  <div class="tags"><span id="t-assoc">用户账号关联</span><span id="t-rec">升降记录查询</span><span id="t-spec">需求说明</span></div>
+  <main>
+
+<!-- 关联账号 / 识别规则 -->
+<section id="v-assoc">
+  <div class="tabs"><a href="#assoc" id="tb-a">关联账号</a><a href="#rules" id="tb-r">识别规则</a></div>
+  <div id="p-assoc">
+    <div class="card f"><label>租户信息 <select class="in"><option>全部租户</option><option>T0001 / 国王支付</option><option>T0002 / 国富支付</option></select></label></div>
+    <div class="notice">提示：转入标签和本页统计数据有延迟，提交后不会马上生效；统计只更新当天有交易的用户。请稍后刷新查询，无需重复提交。</div>
+    <div class="card f">
+      <label>姓名 <input class="in" id="fa-n" placeholder="请输入姓名"></label>
+      <label>商户名称<span class="q" tabindex="0" data-tip="筛选同名用户中包含该商户用户的姓名">?</span> <input class="in" id="fa-m" placeholder="请输入商户名称"></label>
+      <label>处理状态<span class="q" tabindex="0" data-tip="有待处理用户（低于基准标签且未标记不转入）为“可处理”；没有待处理用户为“无需处理”">?</span> <select class="in" id="fa-s"><option value="">全部</option><option>可处理</option><option>无需处理</option></select></label>
+      <span style="margin-left:auto;display:flex;gap:8px"><button class="btn" id="fa-r">重置</button><button class="btn p" id="fa-q">查询</button></span>
+    </div>
+    <div class="card"><div class="tw"><table>
+      <thead><tr><th>序号</th><th>姓名</th><th>同名用户数<span class="q" tabindex="0" data-tip="姓名相同、且不在骗单登记列表中的商户用户总数（含基准用户）">?</span></th><th>涉及商户数</th><th>基准标签<span class="q" tabindex="0" data-tip="同名用户中最高的交易标签，作为对比和转入的基准">?</span></th><th>基准用户<span class="q" tabindex="0" data-tip="持有基准标签的用户；有多个时取最近交易的一个，可在处理弹窗里切换">?</span></th><th>待处理人数<span class="q" tabindex="0" data-tip="交易标签低于基准标签、且未标记不转入的用户数">?</span></th><th>已不转入人数<span class="q" tabindex="0" data-tip="已人工标记不转入的用户数；这些用户不再计入待处理。基准标签变高后会重新变为待处理">?</span></th><th>最近识别时间</th><th>处理状态</th><th>操作</th></tr></thead>
+      <tbody id="tb-assoc"></tbody></table></div>
+      <div class="pg" id="pg-a"></div>
+      <p class="note">外层只按姓名汇总，不展示明细；明细、相同维度筛选和转入都在处理弹窗里。示例数据为虚构。</p>
+    </div>
+  </div>
+<style>
+.sec{font-weight:600;font-size:14px;margin:0 0 4px}
+.desc{color:var(--sub);font-size:12px;margin:0 0 12px}
+.dims{border:1px solid var(--line);border-radius:4px}
+.dim{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dim:last-child{border-bottom:0}
+.dim h4{margin:0;font-size:13px}.dim p{margin:2px 0 0;color:var(--sub);font-size:12px}
+.dim .ex{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:12px;color:var(--sub)}
+.dim.off h4,.dim.off p{opacity:.5}
+.sw{width:40px;height:22px;border-radius:11px;border:0;background:#c0c4cc;position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]{background:var(--blue)}.sw[aria-checked=true]::after{left:21px}.sw:disabled{opacity:.6;cursor:not-allowed}
+.lock{font-size:12px;color:var(--sub);margin-right:8px}
+.num{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:4px;height:26px}
+.num button{width:26px;height:24px;border:0;background:var(--head);cursor:pointer}.num input{width:40px;height:24px;border:0;text-align:center;background:var(--card)}
+.ck{display:inline-flex;align-items:center;gap:5px;margin-right:14px;cursor:pointer}
+.bar{display:flex;gap:10px;justify-content:flex-end;align-items:center;background:var(--card);padding:12px 18px;border-top:1px solid var(--line);margin:16px -18px -16px;flex-wrap:wrap}
+</style>
+  <div id="p-rules" hidden>
+    <div class="card">
+      <p class="sec">识别条件</p>
+      <p class="desc">同时满足以下两条，即列入关联账号待人工审核。是否转入标签由人工决定，系统不自动改动标签。</p>
+      <div class="dims">
+        <div class="dim"><div><h4>姓名一致</h4><p>充值/提款时登记的姓名相同</p></div><span><span class="lock">必备条件</span><button class="sw" role="switch" aria-label="姓名一致" aria-checked="true" disabled></button></span></div>
+        <div class="dim"><div><h4>不在骗单登记<span class="q" tabindex="0" data-tip="任一方商户用户在骗单登记列表（购买骗单登记、提款骗单登记）中，就不列入关联账号。固定逻辑，不可配置">?</span></h4><p>双方商户用户都不在骗单登记列表中（购买骗单登记、提款骗单登记）</p></div><span><span class="lock">必备条件</span><button class="sw" role="switch" aria-label="不在骗单登记" aria-checked="true" disabled></button></span></div>
+      </div>
+
+      <p class="sec" style="margin-top:20px">对比维度</p>
+      <p class="desc">以下维度不参与判定，只在审核时展示双方的值，并标注相同 / 不同，供人工判断。</p>
+      <div class="dims">
+        <div class="dim"><div><h4>充值IP<span class="q" tabindex="0" data-tip="只取充值成功订单的IP，失败或未支付的订单不计入">?</span></h4><p>近 N 天内充值成功订单的IP，有交集即标为相同</p>
+          <div class="ex"><span>时间窗口<span class="q" tabindex="0" data-tip="只对比最近 N 天内的充值成功订单，避免IP被回收再分配后造成误判">?</span>：近</span><span class="num"><button id="w-dec" aria-label="减少天数">−</button><input id="win" value="7" inputmode="numeric" aria-label="天数"><button id="w-inc" aria-label="增加天数">+</button></span><span>天（1 ~ 90 天）</span></div></div><span></span></div>
+        <div class="dim"><div><h4>提款账号</h4><p>提款账号 / 卡号，有相同即标为相同</p></div><span></span></div>
+        <div class="dim"><div><h4>设备端<span class="q" tabindex="0" data-tip="只区分 Android / iOS 两类移动端">?</span></h4><p>Android / iOS</p></div><span></span></div>
+        <div class="dim"><div><h4>浏览器</h4><p>比较使用的浏览器是否一致</p></div><span></span></div>
+      </div>
+      <div class="bar"><span class="note" style="margin:0 auto 0 0">规则版本 <b id="ver">v3</b><span class="q" tabindex="0" data-tip="每次保存生成新版本，关联记录会记下识别时的规则版本">?</span> · 修改后对新识别的关联生效</span>
+        <span style="display:inline-flex;align-items:center"><span class="q" tabindex="0" data-tip="按当前规则重新识别全部关联账号。只识别、不改动任何标签；处理状态按标签是否一致自动计算">?</span></span><button class="btn" id="recalc">按新规则重新识别</button><button class="btn p" id="save">保存</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 升降记录查询 -->
+<section id="v-rec" hidden>
+  <div class="card f">
+    <label>商户名称 <input class="in" id="fr-m" placeholder="请输入ID/商户名称"></label>
+    <label>商户用户信息 <input class="in" id="fr-u" placeholder="请输入商户用户ID/姓名"></label>
+    <label>支付方式 <select class="in"><option>全部</option><option>支付宝</option><option>银行卡</option></select></label>
+    <label>升降级类型<span class="new">新增选项</span> <select class="in" id="fr-t"><option value="">全部</option><option>升级</option><option>降级</option><option>关联同步升级</option></select></label>
+    <label>审核类型 <select class="in" id="fr-a"><option value="">全部</option><option>自动审核</option><option>人工审核</option></select></label>
+    <label>升降级时间 <input class="in" value="2026-12-01 00:00:00 - 2026-12-31 00:00:00" style="min-width:290px"></label>
+    <span style="display:flex;gap:8px"><button class="btn" id="fr-r">重置</button><button class="btn p" id="fr-q">查询</button></span>
+  </div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>序号</th><th>商户名称</th><th>商户用户信息</th><th>支付方式</th><th>原标签</th><th>升降级类型</th><th>升降级时间</th><th>转入标签</th><th>升降级计算结果<span class="new">新增同步说明</span></th><th>操作人</th><th>审核状态</th><th>审核类型</th><th>风险原因</th></tr></thead>
+    <tbody id="tb-rec"></tbody></table></div>
+    <div class="pg" id="pg-r"></div>
+    <p class="note">只在"升降级类型"新增「关联同步升级」；基准用户、相同/不同维度写在"升降级计算结果"里，操作人记录处理人。示例数据为虚构。</p>
+  </div>
+</section>
+
+<!-- 需求说明 -->
+<style>
+.spec{max-width:1000px;font-size:14px;line-height:1.75}
+.spec h2{font-size:17px;margin:26px 0 8px;padding-left:10px;border-left:3px solid var(--blue)}
+.spec h3{font-size:14px;margin:16px 0 6px}
+.spec p,.spec li{margin:4px 0}.spec ul,.spec ol{padding-left:22px;margin:6px 0}
+.spec table{white-space:normal;margin:8px 0}.spec td,.spec th{text-align:left;vertical-align:top}
+.spec code{background:var(--head);padding:2px 6px;border-radius:3px;font-size:12.5px}
+.spec .go{color:var(--blue);text-decoration:none;font-size:13px;font-weight:400}
+</style>
+<section id="v-spec" hidden><div class="card spec">
+<h1 style="font-size:22px;margin:0 0 4px">用户账号关联优化 需求说明</h1>
+<p class="note" style="margin:0 0 14px">2026-12-08 · 每节标题旁可跳回对应原型页面</p>
+<p style="font-size:15px">系统先按<b>姓名相同</b>（必备，排除骗单登记用户）汇总同名用户，外层每个姓名一行；处理时以同名用户中<b>最高交易标签的用户为基准</b>，在弹窗里按相同维度（同IP、同提款账号、同设备端、同浏览器）筛选对比，由人工决定是否把其他用户转入基准标签。转入结果记录在「升降记录查询」。</p>
+
+<h2>1. 标签体系 </h2>
+<ul><li>所有商户共用一套交易标签：1~10 级，每级 5 个标签；另有默认标签（新用户初始标签，最低）。每个商户用户各自持有一个交易标签。</li>
+<li>高低：先比等级（越大越高），同等级按 限制 &lt; 观察 &lt; 次正常 &lt; 正常 &lt; 优质。用于计算“关联最高标签”，作为审核时转入标签的默认值。</li></ul>
+
+<h2>2. 识别规则 <a class="go" href="#rules">查看原型 ›</a></h2>
+<h3>识别条件（同时满足，均为必备，不可关闭）</h3>
+<ul><li><b>姓名一致</b>：充值/提款时登记的姓名相同。</li><li><b>不在骗单登记</b>：双方商户用户都不在骗单登记列表中（购买骗单登记、提款骗单登记）。固定逻辑，页面不提供选项。</li></ul>
+<h3>对比维度（不参与判定，只在审核时展示相同 / 不同）</h3>
+<div class="tw"><table><thead><tr><th>维度</th><th>对比口径</th><th>标为相同的条件</th></tr></thead><tbody>
+<tr><td>充值IP</td><td>近 N 天内充值成功订单的IP，N 可配 1~90，默认 7</td><td>双方IP有交集</td></tr>
+<tr><td>提款账号</td><td>提款账号 / 卡号</td><td>双方有相同账号</td></tr>
+<tr><td>设备端</td><td>Android / iOS</td><td>相同</td></tr>
+<tr><td>浏览器</td><td>使用的浏览器</td><td>相同</td></tr>
+</tbody></table></div>
+<p>某一方没有该维度数据时显示“无数据”，不算相同也不算不同。</p>
+<h3>识别范围</h3>
+<ul><li>同租户跨商户、跨租户都会识别，规则页不设开关；在处理弹窗里用“识别范围”筛选。</li></ul>
+
+<h2>3. 处理流程 <a class="go" href="#assoc">查看原型 ›</a></h2>
+<p>外层只查汇总，明细和筛选都放在处理弹窗里，避免列表上大量无用数据，也解决外层明细无法筛选的问题。</p>
+<h3>3.1 外层列表：按姓名汇总</h3>
+<ol><li>从全部商户用户中，按<b>姓名相同</b>（必备）分组，排除骗单登记列表中的用户；只剩 1 人的姓名不列出。</li>
+<li>每个姓名一行：同名用户数、涉及商户数、<b>基准标签</b>（同名用户中最高的交易标签）、基准用户、待处理人数、已不转入人数、最近识别时间、处理状态。</li>
+<li>处理状态：有<b>待处理</b>用户（低于基准标签、且未标记不转入）为<b>可处理</b>；没有待处理用户为<b>无需处理</b>，不会反复出现在待处理里。</li>
+<li>外层筛选只有姓名、商户名称（包含该商户用户的姓名）、处理状态、租户；不在外层按相同维度筛选。</li></ol>
+<h3>3.2 处理弹窗：以基准用户为准对比</h3>
+<ol><li>第一行固定为<b>基准用户</b>（持有基准标签的用户）。持有基准标签的用户有多个时，默认取最近交易的一个，可在弹窗顶部切换。</li>
+<li>其余同名用户每人一行，充值IP、提款账号、设备端、浏览器分别与基准用户比较，标注<b>相同 / 不同 / 无数据</b>，行尾显示相同项数。</li>
+<li>弹窗内筛选：
+  <ul><li><b>相同维度</b>（多选：同IP、同提款账号、同设备端、同浏览器），所选维度都与基准用户相同才列出；</li><li>识别范围（全部 / 同租户跨商户 / 跨租户，相对基准用户）；</li><li>商户名称；</li><li>处理情况（全部 / 待处理 / 已不转入，默认待处理）。</li></ul>
+  筛选结果显示人数，其中可转入多少人；分页显示，每页 10 人。</li>
+<li>勾选要转入的用户：表头复选框选当前页，“选中全部筛选结果”选全部筛选出的可转入用户；等于基准标签的用户不可勾选。</li>
+<li><b>转入标签固定为基准标签</b>；备注选填。点击“确认转入”后，勾选用户的标签改为基准标签，每人写一条升降记录。</li>
+<li><b>不转入</b>：勾选用户后点击“不转入”，备注必填。被标记的用户不再计入待处理，也不会在默认的“待处理”筛选中出现；同名用户全部处理完后，该姓名状态变为无需处理。标签不变，不写升降记录，只记入处理历史。</li>
+<li>已不转入的用户可在“处理情况：已不转入”中查看，可撤销（重新变为待处理）或直接改为转入。</li>
+<li>不转入标记只对当时的基准标签有效：同名用户中出现更高的标签（基准标签变高）后，这些用户重新变为待处理。</li>
+<li>转入标签和本页统计有延迟，提交后不会马上生效，统计只更新当天有交易的用户。提交后提示“已提交转入 X 人。转入标签有延迟，本页统计只更新当天有交易的用户，请稍后刷新查询，无需重复提交”；列表上方和弹窗底部常驻同样的说明。</li>
+<li>弹窗底部显示该姓名的处理历史（时间、操作人、转入 / 不转入 / 撤销人数、基准标签、备注）。</li></ol>
+<ul><li>人工降级、调整后不会被系统自动改回；之后再次处理时，按当时的基准标签重新对比。</li></ul>
+
+<h2>4. 页面改动</h2>
+<h3>识别规则页签 <a class="go" href="#rules">›</a></h3>
+<ul><li>识别条件：姓名一致、不在骗单登记，两项锁定开启，无其他选项。</li><li>对比维度：充值IP（带近 N 天时间窗口）、提款账号、设备端、浏览器，只做说明，无开关，用于处理弹窗内的对比和筛选。</li><li>底部：规则版本、按新规则重新识别（只识别不改标签）、保存。</li></ul>
+<h3>关联账号页签 <a class="go" href="#assoc">›</a></h3>
+<ul><li>列表改为按姓名汇总，去掉当前交易标签、相同维度等明细列。</li><li>外层筛选：租户、姓名、商户名称、处理状态。</li><li>处理弹窗：基准用户 + 对比表 + 弹窗内筛选（相同维度多选、识别范围、商户、只看低于基准）+ 分页 + 批量勾选 + 转入 / 不转入 + 处理历史。</li></ul>
+<h3>升降记录查询（撮合规则下）<a class="go" href="#records">›</a></h3>
+<ul><li>不新增筛选项和列；“升降级类型”新增「关联同步升级」。审核类型记为“人工审核”，操作人记为处理人，审核状态记为已通过。</li>
+<li>升降级计算结果：<code>关联同步（人工）：基准[租户 / 商户 / 用户]，相同[姓名、提款账号、设备端]，不同[充值IP、浏览器]，备注[...]</code></li></ul>
+
+<h2>5. 数据采集与规则版本</h2>
+<ul><li>充值、提款订单新增保存浏览器和设备端（Android / iOS），由下单时的 User-Agent 解析；解析不出记为“未知”，显示为无数据。历史订单无此数据，只对上线后的新订单生效；上线时不对历史数据重新识别。</li>
+<li>每次保存规则生成新版本号，关联记录写入识别时的规则版本。</li>
+<li>按新规则重新识别：异步执行，期间按钮置灰显示“识别中”；只新增 / 更新关联记录，不改动任何标签。</li></ul>
+
+<h2>6. 验收用例</h2>
+<div class="tw"><table><thead><tr><th>#</th><th>前提</th><th>操作</th><th>预期结果</th></tr></thead><tbody id="cases"></tbody></table></div>
+</div></section>
+  </main>
+</div>
+</div>
+
+<style>
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(1100px,98vw);background:var(--card);z-index:10;display:flex;flex-direction:column;box-shadow:-4px 0 16px rgba(0,0,0,.15)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600}
+.db{padding:14px 18px;overflow:auto;flex:1}
+.df{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.x{border:0;background:none;font-size:20px;cursor:pointer;width:36px;height:36px}
+.kv{display:flex;flex-wrap:wrap;gap:6px 24px;margin-bottom:12px;color:var(--sub)}.kv b{color:var(--ink);font-weight:400}
+.cmp td{vertical-align:middle}
+.cmp tr.me td{background:var(--blue2)}
+.v{display:flex;flex-direction:column;align-items:center;gap:2px}
+.v small{font-size:11px;padding:0 6px;border-radius:3px;line-height:17px}
+.v.s small{background:var(--samebg);color:var(--same)}.v.d small{background:var(--diffbg);color:var(--diff)}.v.n small{background:var(--head);color:var(--sub)}
+.v.s span{color:var(--same);font-weight:600}
+.cnt{font-weight:600}.cnt.hi{color:var(--same)}
+.form{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:4px}
+.form textarea{border:1px solid var(--line);border-radius:4px;padding:8px 10px;background:var(--card);min-height:56px;resize:vertical}
+.pv{color:var(--sub);font-size:12px}.pv b{color:var(--ink);font-weight:400}.pv .dn{color:var(--warn)}
+.hist{margin-top:14px}.hist li{color:var(--sub);margin:3px 0}
+.modal{position:fixed;left:50%;top:30%;transform:translate(-50%,-30%);width:min(440px,92vw);background:var(--card);border-radius:6px;z-index:10;padding:20px}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#f0f9eb;color:#529b2e;border:1px solid #e1f3d8;padding:8px 18px;border-radius:4px;z-index:20}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.notice{background:var(--newbg);color:var(--new);border:1px solid color-mix(in srgb,var(--new) 30%,transparent);border-radius:4px;padding:8px 14px;margin-bottom:12px;font-size:12px}
+.pf{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 14px;background:var(--head);border-radius:4px;margin-bottom:10px}
+.pf label{display:flex;align-items:center;gap:6px}
+.pf .in{min-width:120px;height:30px}
+.cnt2{color:var(--sub);font-size:12px;margin:0 0 8px}.cnt2 b{color:var(--ink)}
+.cmp tr.base td{background:var(--blue2)}
+.cmp th:first-child,.cmp td:first-child{width:36px}
+.ppg{display:flex;justify-content:flex-end;gap:6px;align-items:center;padding-top:10px;color:var(--sub);font-size:12px}
+.ppg button{min-width:28px;height:26px;border:1px solid var(--line);background:var(--card);border-radius:3px;cursor:pointer}.ppg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sumbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.sumbar textarea{flex:1;min-width:240px;border:1px solid var(--line);border-radius:4px;padding:6px 10px;background:var(--card);height:34px;resize:vertical}
+</style>
+<div id="ov"></div>
+
+<script>
+{
+const T=['限制','观察','次正常','正常','优质'];
+const rank=([l,t])=>l?l*10+T.indexOf(t)+1:0;
+const tag=(l,t)=>l?`<span class="tg ${t}">${l}级交易标签-${t}</span>`:`<span class="tg">默认标签</span>`;
+const tname=([l,t])=>l?`${l}级${t}`:'默认标签';
+const DIMS=['充值IP','提款账号','设备端','浏览器'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 示例数据：按姓名生成同名用户，维度值从小池子里抽，便于出现相同 */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const pick=a=>a[Math.floor(rnd()*a.length)];
+const MER=['5JYCKR/zivoraa','FLWCWZ/极光测试商户','PO2HDO/国王支付代收','6ZYLI9/测试支付户','05VA2H/kart001','SUDGSB/进财测试','TEST001/TEST001','HF88TX/国富收银'];
+const TN=m=>m.startsWith('HF88TX')?'国富支付/T0002':'国王支付/T0001';
+const mk=(name,n,base,opt)=>{const ips=opt.ips,acc=opt.acc;const users=[];
+ for(let i=0;i<n;i++){const m=i===0?opt.bm:pick(MER);let lb;
+  if(i===0)lb=base;else if(opt.allSame)lb=base;else{const r=rnd();lb=r<0.12?base:r<0.3?[0,'']:[1+Math.floor(rnd()*Math.max(1,base[0])),pick(['限制','观察','次正常','正常','优质'])];if(rank(lb)>rank(base))lb=[base[0]-1||0,base[0]>1?'正常':''];}
+  users.push({id:name+i,tn:TN(m),m,u:`${opt.p}${String(1000+i*7).slice(-4)}/${name}`,lb,last:`2026-12-${String(31-Math.floor(rnd()*20)).padStart(2,'0')} ${String(10+Math.floor(rnd()*13)).padStart(2,'0')}:${String(Math.floor(rnd()*60)).padStart(2,'0')}`,
+   v:{充值IP:i===0?ips[0]:rnd()<0.1?null:pick(ips),提款账号:i===0?acc[0]:rnd()<0.08?null:pick(acc),设备端:i===0?'Android':rnd()<0.1?null:pick(['Android','Android','iOS']),浏览器:i===0?'Chrome':rnd()<0.15?null:pick(['Chrome','Chrome','Safari','UC'])}});}
+ return users;};
+const REJ=(arr,k,n)=>{const t=Math.max(...arr.map(x=>rank(x.lb)));arr.filter(x=>rank(x.lb)<t).slice(0,k).forEach(x=>x.rej={t:'2026-12-31 10:12:03',op:'risk_lily',n,base:t});return arr;};
+const groups=[
+ {name:'张伟',time:'2026-12-31 23:20',hist:[],users:mk('张伟',36,[5,'优质'],{bm:'5JYCKR/zivoraa',p:'c',ips:['117.25.13.88','36.110.4.21','223.104.9.7','58.62.33.140'],acc:['6222 **** 8812','6217 **** 0031','6228 **** 7765']})},
+ {name:'刘洋',time:'2026-12-31 22:27',hist:[],users:mk('刘洋',18,[3,'正常'],{bm:'PO2HDO/国王支付代收',p:'u',ips:['27.38.66.12','112.97.50.3','183.14.2.90'],acc:['6214 **** 5521','6230 **** 1180']})},
+ {name:'李娜',time:'2026-12-30 14:36',hist:[{t:'2026-12-31 10:12:03',op:'risk_lily',r:'不转入 3 人',b:'2级次正常',n:'仅姓名相同，其余维度均不同'}],users:REJ(mk('李娜',7,[2,'次正常'],{bm:'05VA2H/kart001',p:'pp',ips:['112.97.50.3','183.14.2.90'],acc:['6228 **** 7765','6230 **** 1180']}),3,'仅姓名相同，其余维度均不同')},
+ {name:'谢星星',time:'2026-12-29 21:00',hist:[],users:mk('谢星星',2,[4,'优质'],{bm:'PO2HDO/国王支付代收',p:'x',ips:['58.62.33.140'],acc:['alipay: xie***@163.com']})},
+ {name:'王芳',time:'2026-12-28 14:14',hist:[{t:'2026-12-28 16:40:11',op:'risk_lily',r:'转入 2 人',b:'5级正常',n:'提款账号、IP 均一致'}],users:mk('王芳',3,[5,'正常'],{bm:'05VA2H/kart001',p:'w',ips:['27.38.66.12'],acc:['6214 **** 5521'],allSame:true})}
+];
+const recs=[
+ {m:'SUDGSB/进财测试',u:'QDCZ2125252991/王芳',p:'支付宝',o:[2,'正常'],ty:'关联同步升级',time:'2026-12-02 16:40:11',n:[5,'正常'],calc:'关联同步（人工）：基准[国王支付T0001 / 05VA2H / pp1112222333]，相同[姓名、充值IP、提款账号、设备端、浏览器]，备注[提款账号、IP 均一致]',op:'risk_lily',a:'人工审核'},
+ {m:'HF88TX/国富收银',u:'gf20391/王芳',p:'银行卡',o:[0,''],ty:'关联同步升级',time:'2026-12-02 16:40:11',n:[5,'正常'],calc:'关联同步（人工）：基准[国王支付T0001 / 05VA2H / pp1112222333]，相同[姓名、充值IP、提款账号、设备端]，不同[浏览器]，备注[提款账号、IP 均一致]',op:'risk_lily',a:'人工审核'},
+ {m:'5JYCKR/zivoraa',u:'c00823/张伟',p:'支付宝',o:[1,'正常'],ty:'升级',time:'2026-12-01 19:40:30',n:[2,'正常'],calc:'比较金额规则:开始笔数[1],结束笔数[99],成交率[70%];当前交易额达标',op:'—',a:'自动审核'},
+ {m:'SUDGSB/进财测试',u:'QDCZ2125194768/陈静',p:'支付宝',o:[2,'次正常'],ty:'降级',time:'2026-12-01 19:42:30',n:[2,'观察'],calc:'比较金额规则:成交率[18%]低于阈值[30%]',op:'—',a:'自动审核'}
+];
+/* 关联账号列表（按姓名汇总） */
+const cmp=(a,b)=>a==null||b==null?'n':a===b?'s':'d';
+const topR=g=>Math.max(...g.users.map(x=>rank(x.lb)));
+const baseOf=g=>{const r=topR(g);const c=g.users.filter(x=>rank(x.lb)===r);return c.sort((a,b)=>a.last<b.last?1:-1)[0];};
+const lower=g=>g.users.filter(x=>rank(x.lb)<topR(g));
+/* 不转入标记只对当时的基准标签有效；基准标签变高后重新变为待处理 */
+const isRej=(g,x)=>!!x.rej&&x.rej.base===topR(g);
+const pending=g=>lower(g).filter(x=>!isRej(g,x));
+const rejected=g=>lower(g).filter(x=>isRej(g,x));
+const stOf=g=>pending(g).length?'可处理':'无需处理';
+const drawA=()=>{
+ const n=$('#fa-n').value.trim(),m=$('#fa-m').value.trim(),s=$('#fa-s').value;
+ const rows=groups.filter(g=>(!n||g.name.includes(n))&&(!m||g.users.some(x=>x.m.includes(m)))&&(!s||stOf(g)===s));
+ $('#tb-assoc').innerHTML=rows.map((g,i)=>{const b=baseOf(g);return `<tr><td>${i+1}</td><td>${esc(g.name)}</td><td>${g.users.length}</td><td>${new Set(g.users.map(x=>x.m)).size}</td><td>${tag(...b.lb)}</td><td>${esc(b.m.split('/')[0])} / ${esc(b.u.split('/')[0])}</td><td>${pending(g).length}</td><td>${rejected(g).length}</td><td>${g.time}</td><td><span class="st ${stOf(g)}">${stOf(g)}</span></td><td><a class="lk" data-n="${esc(g.name)}">${stOf(g)==='可处理'?'处理':'查看'}</a></td></tr>`}).join('')||'<tr><td colspan="11" style="color:var(--sub);padding:30px">暂无数据</td></tr>';
+ $('#pg-a').textContent=`共 ${rows.length} 条　20条/页`;
+};
+$('#tb-assoc').addEventListener('click',e=>{const a=e.target.closest('a[data-n]');if(a)openReview(groups.find(g=>g.name===a.dataset.n));});
+$('#fa-q').onclick=drawA;$('#fa-r').onclick=()=>{['#fa-n','#fa-m','#fa-s'].forEach(s=>$(s).value='');drawA();};
+
+/* 处理弹窗 */
+const cellV=(bv,v,isBase)=>{if(isBase)return `<div class="v"><b style="font-weight:400">${v==null?'无数据':esc(v)}</b><small style="background:var(--head);color:var(--sub)">基准</small></div>`;
+ const c=cmp(bv,v);return `<div class="v ${c}"><span>${v==null?'无数据':esc(v)}</span><small>${{s:'相同',d:'不同',n:'无数据'}[c]}</small></div>`;};
+const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;};
+const openReview=g=>{
+ const ro=lower(g).length===0;const top=topR(g);
+ const cands=g.users.filter(x=>rank(x.lb)===top).sort((a,b)=>a.last<b.last?1:-1);
+ let base=cands[0],page=1;const sel=new Set();const PS=10;
+ const F={dims:[],sc:'',m:'',mode:ro?'':pending(g).length?'待处理':'已不转入'};
+ $('#ov').innerHTML=`<div class="mask" id="mk"></div><div class="drawer" role="dialog" aria-label="同名用户处理"><div class="dh">同名用户处理 <span class="st ${stOf(g)}" style="margin-left:8px">${stOf(g)}</span><span style="flex:1"></span><button class="x" id="cx" aria-label="关闭">×</button></div><div class="db">
+ <div class="kv"><span>姓名：<b>${esc(g.name)}</b></span><span>同名用户：<b>${g.users.length}</b></span><span>基准标签：${tag(...base.lb)}</span>
+  <span>基准用户<span class="q" tabindex="0" data-tip="持有基准标签的用户有多个时可切换，对比以所选基准用户的各维度为准">?</span>：${cands.length>1?`<select class="in" id="bsel" style="min-width:220px;height:28px">${cands.map((c,i)=>`<option value="${i}">${esc(c.m.split('/')[0])} / ${esc(c.u)}（最近交易 ${c.last}）</option>`).join('')}</select>`:`<b>${esc(base.m)} / ${esc(base.u)}</b>`}</span>
+  <span>已排除骗单登记用户：<b>2</b></span></div>
+ <div class="pf">
+  <div class="ms" id="ms2"><span class="mslab">相同维度<span class="q" tabindex="0" data-tip="可多选，所选维度都与基准用户相同才列出">?</span></span><button class="in msb" id="msb2" aria-haspopup="true" aria-expanded="false"><span id="msv2">全部</span><span aria-hidden="true">▾</span></button><div class="msp" id="msp2" hidden style="left:70px;right:auto">${DIMS.map(d=>`<label><input type="checkbox" value="${d}">同${d.replace('充值','')}</label>`).join('')}</div></div>
+  <label>识别范围 <select class="in" id="psc"><option value="">全部</option><option>同租户跨商户</option><option>跨租户</option></select></label>
+  <label>商户名称 <input class="in" id="pm" placeholder="请输入商户名称"></label>
+  <label>处理情况<span class="q" tabindex="0" data-tip="待处理：低于基准且未标记不转入；已不转入：已人工标记不转入，可撤销或改为转入">?</span> <select class="in" id="pmode"><option value="">全部</option><option ${F.mode==='待处理'?'selected':''}>待处理</option><option ${F.mode==='已不转入'?'selected':''}>已不转入</option></select></label>
+  <button class="btn sm" id="preset">重置</button></div>
+ <p class="cnt2" id="cnt2"></p>
+ <div class="tw"><table class="cmp"><thead><tr><th>${ro?'':'<input type="checkbox" id="pall" aria-label="选择当前页">'}</th><th>租户 / 商户 / 用户</th><th>当前交易标签</th><th>充值IP（近7天）</th><th>提款账号</th><th>设备端</th><th>浏览器</th><th>相同项数<span class="q" tabindex="0" data-tip="除姓名外，与基准用户相同的维度数量">?</span></th><th>转入预览</th></tr></thead><tbody id="ptb"></tbody></table></div>
+ <div class="ppg" id="ppg"></div>
+ <div class="hist" id="phist"></div>
+ </div>${ro?'':`<div class="df" style="flex-direction:column;align-items:stretch"><div class="sumbar"><span>转入标签：${tag(...base.lb)}<span class="q" tabindex="0" data-tip="固定为基准标签">?</span></span><span class="pv">已选 <b id="pc">0</b> 人</span><textarea id="memo" placeholder="备注（转入选填，不转入必填）"></textarea><button class="btn" id="cx2">取消</button><button class="btn" id="rej" disabled>不转入</button><button class="btn p" id="ok" disabled>确认转入</button></div><span class="note" style="margin:0">转入标签有延迟，提交后不会马上生效；本页统计只更新当天有交易的用户。请稍后刷新查询，无需重复提交。选择“不转入”需填写备注，标记后这些用户不再计入待处理，下次查询不会再出现。</span></div>`}</div>`;
+ $('#mk').onclick=$('#cx').onclick=()=>$('#ov').innerHTML='';
+ const list=()=>g.users.filter(x=>x!==base&&(!F.mode||(F.mode==='待处理'?rank(x.lb)<top&&!isRej(g,x):isRej(g,x)))&&(!F.m||x.m.includes(F.m))&&(!F.sc||(x.tn===base.tn)===(F.sc==='同租户跨商户'))&&F.dims.every(d=>cmp(base.v[d],x.v[d])==='s'));
+ const row=(x,isBase)=>{const n=isBase?'':DIMS.filter(d=>cmp(base.v[d],x.v[d])==='s').length;const can=!isBase&&rank(x.lb)<top;
+  return `<tr class="${isBase?'base':''}"><td>${ro||!can?'':`<input type="checkbox" class="pick" data-id="${esc(x.id)}" ${sel.has(x.id)?'checked':''} aria-label="选择 ${esc(x.u)}">`}</td><td style="text-align:left">${isBase?'<b>基准用户</b><br>':''}${esc(x.tn)}<br>${esc(x.m)}<br>${esc(x.u)}</td><td>${tag(...x.lb)}</td>${DIMS.map(d=>`<td>${cellV(base.v[d],x.v[d],isBase)}</td>`).join('')}<td>${isBase?'—':`<span class="cnt ${n>=2?'hi':''}">${n} / 4</span>`}</td><td>${isRej(g,x)?`<span class="st 无需处理" title="${esc(x.rej.n)}">已不转入</span><br><span class="pv">${esc(x.rej.op)} ${x.rej.t.slice(5,16)}</span>${ro?'':` <a class="lk undo" data-id="${esc(x.id)}">撤销</a>`}<br>`:''}${sel.has(x.id)?`<span class="pv"><b>${tname(x.lb)}</b> → <b>${tname(base.lb)}</b></span>`:(!isBase&&!can?'<span class="pv">已是基准标签</span>':'')}</td></tr>`;};
+ const histH=()=>`<p class="sec" style="margin-top:14px">处理历史</p>${g.hist.length?'<ul>'+g.hist.map(h=>`<li>${h.t}　${esc(h.op)}　${esc(h.r)}　基准标签 ${esc(h.b)}　${esc(h.n)}</li>`).join('')+'</ul>':'<p class="note">暂无</p>'}`;
+ const draw=()=>{$('#phist').innerHTML=histH();const L=list();const pages=Math.max(1,Math.ceil(L.length/PS));page=Math.min(page,pages);const cur=L.slice((page-1)*PS,page*PS);
+  $('#ptb').innerHTML=row(base,true)+(cur.map(x=>row(x,false)).join('')||'<tr><td colspan="9" style="color:var(--sub);padding:24px">没有符合筛选条件的用户</td></tr>');
+  const canL=L.filter(x=>rank(x.lb)<top);
+  $('#cnt2').innerHTML=`筛选出 <b>${L.length}</b> 人，其中可转入 <b>${canL.length}</b> 人${ro||!canL.length?'':`　<a class="lk" id="selAll">选中全部筛选结果（${canL.length}）</a>　<a class="lk" id="selNone">清空选择</a>`}`;
+  $('#ppg').innerHTML=`共 ${L.length} 人　`+Array.from({length:pages},(_,i)=>`<button class="${i+1===page?'on':''}" data-p="${i+1}">${i+1}</button>`).join('');
+  if(!ro){const pc=cur.filter(x=>rank(x.lb)<top);$('#pall').checked=pc.length>0&&pc.every(x=>sel.has(x.id));$('#pc').textContent=sel.size;$('#ok').disabled=!sel.size;$('#rej').disabled=!sel.size;
+   const sa=$('#selAll');if(sa)sa.onclick=()=>{canL.forEach(x=>sel.add(x.id));draw();};const sn=$('#selNone');if(sn)sn.onclick=()=>{sel.clear();draw();};}
+ };
+ $('#ppg').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=+b.dataset.p;draw();}};
+ $('#ptb').onclick=e=>{const u=e.target.closest('.undo');if(!u)return;const x=g.users.find(y=>y.id===u.dataset.id);g.hist.unshift({t:now(),op:'当前账号',r:'撤销不转入 1 人',b:tname(base.lb),n:x.u});delete x.rej;draw();drawA();toast('已撤销不转入，该用户重新变为待处理');};
+ $('#ptb').onchange=e=>{const c=e.target.closest('.pick');if(!c)return;c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);draw();};
+ if(!ro)$('#pall').onchange=e=>{const L=list();L.slice((page-1)*PS,page*PS).filter(x=>rank(x.lb)<top).forEach(x=>e.target.checked?sel.add(x.id):sel.delete(x.id));draw();};
+ const msv=()=>{F.dims=[...document.querySelectorAll('#msp2 input:checked')].map(c=>c.value);$('#msv2').textContent=F.dims.length?F.dims.map(d=>'同'+d.replace('充值','')).join('、'):'全部';page=1;draw();};
+ $('#msp2').onchange=msv;
+ $('#msb2').onclick=e=>{e.stopPropagation();const o=$('#msp2').hidden;$('#msp2').hidden=!o;$('#msb2').setAttribute('aria-expanded',o);};
+ $('#ov').addEventListener('click',e=>{if(!e.target.closest('#ms2')&&$('#msp2'))$('#msp2').hidden=true;});
+ $('#psc').onchange=e=>{F.sc=e.target.value;page=1;draw();};$('#pm').oninput=e=>{F.m=e.target.value.trim();page=1;draw();};
+ $('#pmode').onchange=e=>{F.mode=e.target.value;page=1;draw();};
+ $('#preset').onclick=()=>{document.querySelectorAll('#msp2 input').forEach(c=>c.checked=false);$('#psc').value='';$('#pm').value='';$('#pmode').value='待处理';F.sc='';F.m='';F.mode='待处理';msv();};
+ const bs=$('#bsel');if(bs)bs.onchange=()=>{base=cands[+bs.value];sel.clear();draw();};
+ draw();
+ if(ro)return;
+ $('#cx2').onclick=()=>$('#ov').innerHTML='';
+ $('#rej').onclick=()=>{const memo=$('#memo').value.trim();if(!memo){$('#memo').focus();$('#memo').placeholder='选择“不转入”时请填写备注';$('#memo').style.borderColor='var(--diff)';return;}
+  const t=now();let c=0;g.users.filter(x=>sel.has(x.id)).forEach(x=>{x.rej={t,op:'当前账号',n:memo,base:top};c++;});
+  g.hist.unshift({t,op:'当前账号',r:`不转入 ${c} 人`,b:tname(base.lb),n:memo});$('#memo').value='';$('#memo').style.borderColor='';sel.clear();draw();drawA();toast(`已标记 ${c} 人不转入，不再计入待处理`);};
+ $('#ok').onclick=()=>{const memo=$('#memo').value.trim();const t=now();let c=0;
+  g.users.filter(x=>sel.has(x.id)).forEach(x=>{const s=DIMS.filter(d=>cmp(base.v[d],x.v[d])==='s'),df=DIMS.filter(d=>cmp(base.v[d],x.v[d])==='d');
+   recs.unshift({m:x.m,u:x.u,p:'支付宝',o:x.lb,ty:'关联同步升级',time:t,n:base.lb,calc:`关联同步（人工）：基准[${base.tn.split('/').reverse().join('')} / ${base.m.split('/')[0]} / ${base.u.split('/')[0]}]，相同[${['姓名',...s].join('、')}]${df.length?`，不同[${df.join('、')}]`:''}${memo?`，备注[${memo}]`:''}`,op:'当前账号',a:'人工审核'});
+   x.lb=base.lb;delete x.rej;c++;});
+  g.hist.unshift({t,op:'当前账号',r:`转入 ${c} 人`,b:tname(base.lb),n:memo||'—'});$('#ov').innerHTML='';drawA();
+  toast(`已提交转入 ${c} 人。转入标签有延迟，本页统计只更新当天有交易的用户，请稍后刷新查询，无需重复提交`);};
+};
+
+/* 识别规则 */
+const setWin=v=>{$('#win').value=Math.max(1,Math.min(90,parseInt(v)||7));};
+$('#w-dec').onclick=()=>setWin(+$('#win').value-1);$('#w-inc').onclick=()=>setWin(+$('#win').value+1);$('#win').onchange=e=>setWin(e.target.value);
+let ver=3;
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400);};
+$('#save').onclick=()=>{ver++;$('#ver').textContent='v'+ver;toast('保存成功，规则版本已更新为 v'+ver);};
+$('#recalc').onclick=()=>{
+ $('#ov').innerHTML=`<div class="mask" id="mk"></div><div class="modal" role="dialog"><p class="sec">按新规则重新识别？</p><p class="desc" style="margin:8px 0 18px">将按当前规则重新识别全部关联账号。只识别、不改动任何标签；处理状态按标签是否一致自动计算。</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="cx">取消</button><button class="btn p" id="ok">确定</button></div></div>`;
+ $('#mk').onclick=$('#cx').onclick=()=>$('#ov').innerHTML='';
+ $('#ok').onclick=()=>{$('#ov').innerHTML='';toast('已提交重新识别任务');};
+};
+
+/* 升降记录 */
+const drawR=()=>{
+ const m=$('#fr-m').value.trim(),u=$('#fr-u').value.trim(),t=$('#fr-t').value,a=$('#fr-a').value;
+ const rows=recs.filter(r=>(!m||r.m.includes(m))&&(!u||r.u.includes(u))&&(!t||r.ty===t)&&(!a||r.a===a));
+ $('#tb-rec').innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.m}</td><td>${r.u}</td><td>${r.p}</td><td>${tag(...r.o)}</td><td>${r.ty==='关联同步升级'?'<span class="chip" style="background:var(--newbg);color:var(--new)">关联同步升级</span>':r.ty}</td><td>${r.time}</td><td>${tag(...r.n)}</td><td class="l" title="${esc(r.calc)}">${esc(r.calc)}</td><td>${esc(r.op)}</td><td>已通过</td><td>${r.a}</td><td>—</td></tr>`).join('')||'<tr><td colspan="13" style="color:var(--sub);padding:30px">暂无数据</td></tr>';
+ $('#pg-r').textContent=`共 ${rows.length} 条　20条/页`;
+};
+$('#fr-q').onclick=drawR;$('#fr-r').onclick=()=>{['#fr-m','#fr-u','#fr-t','#fr-a'].forEach(s=>$(s).value='');drawR();};
+
+/* 验收用例 */
+const cases=[
+ ["系统中多名用户姓名相同，且都不在骗单登记","系统识别","外层列表出现该姓名一行，显示同名用户数、基准标签、待处理人数"],
+ ["同名用户中有一人在购买骗单登记或提款骗单登记中","系统识别","该用户不计入同名用户"],
+ ["某姓名只有 1 个用户（或排除骗单登记后只剩 1 人）","系统识别","外层列表不出现该姓名"],
+ ["同名用户标签全部等于基准标签","查看外层列表","处理状态为无需处理，操作只能查看"],
+ ["张伟 36 人，基准标签 5级优质","点击处理","第一行为基准用户，其余用户各维度与基准用户比较，标注相同 / 不同 / 无数据"],
+ ["同上","相同维度多选“同IP”“同提款账号”","只列出这两个维度都与基准用户相同的用户，并显示筛选人数和可转入人数"],
+ ["同上","识别范围选“跨租户”","只列出与基准用户不在同一租户的用户"],
+ ["筛选后结果超过 10 人","翻页、点击表头复选框","表头复选框只选当前页；“选中全部筛选结果”选中全部可转入用户"],
+ ["有多个用户持有基准标签","切换基准用户","各维度改为与新基准用户比较，已选用户清空"],
+ ["勾选若干用户","确认转入","提示已提交转入及延迟说明；每人写一条升降记录，转入标签为基准标签，审核类型人工审核"],
+ ["转入后当天未交易的用户","刷新外层列表","统计暂不更新，属正常延迟"],
+ ["可处理的姓名，勾选 3 人","点击不转入、备注为空","提示必须填写备注，不能提交"],
+ ["同上","填写备注后点击不转入","3 人标记为已不转入，待处理人数减 3、已不转入人数加 3；默认筛选下不再显示"],
+ ["所有低于基准的用户都已转入或不转入","刷新外层列表","该姓名状态变为无需处理"],
+ ["已不转入的用户","在弹窗中筛选“已不转入”并点击撤销","该用户重新变为待处理"],
+ ["已不转入的用户","同名用户中出现更高标签的用户","基准标签变高，该用户重新变为待处理"],
+ ["升降记录查询","筛选升降级类型「关联同步升级」","能查到转入记录，计算结果含基准用户、相同 / 不同维度、备注"]];
+$('#cases').innerHTML=cases.map((c,i)=>`<tr><td>${i+1}</td><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td></tr>`).join('');
+
+/* 问号提示 */
+const tip=document.createElement('div');tip.className='tip';tip.hidden=true;document.body.appendChild(tip);
+const showTip=e=>{const q=e.target.closest('.q');if(!q)return;tip.textContent=q.dataset.tip;tip.hidden=false;const r=q.getBoundingClientRect();
+ const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+ const top=r.top-tip.offsetHeight-8;tip.style.top=(top<8?r.bottom+8:top)+'px';};
+const hideTip=e=>{if(e.target.closest('.q'))tip.hidden=true;};
+document.addEventListener('mouseover',showTip);document.addEventListener('focusin',showTip);
+document.addEventListener('mouseout',hideTip);document.addEventListener('focusout',hideTip);
+
+/* 路由 */
+const route=()=>{
+ const h=location.hash.slice(1)||'assoc';const rec=h==='records',sp=h==='spec';
+ $('#v-assoc').hidden=rec||sp;$('#v-rec').hidden=!rec;$('#v-spec').hidden=!sp;
+ $('#p-assoc').hidden=h!=='assoc';$('#p-rules').hidden=h!=='rules';
+ $('#tb-a').classList.toggle('on',h==='assoc');$('#tb-r').classList.toggle('on',h==='rules');
+ [['m-assoc','t-assoc',!rec&&!sp],['m-rec','t-rec',rec],['m-spec','t-spec',sp]].forEach(([a,b,on])=>{$('#'+a).classList.toggle('on',on);$('#'+b).classList.toggle('on',on);});
+ $('#crumb').textContent=sp?'需求说明':rec?'撮合规则 / 升降记录查询':'风险管理 / 用户账号关联';
+ if(rec)drawR();if(sp)scrollTo(0,0);
+};
+$('#t-assoc').onclick=()=>location.hash='assoc';$('#t-rec').onclick=()=>location.hash='records';$('#t-spec').onclick=()=>location.hash='spec';
+addEventListener('hashchange',route);
+drawA();route();
+}
+</script>
+</body>
+</html>
